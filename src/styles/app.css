@@ -5998,9 +5998,6 @@
     .live-lobby-header-v89 { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; padding: 24px; border-radius: 24px; background: #fff; border: 1px solid var(--c-border); box-shadow: 0 10px 30px rgba(15,23,42,.07); margin-bottom: 16px; }
     .live-lobby-header-v89 h1 { margin: 6px 0 6px; color: var(--c-fg); font-size: clamp(30px, 4vw, 56px); line-height: .95; letter-spacing: -.06em; }
     .live-lobby-header-v89 p { margin: 0; color: var(--c-muted); font-weight: 750; line-height: 1.5; }
-    .live-summary-v89 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
-    .live-summary-v89 span, .live-summary-v89 small { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 7px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--c-border); color: #4b5563; font-weight: 900; box-shadow: 0 4px 14px rgba(15,23,42,.04); }
-    .live-summary-v89 b { color: var(--c-fg); }
     .live-grid-v89 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
     .live-card-v89 { min-width: 0; min-height: 300px; display: grid; grid-template-rows: auto minmax(112px, 1fr) auto auto; gap: 12px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid var(--c-border); box-shadow: 0 10px 28px rgba(15,23,42,.07); overflow: hidden; }
     .live-card-v89.is-live { border-color: #10b981; box-shadow: 0 12px 34px rgba(16,185,129,.15); }
@@ -6023,7 +6020,6 @@
     .live-result-v89.is-muted { opacity: .78; }
     .live-lobby-actions-v89 { min-height: 42px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: stretch; }
     .live-lobby-actions-v89 button { width: 100%; min-height: 42px; border-radius: 13px !important; font-size: 13px; font-weight: 1000; }
-    .live-lobby-placeholder-v89 { min-height: 42px; display: grid; place-items: center; border: 1px solid var(--c-border); border-radius: 13px; background: var(--c-surface); color: #9ca3af; font-size: 11px; font-weight: 1000; letter-spacing: .08em; }
     .live-history-v89 { margin-top: 18px; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid var(--c-border); box-shadow: 0 10px 28px rgba(15,23,42,.06); }
     .live-history-v89 h2 { margin: 0 0 12px; color: var(--c-fg); font-size: 20px; }
     .history-list-v89 { display: grid; gap: 8px; }
@@ -6363,10 +6359,10 @@
     }
     @media (max-width: 960px) {
       body.tv-mode .tv90-grid {
-        grid-template-columns: repeat(4, minmax(220px, 1fr)) !important;
-        overflow: auto !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        overflow: visible !important;
       }
-      body.tv-mode .tv90-group { min-width: 220px !important; }
+      body.tv-mode .tv90-group { min-width: 0 !important; }
     }
 
   
@@ -6782,8 +6778,8 @@
     .slot.selected .lane-win-rate,
     .slot.selected .slot-h2h-title,
     .slot.selected .slot-h2h-rows .slot-metric.h2h {
-      color: var(--c-bg) !important;
-      border-color: rgba(255,255,255,.45) !important;
+      color: #812347 !important;
+      border-color: #d998b2 !important;
     }
     .slot-metric,
     .slot-h2h-rows .slot-metric.h2h,
@@ -11978,52 +11974,6 @@ body:not(.tv-mode):not(.live-lobby-page-v89) .status-panel .status-actions {
       margin: 0 !important;
       line-height: 1.2 !important;
     }
-    body:not(.tv-mode) .stage-head-v131 {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      gap: 10px !important;
-      padding-bottom: 8px !important;
-      margin-bottom: 10px !important;
-    }
-    body:not(.tv-mode) .stage-title-line-v131 {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      gap: 8px !important;
-      flex-wrap: wrap !important;
-      min-width: 0 !important;
-      width: 100% !important;
-    }
-    body:not(.tv-mode) .stage-title-line-v131 h3 {
-      margin: 0 !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-      flex: 0 0 auto !important;
-      font-size: 16px !important;
-      line-height: 1 !important;
-    }
-    body:not(.tv-mode) .stage-meta-inline-v131 {
-      display: inline-flex !important;
-      align-items: center !important;
-      flex-wrap: wrap !important;
-      gap: 0 !important;
-      margin: 0 !important;
-      font-size: 11px !important;
-      line-height: 1 !important;
-      color: #64748b !important;
-    }
-    body:not(.tv-mode) .stage-meta-inline-v131 span {
-      display: inline-flex !important;
-      align-items: center !important;
-      white-space: nowrap !important;
-    }
-    body:not(.tv-mode) .stage-meta-inline-v131 span + span::before {
-      content: "·";
-      padding: 0 5px;
-      color: #94a3b8;
-    }
     body:not(.tv-mode) .round-head .group-size-control {
       justify-content: flex-start !important;
       gap: 6px !important;
@@ -12154,17 +12104,6 @@ body:not(.tv-mode):not(.live-lobby-page-v89) .status-panel .status-actions {
         justify-content: flex-start !important;
         gap: 4px !important;
       }
-      body:not(.tv-mode) .stage-head-v131 {
-        display: block !important;
-        padding-bottom: 6px !important;
-        margin-bottom: 7px !important;
-      }
-      body:not(.tv-mode) .stage-title-line-v131 {
-        gap: 5px !important;
-        align-items: baseline !important;
-      }
-      body:not(.tv-mode) .stage-title-line-v131 h3 { font-size: 15px !important; }
-      body:not(.tv-mode) .stage-meta-inline-v131 { font-size: 10px !important; gap: 0 !important; }
       body:not(.tv-mode) .round-head .group-size-control {
         justify-content: flex-start !important;
         align-items: center !important;
@@ -12398,15 +12337,6 @@ body:not(.tv-mode):not(.live-lobby-page-v89) .status-panel .status-actions {
     }
 
     /* Stage header: no redundant broadcast button, metadata remains informative not button-like. */
-    body:not(.tv-mode) .stage-head-v131 {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      padding-bottom: 7px !important;
-      margin-bottom: 8px !important;
-    }
-    body:not(.tv-mode) .stage-title-line-v131 h3 { font-size: 16px !important; line-height: 1 !important; }
-    body:not(.tv-mode) .stage-meta-inline-v131 { font-size: 10.5px !important; }
 
     /* Player cards: name-first compactness; advance state is color only. */
     body:not(.tv-mode) .slot.selected .advance-mark,
@@ -14279,27 +14209,6 @@ body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .group-size-control-v145 .gro
 body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-card {
   padding: 9px !important;
 }
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-head-v131 {
-  padding: 0 0 8px !important;
-  margin: 0 0 8px !important;
-  border: 0 !important;
-  border-bottom: 1px solid #edf0f4 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-}
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-head-v131 h3 {
-  margin: 0 !important;
-  font-size: 15px !important;
-}
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-meta-inline-v131 {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 3px 7px !important;
-  margin-top: 4px !important;
-}
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-meta-inline-v131 span {
-  font-size: 9px !important;
-}
 body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .groups {
   display: grid !important;
   grid-template-columns: 1fr !important;
@@ -14720,14 +14629,6 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .stage-card {
   background: #fbfcfe !important;
   box-shadow: none !important;
 }
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .stage-head-v131 {
-  padding: 0 0 9px !important;
-  margin: 0 0 9px !important;
-  border-bottom: 1px solid #e8edf3 !important;
-}
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .stage-head-v131 h3 {
-  font-size: 18px !important;
-}
 body.ui-mode-pc.ui-page-operator:not(.tv-mode) .stage-card > .groups {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 9px !important;
@@ -14758,6 +14659,9 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .slot.selected {
   border-color: var(--pc148-brand) !important;
   background: #fff5fa !important;
   box-shadow: inset 4px 0 0 var(--pc148-brand) !important;
+}
+body.ui-mode-pc.ui-page-operator .player-info-with-h2h {
+  grid-template-columns: minmax(0, 1fr) minmax(98px, .8fr) !important;
 }
 body.ui-mode-pc.ui-page-operator:not(.tv-mode) .slot.empty-lane {
   min-height: 58px !important;
@@ -15577,10 +15481,18 @@ body.surface-mobile-live .mobile-leader-v144 {
 
 /* TV live: presentation scale and restrained point strip */
 body.surface-tv-live.tv-mode .tv90-screen {
-  background: #07100e !important;
+  background: #172739 !important;
 }
+body.surface-tv-live.tv-mode .tv90-foot { color: #e3ebf4 !important; }
 body.surface-tv-live.tv-mode .tv90-header {
-  padding: 22px 28px 16px !important;
+  padding: clamp(10px, 1.5vw, 24px) clamp(12px, 2vw, 32px) !important;
+}
+@media (max-width: 600px) {
+  body.surface-tv-live.tv-mode .tv90-header { grid-template-columns: minmax(0,1fr) !important; }
+  body.surface-tv-live.tv-mode .tv90-header .tv90-logo { display: none !important; }
+  body.surface-tv-live.tv-mode .tv90-kicker small { display: none !important; }
+  body.surface-tv-live.tv-mode .tv90-mode-pill { max-width: 100% !important; }
+  body.surface-tv-live.tv-mode .tv90-title { font-size: 23px !important; line-height: 1.2 !important; white-space: normal !important; }
 }
 body.surface-tv-live.tv-mode .tv90-grid {
   gap: 12px !important;
@@ -16338,14 +16250,6 @@ body.surface-login .auth-card > div[style*="display:flex"] {
 }
 
 /* Live lobby: equal-height public cards and clearer live state. */
-body.surface-live-lobby .live-summary-v89 {
-  position: sticky !important;
-  top: 8px !important;
-  z-index: 5 !important;
-  border: 1px solid var(--v149-line) !important;
-  background: rgba(255, 255, 255, .94) !important;
-  backdrop-filter: blur(12px) !important;
-}
 
 body.surface-live-lobby .live-card-v89 {
   display: grid !important;
@@ -16466,10 +16370,6 @@ body.surface-tv-live.tv-mode :where(.tv-point-leader, .tv90-player-name, .tv-pla
   body.surface-login .auth-actions,
   body.surface-login .auth-card > div[style*="display:flex"] {
     grid-template-columns: 1fr !important;
-  }
-
-  body.surface-live-lobby .live-summary-v89 {
-    position: static !important;
   }
 
   body.surface-live-lobby .live-card-v89 {
@@ -16741,12 +16641,6 @@ html body.live-lobby-page-v89:not(.tv-mode) :is(.pill, .badge, .live-status-v89)
   line-height: 1 !important;
 }
 
-html body.surface-live-lobby:not(.tv-mode) :is(.live-summary-v89 span, .live-summary-v89 small),
-html body.live-lobby-page-v89:not(.tv-mode) :is(.live-summary-v89 span, .live-summary-v89 small) {
-  font-size: var(--type-control) !important;
-  line-height: var(--type-line-control) !important;
-}
-
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(label:not(.db-command-bar-v202 .upload-button), .table-sort-btn, .db-checkline, .ops-action-title-v152),
 html body.live-lobby-page-v89:not(.tv-mode) :is(label, .live-result-v89 span) {
   font-size: var(--type-meta) !important;
@@ -16791,7 +16685,6 @@ html body.live-lobby-page-v89:not(.tv-mode) .live-history-v89 h2 {
   line-height: var(--type-line-tight) !important;
 }
 
-html body.surface-operator:not(.tv-mode) .stage-head-v131 h3,
 html body.surface-dashboard:not(.tv-mode) .dashboard-card h3,
 html body.surface-player-management:not(.tv-mode) :is(.db-panel-title h2, .card h2),
 html body.surface-admin-accounts:not(.tv-mode) .card h2,
@@ -16806,7 +16699,7 @@ html body.live-lobby-page-v89:not(.tv-mode) .live-card-v89 h3 {
   letter-spacing: -.035em !important;
 }
 
-html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .stage-meta-inline-v131, .stage-meta-inline-v131 span, .group-size-label-v145, .group-size-control span, .slot .team, .slot-metric, .slot-h2h-title, .advance-mark),
+html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .group-size-label-v145, .group-size-control span, .slot .team, .slot-metric, .slot-h2h-title, .advance-mark),
 html body.surface-dashboard:not(.tv-mode) :is(.dashboard-filter label, .class-chip span, .rank-row span, .db-stat small),
 html body.surface-player-management:not(.tv-mode) :is(.db-form-row-v121 label, .db-bulk-count-v130, .roster-table th, .db-stat small),
 html body.surface-admin-accounts:not(.tv-mode) :is(.admin-table th, .permission-detail, .privacy-note),
@@ -17213,43 +17106,6 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-titleb
   color: var(--v149-muted) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-meta-v173 {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  margin-top: 2px !important;
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 {
-  min-width: 0 !important;
-  padding: 9px 10px !important;
-  border: 1px solid rgba(226, 231, 238, .92) !important;
-  border-radius: 16px !important;
-  background: rgba(248, 250, 252, .86) !important;
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 span,
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 strong {
-  display: block !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 span {
-  color: var(--v149-muted) !important;
-  font-size: var(--type-meta) !important;
-  font-weight: 900 !important;
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 strong {
-  margin-top: 5px !important;
-  color: var(--v149-text) !important;
-  font-size: var(--type-body-strong) !important;
-  line-height: 1.05 !important;
-}
-
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-actions-v173 {
   position: relative !important;
   z-index: 2 !important;
@@ -17268,13 +17124,6 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header
 html body.surface-live-lobby.live-lobby-page-v89:not(.tv-mode) .unified-titlebar-v173.live-lobby-header-v89 h1 {
   font-size: var(--type-page-title) !important;
   line-height: var(--type-line-tight) !important;
-}
-
-html body.surface-live-lobby:not(.tv-mode) .live-summary-compact-v173,
-html body.live-lobby-page-v89:not(.tv-mode) .live-summary-compact-v173 {
-  justify-content: center !important;
-  min-height: 0 !important;
-  padding: 10px 12px !important;
 }
 
 @media (max-width: 760px) {
@@ -17313,20 +17162,6 @@ html body.live-lobby-page-v89:not(.tv-mode) .live-summary-compact-v173 {
     padding-right: 42px !important;
     font-size: var(--type-meta) !important;
     line-height: var(--type-line-meta) !important;
-  }
-
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-meta-v173 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 7px !important;
-  }
-
-  html body.surface-live-lobby.live-lobby-page-v89:not(.surface-tv-live):not(.tv-mode) .unified-header-meta-v173 {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-stat-v173 {
-    padding: 8px 9px !important;
-    border-radius: 14px !important;
   }
 
   html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-actions-v173 {
@@ -17574,7 +17409,7 @@ html body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .slot.is-point-w
 }
 
 html body.surface-tv-live.tv-mode .tv90-lane {
-  grid-template-columns: minmax(0, 1fr) clamp(84px, 7.2vw, 145px) !important;
+  grid-template-columns: var(--broadcast-lane-columns, minmax(0, 1fr) clamp(84px, 7.2vw, 145px)) !important;
   column-gap: clamp(5px, .42vw, 8px) !important;
   padding-right: clamp(7px, .6vw, 11px) !important;
 }
@@ -17584,19 +17419,29 @@ html body.surface-tv-live.tv-mode .tv90-name {
 }
 
 html body.surface-tv-live.tv-mode .tv90-name.is-short {
-  font-size: clamp(38px, 3.32vw, 66px) !important;
+  font-size: var(--broadcast-name-size, clamp(38px, 3.32vw, 66px)) !important;
 }
 
 html body.surface-tv-live.tv-mode .tv90-name.is-medium {
-  font-size: clamp(34px, 2.96vw, 58px) !important;
+  font-size: var(--broadcast-name-size, clamp(34px, 2.96vw, 58px)) !important;
 }
 
 html body.surface-tv-live.tv-mode .tv90-name.is-truncated,
 html body.surface-tv-live.tv-mode .tv90-name.is-long,
 html body.surface-tv-live.tv-mode .tv90-screen[data-tv-lanes="3"] .tv90-name.is-truncated,
 html body.surface-tv-live.tv-mode .tv90-screen[data-tv-lanes="3"] .tv90-name.is-long {
-  font-size: clamp(29px, 2.44vw, 48px) !important;
+  font-size: var(--broadcast-name-size, clamp(29px, 2.44vw, 48px)) !important;
   letter-spacing: -.095em !important;
+}
+
+@media (max-width: 960px) {
+  .tv90-screen { --broadcast-name-size: clamp(16px, 3vw, 26px); --broadcast-lane-columns: minmax(0,1fr); }
+  body.surface-tv-live.tv-mode .tv90-screen:has(.tv90-grid) { grid-template-rows: auto auto auto !important; }
+  body.surface-tv-live.tv-mode .tv90-group { gap: 4px !important; padding: 6px !important; border-radius: 8px !important; }
+  body.surface-tv-live.tv-mode .tv90-group-head { padding: 2px !important; }
+  html body.surface-tv-live.tv-mode .tv90-lane { grid-template-areas: "player" "h2h" !important; align-content: start; gap: 3px !important; padding: 24px 5px 5px !important; }
+  body.surface-tv-live.tv-mode .tv90-lane .tv90-h2h { max-width: 100% !important; }
+  body.surface-tv-live.tv-mode .tv90-group-title { font-size: 17px !important; }
 }
 
 html body.surface-tv-live.tv-mode .tv90-h2h {
@@ -17757,14 +17602,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .header-logo {
   opacity: .92 !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-meta-v173 {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  margin-top: 2px !important;
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified-header-stat-v173, .db-stat, .stat, .finalist-item, .class-chip, .live-summary-v89 span, .live-summary-v89 small) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.db-stat, .stat, .finalist-item, .class-chip) {
   min-width: 0 !important;
   padding: 10px 12px !important;
   border: 1px solid var(--v176-line) !important;
@@ -17774,7 +17612,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified
   box-shadow: none !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified-header-stat-v173 span, .db-stat small, .stat small, .live-summary-v89 small) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.db-stat small, .stat small) {
   display: block !important;
   color: var(--v176-muted) !important;
   font-size: 11px !important;
@@ -17785,7 +17623,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified
   text-overflow: ellipsis !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified-header-stat-v173 strong, .db-stat strong, .stat strong) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.db-stat strong, .stat strong) {
   display: block !important;
   margin-top: 5px !important;
   color: var(--v176-text) !important;
@@ -17970,9 +17808,10 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .slot {
 }
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .slot.selected {
-  color: #fff !important;
-  background: linear-gradient(135deg, var(--v176-accent), var(--v176-accent-dark)) !important;
+  color: var(--v176-text) !important;
+  background: #fff1f7 !important;
   border-color: var(--v176-accent-dark) !important;
+  box-shadow: inset 4px 0 0 var(--v176-accent-dark) !important;
 }
 
 html body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .slot.selected {
@@ -18061,9 +17900,6 @@ html body.surface-operator.ui-mode-mobile:not(.tv-mode) .mobile-operator-dock-v1
 }
 
 @media (max-width: 900px) {
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-meta-v173 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
 
   html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified-titlebar-v173, .live-lobby-header-v89) {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -18117,7 +17953,7 @@ html body.surface-operator.ui-mode-mobile:not(.tv-mode) .mobile-operator-dock-v1
     max-width: 100% !important;
   }
 
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified-header-stat-v173, .db-stat, .stat) {
+  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.db-stat, .stat) {
     padding: 9px 10px !important;
     border-radius: 14px !important;
   }
@@ -19752,7 +19588,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .ui-commandbar-
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .ui-commandbar-groups-v212,
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .ui-commandbar-v212 .ui-action-group-v211 {
-  display: flex !important;
+  display: var(--command-group-layout, flex) !important;
   align-items: center !important;
   gap: 7px !important;
   min-width: 0 !important;
@@ -19808,15 +19644,10 @@ html body.surface-restricted:not(.tv-mode) .page-commandbar-v212 {
 }
 
 html body.surface-login:not(.tv-mode) .page-nav-group-v212,
-html body.surface-restricted:not(.tv-mode) .page-nav-group-v212,
-html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212 {
+html body.surface-restricted:not(.tv-mode) .page-nav-group-v212 {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 8px !important;
-}
-
-html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212 {
-  margin-top: 12px !important;
 }
 
 html body.surface-dashboard:not(.tv-mode) .dashboard-commandbar-v212 {
@@ -19925,10 +19756,6 @@ html body.surface-player-management:not(.tv-mode) .db-commandbar-v212 .db-toolba
 
 html body.surface-live-lobby:not(.tv-mode) .live-lobby-shell-v212 {
   gap: var(--v176-gap-page) !important;
-}
-
-html body.surface-live-lobby:not(.tv-mode) .live-summary-panel-v212 {
-  padding: 12px 14px !important;
 }
 
 html body.surface-live-lobby:not(.tv-mode) .live-history-panel-v212 {
@@ -20054,8 +19881,7 @@ html body.surface-live-lobby:not(.tv-mode) .live-history-panel-v212 {
   }
 
   html body.surface-login:not(.tv-mode) .page-nav-group-v212,
-  html body.surface-restricted:not(.tv-mode) .page-nav-group-v212,
-  html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212 {
+  html body.surface-restricted:not(.tv-mode) .page-nav-group-v212 {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
@@ -20111,6 +19937,17 @@ html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-
 
 html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-commandbar-v212.ui-commandbar-v212 > .ui-action-group-v211.db-toolbar-file-v202 {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+@media (max-width: 420px) {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-commandbar-v212.ui-commandbar-v212 {
+    grid-template-columns: minmax(0, 3fr) minmax(70px, 1fr) !important;
+  }
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-commandbar-v212.ui-commandbar-v212 > .ui-action-group-v211.db-toolbar-account-v202 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html body.surface-player-management.ui-mode-mobile.ui-page-db .db-toolbar-account-v202 .db-venue-pill-v202 {
+    display: none !important;
+  }
 }
 
 /* v213: mobile operator slot readability and dock clearance. */
@@ -20332,16 +20169,6 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operat
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body {
   gap: 10px !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-meta-inline-v131 {
-  gap: 6px !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-meta-inline-v131 span {
-  min-height: 22px !important;
-  padding: 0 8px !important;
-  font-size: 10px !important;
 }
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .point-tree-guide-v150 {
@@ -20649,7 +20476,7 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-h
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-h2h-rows .slot-metric.h2h,
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .player-info-with-h2h .slot-metric.h2h {
   color: var(--v218-muted-strong) !important;
-  font-size: 8.8px !important;
+  font-size: 11px !important;
   border-left-color: #f3c4d7 !important;
 }
 
@@ -20854,6 +20681,35 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 {
   gap: 10px !important;
 }
 
+.entry-page {
+  max-width: 900px; margin: clamp(24px, 8vh, 88px) auto; padding: 16px;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px;
+}
+.entry-live {
+  background: #192a3d; color: white; border-radius: 8px; padding: clamp(20px, 3vw, 40px);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+}
+.entry-brand { color: #c5d4e6; font-size: 11px; letter-spacing: .08em; font-weight: 650; }
+html body.surface-login .entry-live h1 { margin: 18px 0 6px; color: white !important; font-size: clamp(26px, 3vw, 38px); }
+.entry-live p { margin: 0 0 20px; line-height: 1.6; color: #e2e8f0; }
+.entry-live-link { display: grid; place-items: center; min-height: 42px; padding: 0 18px; border-radius: 8px; background: #b8205e; color: white; font-size: 14px; font-weight: 700; text-decoration: none; }
+.entry-live-link:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.entry-page > nav { grid-column: 1 / -1; }
+.workspace-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; }
+.workspace-facts > div { display: flex; align-items: baseline; gap: 5px; }
+.workspace-facts dt { color: #435366; font-size: 12px; }
+.workspace-facts dd { margin: 0; color: #172739; font-size: 14px; font-weight: 700; }
+.page-nav-group-v212, .dashboard-account-row-v207, .admin-toolbar-row-v204 {
+  --command-group-layout: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+}
+@media (max-width: 680px) {
+  .entry-page { grid-template-columns: minmax(0,1fr); margin: 0 auto; padding: 8px; gap: 8px; }
+  .entry-live { padding: 16px 18px; }
+  html body.surface-login .entry-live h1 { margin-top: 8px; }
+  .entry-live p { margin-bottom: 12px; }
+  .entry-live-link { align-self: stretch; }
+}
+
 html body.surface-login:not(.tv-mode) .auth-shell-v212,
 html body.surface-restricted:not(.tv-mode) .auth-shell-v212 {
   width: min(860px, calc(100% - 28px)) !important;
@@ -20922,7 +20778,6 @@ html body.surface-restricted:not(.tv-mode) .auth-card .mini-input {
 }
 
 html body.surface-login:not(.tv-mode) .auth-actions,
-html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212,
 html body.surface-restricted:not(.tv-mode) .section-toolbar,
 html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar {
   display: grid !important;
@@ -20933,7 +20788,6 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
 }
 
 html body.surface-login:not(.tv-mode) .auth-actions button,
-html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212 button,
 html body.surface-restricted:not(.tv-mode) .section-toolbar button,
 html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar button {
   min-width: 0 !important;
@@ -20953,21 +20807,12 @@ html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-shell-v89 {
   color: var(--v218-text) !important;
 }
 
-html body.surface-live-lobby:not(.tv-mode) .live-summary-panel-v212,
-html body.live-lobby-page-v89:not(.tv-mode) .live-summary-panel-v212,
 html body.surface-live-lobby:not(.tv-mode) .live-history-panel-v212,
 html body.live-lobby-page-v89:not(.tv-mode) .live-history-panel-v212 {
   border: 1px solid var(--v218-line) !important;
   border-radius: var(--v218-radius-card) !important;
   background: var(--v218-surface) !important;
   box-shadow: var(--v218-shadow-flat) !important;
-}
-
-html body.surface-live-lobby:not(.tv-mode) .live-summary-panel-v212,
-html body.live-lobby-page-v89:not(.tv-mode) .live-summary-panel-v212 {
-  padding: 10px 12px !important;
-  color: var(--v218-muted-strong) !important;
-  font-size: 12px !important;
 }
 
 html body.surface-live-lobby:not(.tv-mode) .live-grid-v89,
@@ -21182,19 +21027,6 @@ html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-actions-v89 button {
   font-size: 12px !important;
 }
 
-html body.surface-live-lobby:not(.tv-mode) .live-lobby-placeholder-v89,
-html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-placeholder-v89 {
-  min-height: 40px !important;
-  display: grid !important;
-  place-items: center !important;
-  border: 1px dashed var(--v218-line-strong) !important;
-  border-radius: var(--v218-radius-card) !important;
-  color: var(--v218-muted) !important;
-  background: var(--v218-surface-soft) !important;
-  font-size: 11px !important;
-  font-weight: 850 !important;
-}
-
 html body.surface-live-lobby:not(.tv-mode) .live-history-panel-v212,
 html body.live-lobby-page-v89:not(.tv-mode) .live-history-panel-v212 {
   padding: 13px !important;
@@ -21246,6 +21078,31 @@ html body.surface-mobile-live:not(.tv-mode) .mobile-view {
   color: var(--v218-text) !important;
   background: transparent !important;
 }
+.race-live-mast { padding: 18px 16px 15px; border-top: 4px solid #ad1c58; background: white; border-radius: 8px; }
+.race-live-mast h1 { margin: 7px 0 4px; color: #172739; font-size: clamp(23px, 4vw, 32px); line-height: 1.16; overflow-wrap: anywhere; }
+.race-live-mast p { margin: 0; color: #46576a; font-size: 13px; }
+.race-on-air { display: inline-flex; align-items: center; gap: 5px; color: #9f174d; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.race-on-air::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.live-stage-heading, .live-heat > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.live-stage-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.live-stage-heading > span, .live-heat > summary span { color: #46576a; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-stage progress { display: block; width: 100%; height: 5px; margin: 10px 0 14px; accent-color: #ad1c58; }
+.live-heats { display: grid; gap: 6px; }
+.live-heat { border: 1px solid #d3dbe4; border-radius: 7px; background: white; }
+.live-heat.is-current { border-color: #b92360; }
+.live-heat > summary { min-height: 44px; padding: 6px 12px; cursor: pointer; list-style: none; }
+.live-heat > summary::-webkit-details-marker { display: none; }
+.live-heat > summary span { margin-left: auto; }
+.live-heat.is-current > summary span { color: #9f174d; font-weight: 700; }
+.live-heat > summary::after { content: ""; width: 7px; height: 7px; border: solid #53657a; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.live-heat[open] > summary::after { transform: rotate(225deg); }
+.live-heat-slots { display: grid; gap: 4px; padding: 0 6px 6px; }
+body.surface-mobile-live .live-heat-slots .player-info-name-first-card {
+  grid-template-columns: minmax(0, 1fr) minmax(104px, .82fr) !important;
+}
+body.surface-mobile-live .live-heat-slots .slot-h2h-title { font-size: 10px !important; line-height: 1.2 !important; }
+body.surface-mobile-live .live-heat-slots .slot-h2h-rows .slot-metric.h2h { font-size: 11px !important; line-height: 1.25 !important; }
+.live-waiting { padding: 16px; background: white; color: #46576a; }
 
 html body.surface-mobile-live:not(.tv-mode) .mobile-current,
 html body.surface-mobile-live:not(.tv-mode) .mobile-point-leaders-v144,
@@ -21448,7 +21305,6 @@ html body.surface-mobile-live:not(.tv-mode) .history-group-line span {
   }
 
   html body.surface-login:not(.tv-mode) .auth-actions,
-  html body.surface-login:not(.tv-mode) .auth-secondary-actions-v212,
   html body.surface-restricted:not(.tv-mode) .section-toolbar,
   html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar {
     grid-template-columns: 1fr !important;
@@ -21473,9 +21329,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-group-line span {
   html body.surface-live-lobby:not(.tv-mode) .live-lobby-header-v89 .desc,
   html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-header-v89 .desc,
   html body.surface-live-lobby.ui-mode-mobile:not(.tv-mode) .live-card-v89 :is(.live-status-v89, .live-venue-v89, .live-meta-v89, .live-result-v89 span, .live-result-v89 small),
-  html body.live-lobby-page-v89.ui-mode-mobile:not(.tv-mode) .live-card-v89 :is(.live-status-v89, .live-venue-v89, .live-meta-v89, .live-result-v89 span, .live-result-v89 small),
-  html body.surface-live-lobby:not(.tv-mode) .live-lobby-placeholder-v89,
-  html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-placeholder-v89 {
+  html body.live-lobby-page-v89.ui-mode-mobile:not(.tv-mode) .live-card-v89 :is(.live-status-v89, .live-venue-v89, .live-meta-v89, .live-result-v89 span, .live-result-v89 small) {
     font-size: 12px !important;
   }
 
@@ -21483,15 +21337,6 @@ html body.surface-mobile-live:not(.tv-mode) .history-group-line span {
   html body.live-lobby-page-v89:not(.tv-mode) .live-lobby-actions-v89 button {
     height: 40px !important;
     min-height: 40px !important;
-  }
-
-  html body.surface-live-lobby:not(.tv-mode) .live-summary-panel-v212 small,
-  html body.live-lobby-page-v89:not(.tv-mode) .live-summary-panel-v212 small {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    text-align: center !important;
-    line-height: 1.4 !important;
   }
 
   html body.surface-live-lobby:not(.tv-mode) .live-empty-slot-grid-v283,
@@ -22146,14 +21991,6 @@ html body.surface-operator:not(.tv-mode) .operator-stage-board-v227 > .operator-
   box-shadow: none !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-stage-head-v227 {
-  margin: 0 0 8px !important;
-  padding: 10px 12px !important;
-  border: 1px solid var(--v218-line) !important;
-  border-radius: 8px !important;
-  background: var(--v218-surface-soft) !important;
-}
-
 html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-groups-v227 {
   gap: 8px !important;
   min-width: 0 !important;
@@ -22163,6 +22000,11 @@ html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-groups-v
   margin-bottom: 8px;
   min-height: 40px;
 }
+.race-stage-bar, .race-stage-bar > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.race-stage-bar { justify-content: space-between; margin-bottom: 8px; padding: 6px 0 10px; border-bottom: 1px solid #ccd5df; }
+.race-stage-bar h3 { margin: 0; font-size: 18px; color: #172739; white-space: nowrap; }
+.race-stage-bar small { color: #4b5d70; font-size: 12px; }
+.race-stage-bar .heat-order-button { margin: 0; }
 
 .heat-order-dialog {
   box-sizing: border-box;
@@ -22530,7 +22372,6 @@ html body.surface-operator:not(.tv-mode) .operator-overview-stat-v226,
 html body.surface-operator:not(.tv-mode) .operator-round-tab-v226,
 html body.surface-operator:not(.tv-mode) .operator-current-ready-head-v227,
 html body.surface-operator:not(.tv-mode) .operator-current-empty-v227,
-html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-stage-head-v227,
 html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v227,
 html body.surface-operator:not(.tv-mode) .operator-tool-grid-v227 .finalist-item,
 html body.surface-operator:not(.tv-mode) .operator-page-body-v227 :where(.firebase-panel, .ops-panel),

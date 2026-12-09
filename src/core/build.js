@@ -49,15 +49,15 @@
   ];
 
   const meta = Object.freeze({
-    version: 301,
-    label: "BUILD v301 MANUAL HEAT ORDER",
-    title: "MINI4WD TOURNAMENT MAKER - v301 MANUAL HEAT ORDER",
+    version: 302,
+    label: "BUILD v302 RACE DESK AND LIVE VIEWS",
+    title: "MINI4WD TOURNAMENT MAKER - v302 RACE DESK AND LIVE VIEWS",
     rulesChanged: false,
     assets: Object.freeze({
       config: 156,
-      build: 301,
-      app: 301,
-      css: 301,
+      build: 302,
+      app: 302,
+      css: 302,
       operatorMobileCss: 285,
       og: 51
     }),

@@ -921,7 +921,7 @@ async function assertNoUiBreakage(page, label, failures) {
       .map(card => {
         const text = String(card.innerText || card.textContent || "");
         return {
-          headCount: card.querySelectorAll(".operator-stage-head-v227").length,
+          headCount: card.querySelectorAll(".race-stage-bar").length,
           hasBroadcastCopy: text.includes("TV 송출중"),
           hasPointRuleCopy: /3\s*\/\s*2\s*\/\s*1\s*\/\s*0점/.test(text),
           text: text.slice(0, 160)
@@ -6654,7 +6654,7 @@ async function runViewport(browser, meta, viewport) {
     const text = String(card?.innerText || card?.textContent || "");
     return {
       exists: !!card,
-      headCount: card ? card.querySelectorAll(".operator-stage-head-v227").length : 0,
+      headCount: card ? card.querySelectorAll(".race-stage-bar").length : 0,
       hasPointFinalTitle: text.includes("포인트 상위 3명 결정전"),
       hasSameTeamCopy: text.includes("같은 팀"),
       text: text.slice(0, 180)

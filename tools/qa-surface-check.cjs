@@ -342,7 +342,7 @@ async function inspectRoute(browser, meta, route, viewport) {
     const liveMetadataFonts = [...document.querySelectorAll(".live-card-v89 :is(.live-status-v89, .live-venue-v89, .live-meta-v89, .live-result-v89 span, .live-result-v89 small)")]
       .map(node => Number(String(getComputedStyle(node).fontSize || "0").replace("px", "")))
       .filter(Number.isFinite);
-    const liveSummary = document.querySelector(".live-summary-panel-v212 small");
+    const liveSummary = document.querySelector(".live-footer-v89");
     const liveNavButtonNodes = [...document.querySelectorAll(".live-lobby-header-v89 button")];
     const liveNavButtons = liveNavButtonNodes.map(button => String(button.textContent || "").trim());
     const liveButtonHeights = liveNavButtonNodes.map(button => button.getBoundingClientRect().height);
@@ -375,6 +375,10 @@ async function inspectRoute(browser, meta, route, viewport) {
     };
   });
 
+  if (route.name === "login-explicit") {
+    await page.getByRole("link", { name: "라이브 보기" }).click();
+    await page.waitForSelector(".live-lobby-header-v89", { timeout: 8000 });
+  }
   await page.close();
 
   const failures = [];
@@ -501,9 +505,11 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     return { secondPage, lastWindow, selected, shortWindow: titles(), placeholders: document.querySelectorAll(".tv90-placeholder").length };
   });
   const failures = [];
-  if (info.titles.join() !== "1조,2조,3조,4조" || !info.mode.includes("1-4조")) failures.push("TV must show the first four groups and matching range");
+  if (info.titles.join() !== "1조,2조,3조,4조" || !info.mode.includes("1–4번째")) failures.push("TV must show the first four groups and their broadcast positions");
   if (info.lanesPerGroup.some(count => count !== laneCount) || info.lanesClipped) failures.push("TV lanes are missing or clipped");
   if (info.overflowX > 1) failures.push("TV page overflows horizontally");
+  if (viewport.width <= 600 && (info.cards.some(card => card.x < 0 || card.right > viewport.width + 1) ||
+      info.cards[0].y !== info.cards[1].y || info.cards[2].y <= info.cards[0].y)) failures.push("narrow TV must display two groups per row without horizontal clipping");
   if (viewport.width > 1100) {
     if (info.cards.some(card => Math.abs(card.y - info.cards[0].y) > 1 || card.right > viewport.width || card.bottom > viewport.height)) failures.push("four TV groups must fit in one row within the screen");
     if (info.grid.x > 13 || viewport.width - info.grid.right > 13 || info.cards[3].right < info.grid.right - 1) failures.push("TV groups leave unused width");
@@ -511,6 +517,36 @@ async function inspectTvGroups(browser, viewport, laneCount) {
   }
   if (progression.secondPage.join() !== "5조,6조,7조,8조" || progression.lastWindow.join() !== "6조,7조,8조,9조" || progression.selected !== 1) failures.push("TV page/focus progression lost groups or results");
   if (progression.shortWindow.join() !== "1조,2조" || progression.placeholders !== 2) failures.push("short TV stage must preserve four slots without duplicating groups");
+  const mobileProgress = await page.evaluate(() => {
+    const payload = structuredClone(window.__qaTvPayload);
+    const stage = payload.qualifierRounds[0].stages[0];
+    stage.type = "ggpQualifier";
+    const [done, current] = stage.groups;
+    done.ggpResultConfirmed = true;
+    done.advanceIds = [];
+    current.advanceIds = [current.slots[0].id];
+    const pending = { ...current, id: "pending", name: "8조", advanceIds: [] };
+    stage.groups.push(pending);
+    renderMobileSnapshot(payload);
+    const heats = () => [...document.querySelectorAll(".live-heat")];
+    const initial = heats().map(el => [el.querySelector("strong").textContent, el.open]);
+    const metricSize = parseFloat(getComputedStyle(heats()[0].querySelector(".slot-metric.h2h")).fontSize);
+    const fold = heats()[1].querySelector("summary");
+    fold.focus();
+    fold.click();
+    renderMobileSnapshot(payload);
+    const preserved = heats()[1].open && document.activeElement === heats()[1].firstElementChild;
+    current.liveComplete = true;
+    renderMobileSnapshot(payload);
+    const next = heats()[0].querySelector("strong").textContent;
+    payload.tournament.name += " 다른 대회";
+    current.liveComplete = false;
+    renderMobileSnapshot(payload);
+    return { initial, metricSize, preserved, next, reset: !heats()[1].open };
+  });
+  if (JSON.stringify(mobileProgress.initial) !== JSON.stringify([["2조", true], ["8조", false], ["1조", false]]) ||
+      !mobileProgress.preserved || mobileProgress.next !== "8조" || !mobileProgress.reset) failures.push("mobile LIVE lost heat order, confirmation status, focus, or tournament-scoped disclosure");
+  if (mobileProgress.metricSize < 11) failures.push("mobile LIVE head-to-head records must be readable without zoom");
   const resultChecks = await page.evaluate(() => {
     const payload = window.__qaTvPayload;
     const stage = payload.qualifierRounds[0].stages[0];

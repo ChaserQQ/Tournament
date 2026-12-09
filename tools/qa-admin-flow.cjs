@@ -499,6 +499,15 @@ async function runViewport(browser, meta, viewport) {
   if (await recordSearch.inputValue() !== "race" || await stats.textContent() !== "1") failures.push("dashboard search lost the caret or the matching record");
   await recordSearch.fill("검색 결과 없음");
   if (await stats.textContent() !== "0" || await page.locator(".dashboard-class-summary-v146").count() !== 1) failures.push("dashboard retained stale search results");
+  const navigationPreserved = await page.evaluate(async () => {
+    renderAdminPage();
+    renderDashboardPage();
+    renderLoginPage();
+    const login = app.firstElementChild;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return app.firstElementChild === login && !!login.querySelector("input[type=email]");
+  });
+  if (!navigationPreserved) failures.push("a late account or dashboard response replaced the login page");
   await page.evaluate(() => {
     renderLoginPage();
     window.__qaLoginSubmits = 0;
@@ -509,7 +518,9 @@ async function runViewport(browser, meta, viewport) {
     }, true);
   });
   await page.getByLabel("이메일", { exact: true }).fill("qa@example.test");
-  await page.getByLabel("비밀번호", { exact: true }).press("Enter");
+  const password = page.getByLabel("비밀번호", { exact: true });
+  await password.fill("qa-test");
+  await password.press("Enter");
   if (await page.evaluate(() => window.__qaLoginSubmits) !== 1) failures.push("keyboard login did not submit once");
   await page.close();
   return { viewport, ok: failures.length === 0, failures, logs };
