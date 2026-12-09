@@ -22159,6 +22159,32 @@ html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-groups-v
   min-width: 0 !important;
 }
 
+.heat-order-button {
+  margin-bottom: 8px;
+  min-height: 40px;
+}
+
+.heat-order-dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+}
+
+.heat-order-dialog::backdrop { background: rgb(15 23 42 / 45%); }
+.heat-order-dialog form { display: grid; gap: 16px; }
+.heat-order-dialog h2 { margin: 0; font-size: 18px; }
+.heat-order-dialog label { display: grid; gap: 5px; }
+.heat-order-dialog select { width: 100%; min-width: 0; min-height: 44px; }
+.heat-order-dialog [role="alert"] { margin: 0; color: #a12821; }
+.heat-order-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.heat-order-actions button { min-height: 40px; }
+
 html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v227 {
   min-width: 0 !important;
   padding: 8px !important;

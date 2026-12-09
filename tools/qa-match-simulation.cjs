@@ -544,7 +544,18 @@ async function runViewport(browser, viewport) {
 
       await reset("basic", 3, 21);
       let historyBefore = historyCount();
-      for (const index of [0, 1, 2]) await runNormalRound(index);
+      setActiveRound(1);
+      const preDraw = state.qualifierRounds[1].stages[0];
+      const expectedManual = heatContents([preDraw.groups.at(-1), ...preDraw.groups.slice(0, -1)]);
+      document.querySelector(".current-stage .heat-order-button").click();
+      const moveForm = document.querySelector(".heat-order-dialog[open] form");
+      moveForm.elements.heat.value = preDraw.groups.at(-1).id;
+      moveForm.elements.heat.dispatchEvent(new Event("change", { bubbles: true }));
+      moveForm.requestSubmit();
+      await runNormalRound(0);
+      assert(heatContents(state.qualifierRounds[1].stages[0].groups) === expectedManual && makePublicStatePayload(exportState()).qualifierRounds[1].stages[0].manualHeatOrder,
+        "completing the previous round overwrote the manual order of the existing draw");
+      for (const index of [1, 2]) await runNormalRound(index);
       const basicFinal = await finishStandardFinal(historyBefore);
       await summarize("basic", basicFinal);
 
@@ -557,6 +568,21 @@ async function runViewport(browser, viewport) {
         const incompletePointGroup = incompletePointStage.groups[0];
         const incompletePointPlayer = actualSlots(incompletePointGroup)[0];
         setPointScore(0, 0, incompletePointGroup.id, incompletePointPlayer.id, 1);
+        const orderButton = document.querySelector(".current-stage .heat-order-button");
+        assert(orderButton, "points heats are missing the order control");
+        orderButton.click();
+        const orderDialog = document.querySelector(".heat-order-dialog[open]");
+        assert(!Array.from(orderDialog.querySelectorAll('[name="heat"] option')).some(option => option.value === incompletePointGroup.id), "a partially scored heat can be moved");
+        const staleForm = orderDialog.querySelector("form");
+        staleForm.elements.heat.selectedIndex = 1;
+        staleForm.elements.heat.dispatchEvent(new Event("change", { bubbles: true }));
+        const originalId = incompletePointStage.id;
+        const originalOrder = heatContents(incompletePointStage.groups);
+        incompletePointStage.id = "qa-replacement-draw";
+        staleForm.requestSubmit();
+        incompletePointStage.id = originalId;
+        assert(!orderDialog.querySelector('[role="alert"]').hidden && heatContents(incompletePointStage.groups) === originalOrder, "stale heat picker changed a replacement draw");
+        orderDialog.close();
         const stageCountBeforeIncompleteScore = state.qualifierRounds[0].stages.length;
         createNextStage(0);
         await wait(120);
@@ -962,6 +988,23 @@ async function runViewport(browser, viewport) {
   return { viewport, failures, result };
 }
 
+async function moveLastHeatFirst(page, scope) {
+  await page.locator(scope).getByRole("button", { name: "조 순서 변경", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "조 순서 변경" });
+  const source = dialog.getByLabel("이동할 조");
+  const entry = await source.locator("option").last().getAttribute("value");
+  await source.selectOption(entry);
+  await dialog.getByLabel("진행할 순서").selectOption({ index: 0 });
+  const fits = await dialog.evaluate(el => [...el.querySelectorAll("select,button")].every(control => {
+    const rect = control.getBoundingClientRect();
+    return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+  }));
+  if (!fits) throw new Error("heat order dialog extends outside the viewport");
+  await dialog.getByRole("button", { name: "이동", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  return entry;
+}
+
 async function runGgpUi(browser, viewport) {
   const page = await browser.newPage({ viewport });
   const failures = [];
@@ -1005,6 +1048,28 @@ async function runGgpUi(browser, viewport) {
     await startTournamentAsync();
     if (state.tournament.status !== "running") throw new Error("GGP UI tournament did not start");
   });
+  const initialHeats = await page.evaluate(() => {
+    const groups = state.qualifierRounds[0].stages[0].groups;
+    const locked = groups[1];
+    toggleAdvance(0, 0, locked.id, locked.slots.find(p => !p.isEmptyLane).id);
+    return groups;
+  });
+  const movedId = await moveLastHeatFirst(page, ".current-stage");
+  const expected = [initialHeats.at(-1), initialHeats[1], initialHeats[0], ...initialHeats.slice(2, -1)];
+  await page.waitForFunction(id => window.__qaFirebaseStore?.publicLive?.[getCurrentTournamentId()]?.state?.qualifierRounds?.[0]?.stages?.[0]?.groups?.[0]?.id === id, movedId);
+  const orderCheck = await page.evaluate(async expected => {
+    const groups = state.qualifierRounds[0].stages[0].groups;
+    const saved = normalizeImportedState(exportState()).qualifierRounds[0].stages[0].groups;
+    const content = list => list.map(g => [g.id, g.name, g.slots.map(p => [p.id, p.lane]), g.advanceIds]);
+    const preserved = [groups, saved].every(list => JSON.stringify(content(list)) === JSON.stringify(content(expected)));
+    const undo = loadOperatorUndoSnapshotV266();
+    await restoreOperatorUndoV266();
+    const reverted = state.qualifierRounds[0].stages[0].groups;
+    const restored = JSON.stringify(content(reverted)) === JSON.stringify(content(undo.state.qualifierRounds[0].stages[0].groups));
+    toggleAdvance(0, 0, reverted[1].id, reverted[1].advanceIds[0]);
+    return preserved && restored && undo.label === "조 순서 변경";
+  }, expected);
+  if (movedId !== initialHeats.at(-1).id || !orderCheck) failures.push("manual heat move changed results, lanes, locked positions or undo");
   const roundSemiCheck = await page.evaluate(() => {
     const players = getEligibleParticipants();
     const round = state.qualifierRounds[0];
@@ -1188,6 +1253,8 @@ async function runGgpUi(browser, viewport) {
     return { count: groups.length, overflow: document.documentElement.scrollWidth > innerWidth + 1, seedPlaces: [groups[0].slots[0].name, groups[4].slots[4].name] };
   });
   if (finalCheck.count !== 5 || finalCheck.overflow || finalCheck.seedPlaces.some(name => name !== "GGP선수1")) failures.push(`GGP semifinal UI failed: ${JSON.stringify(finalCheck)}`);
+  const firstSemiId = await moveLastHeatFirst(page, ".final-box");
+  await page.waitForFunction(id => window.__qaFirebaseStore?.publicLive?.[getCurrentTournamentId()]?.state?.finalRace?.groups?.[0]?.id === id, firstSemiId);
   // No production endpoint is used: keep the same stub database over a real reload.
   const store = await page.evaluate(() => {
     flushStateBeforeUnloadV95("qa-ggp-reload");
@@ -1200,12 +1267,13 @@ async function runGgpUi(browser, viewport) {
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.getAttribute("data-ui-surface") === "operator");
-  const liveRestore = await page.evaluate(() => state.finalRace?.type === "ggpSemiFinal" && getFinalGroups().length === 5 && state.tournament.ggpSeeds?.length === 2);
+  const liveRestore = await page.evaluate(id => state.finalRace?.type === "ggpSemiFinal" && getFinalGroups().length === 5 && state.tournament.ggpSeeds?.length === 2
+    && getFinalGroups()[0].id === id && getFinalGroups()[0].name === "최종 준결승 5조" && getFinalGroups()[0].slots[4].name === "GGP선수1", firstSemiId);
   if (!liveRestore) failures.push("GGP running semifinal lost on reload");
   const publicPayload = await page.evaluate(() => makePublicLivePayload(exportState()));
   // Render the same allowlisted data on the viewer; no operator seed controls may appear.
   await page.evaluate(payload => { renderMobileSnapshot(payload.state); }, publicPayload);
-  const viewerCheck = await page.evaluate(() => ({ seedControls: document.querySelectorAll(".ggp-seeds").length, text: document.body.innerText.includes("GGP 최종 준결승"), overflow: document.documentElement.scrollWidth > innerWidth + 1 }));
+  const viewerCheck = await page.evaluate(() => ({ seedControls: document.querySelectorAll(".ggp-seeds, .heat-order-button").length, text: document.body.innerText.includes("GGP 최종 준결승"), overflow: document.documentElement.scrollWidth > innerWidth + 1 }));
   if (viewerCheck.seedControls || !viewerCheck.text || viewerCheck.overflow) failures.push(`GGP viewer failed: ${JSON.stringify(viewerCheck)}`);
   await page.screenshot({ path: path.join(screenshotDir, `mtm-ggp-viewer-${viewport.width}.png`), fullPage: true });
   const finalLaneFixture = await page.evaluate(async () => {
