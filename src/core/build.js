@@ -49,17 +49,17 @@
   ];
 
   const meta = Object.freeze({
-    version: 304,
-    label: "BUILD v304 UNIFIED RACE RUNTIME",
-    title: "MINI4WD TOURNAMENT MAKER - v304 UNIFIED RACE RUNTIME",
+    version: 305,
+    label: "BUILD v305 SCREEN STYLES",
+    title: "MINI4WD TOURNAMENT MAKER - v305 SCREEN STYLES",
     rulesChanged: false,
     assets: Object.freeze({
       config: 303,
-      build: 304,
+      build: 305,
       core: 303,
       app: 304,
-      css: 304,
-      operatorMobileCss: 304,
+      css: 305,
+      operatorMobileCss: 305,
       og: 51
     }),
     surfaces: Object.freeze(surfaces),

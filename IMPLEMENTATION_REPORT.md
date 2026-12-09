@@ -17,8 +17,7 @@
 
 - src/app.js: 대회 상태, 경기 진행, Firebase 동기화, 화면 렌더링
 - src/core/build.js: 릴리스와 공개 자산 버전의 기준
-- src/styles/app.css: 공통·데스크톱·화면별 스타일
-- src/styles/operator-mobile.css: app.css 뒤에 적용되는 모바일 운영자 스타일
+- `src/styles/`의 공통·화면별 CSS는 `tools/style-sources.cjs` 순서로 로드한다. 수정할 파일은 [UI 설계 기준](UI_REDESIGN_BRIEF.md#stylesheet-ownership)에서 확인한다.
 - database.rules.json: RTDB 쓰기와 공개 읽기 규칙
 - tools/: 정적 검증, 결과·대진·관리자·운영자·화면·규칙 QA
 

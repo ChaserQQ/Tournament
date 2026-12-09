@@ -80,6 +80,21 @@
 - 터치 영역은 모바일에서 오조작을 줄일 만큼 충분한 크기와 간격을 유지한다.
 - 모바일 입력 필드와 버튼을 같은 높이로 일괄 확대하지 않는다. 입력은 44px, 간격이 확보된 이동·라운드·도크 버튼은 40px를 기본으로 삼아 조작성과 정보 밀도를 함께 유지한다.
 
+## Stylesheet ownership
+
+| 수정할 대상 | 파일 |
+| --- | --- |
+| 전역 디자인 변수, 문서 기본값, 화면의 기본 레이아웃 | `src/styles/app.css` |
+| 경기 준비, 대진, 경기 진행과 운영 컨트롤 | `src/styles/operator.css` |
+| 선수 명부, 계정, 기록과 대시보드 | `src/styles/management.css` |
+| 관전 로비, 모바일 LIVE, TV 중계 | `src/styles/live.css` |
+| 여러 화면에서 쓰는 카드·입력·버튼의 최종 표현 | `src/styles/components.css` |
+| 모바일 운영 도크, 터치 영역과 접힌 대진표 | `src/styles/operator-mobile.css` |
+
+- 색, 크기, 간격을 수정할 때는 `app.css`의 전역 `:root`와 해당 화면에 범위를 둔 변수부터 확인한다. 새 디자인 변수는 역할 또는 규격으로 이름을 짓는다.
+- 기존 요소는 선택자를 검색한 뒤 현재 화면과 조건에서 적용되는 선언을 직접 수정한다. 인쇄, 강제 색상, 화면 폭과 브라우저 기능에 따라 값이 달라지는 선언은 해당 조건에 둔다.
+- 브라우저 로드 순서와 Hosting 파일 목록은 `tools/style-sources.cjs`를 기준으로 검증한다. `npm run qa:audit`은 배포 소스에서 찾을 수 없는 선택자, 덮어쓴 속성, 사용하지 않거나 정의되지 않은 변수를 검사한다.
+
 ## Implementation policy
 
 - 문제를 소유한 DOM, renderer와 기본 CSS 규칙을 수정한다.
@@ -90,6 +105,7 @@
 
 ## Verification
 
+- 화면을 유지하는 CSS 정리는 `npm run qa:style-parity -- <기준 커밋>`으로 변경 전 스타일을 현재 DOM에 적용해 비교한다.
 - 영향받는 화면을 1365x900, 390x844, 320x720에서 확인한다.
 - 가로 overflow, offscreen 컨트롤, 첫 행 겹침, dock 가림, focus 손실을 점검한다.
 - 운영 화면 변경은 operator QA, 관리자·선수 DB 변경은 admin QA, viewer 변경은 surface QA를 실행한다.

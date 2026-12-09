@@ -1,30 +1,31 @@
-/* Rewritten mobile operator surface source of truth. */
+/* Operator navigation, inputs and responsive bracket layout. */
+
 @media (max-width: 760px) {
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) {
-    --op-mobile-bg-v255: #f6f8fb;
-    --op-mobile-surface-v255: #ffffff;
-    --op-mobile-soft-v255: #f8fafc;
-    --op-mobile-line-v255: #dbe3ee;
-    --op-mobile-text-v255: #0f172a;
-    --op-mobile-muted-v255: #64748b;
-    --op-mobile-accent-v255: #c02665;
-    --op-mobile-danger-v255: #b91c1c;
-    --op-mobile-danger-bg-v255: #fff1f2;
-    --op-mobile-radius-v255: 8px;
-    --op-mobile-gap-v255: 8px;
-    --op-mobile-pad-v255: 8px;
-    --op-mobile-button-v284: 40px;
-    --op-mobile-field-v284: 44px;
-    --op-mobile-dock-v284: 58px;
+    --operator-mobile-bg: #f6f8fb;
+    --operator-mobile-surface: var(--c-bg);
+    --operator-mobile-soft: #f8fafc;
+    --operator-mobile-line: var(--panel-border);
+    --operator-mobile-text: #0f172a;
+    --operator-mobile-muted: var(--ink-secondary);
+    --operator-mobile-accent: var(--action-accent);
+    --operator-mobile-danger: var(--status-danger);
+    --operator-mobile-danger-bg: #fff1f2;
+    --operator-mobile-radius: var(--radius-8);
+    --operator-mobile-gap: var(--space-8);
+    --operator-mobile-pad: var(--space-8);
+    --operator-mobile-button: 40px;
+    --operator-mobile-field: 44px;
+    --operator-mobile-dock: 58px;
     margin: 0 !important;
-    background: var(--op-mobile-bg-v255) !important;
-    color: var(--op-mobile-text-v255) !important;
+    background: var(--operator-mobile-bg) !important;
+    color: var(--operator-mobile-text) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *::before,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *::after {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     letter-spacing: 0 !important;
   }
 
@@ -33,10 +34,10 @@
     max-width: 100% !important;
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     margin: 0 !important;
-    padding: var(--op-mobile-gap-v255) var(--op-mobile-gap-v255) calc(104px + env(safe-area-inset-bottom, 0px)) !important;
-    background: var(--op-mobile-bg-v255) !important;
+    padding: var(--operator-mobile-gap) var(--operator-mobile-gap) calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--operator-mobile-bg) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
@@ -70,9 +71,9 @@
     .operator-unified-section-v230,
     .operator-page-body-v227 > .emergency-adjust-card-v99.card
   ) {
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-surface) !important;
     box-shadow: none !important;
   }
 
@@ -84,20 +85,19 @@
     min-height: 64px !important;
     padding: 12px 14px 12px 18px !important;
     overflow: hidden !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background:
-      linear-gradient(135deg, rgba(255, 255, 255, .99), rgba(255, 247, 251, .96) 55%, rgba(248, 250, 252, .99)),
-      var(--op-mobile-surface-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .99), rgba(255, 247, 251, .96) 55%, rgba(248, 250, 252, .99)),
+      var(--operator-mobile-surface) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-titlebar-v249::before {
-    content: "" !important;
-    position: absolute !important;
-    inset: 0 auto 0 0 !important;
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
     display: block !important;
     width: 5px !important;
-    background: var(--op-mobile-accent-v255) !important;
+    background: var(--operator-mobile-accent) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-titlebar-v249 .header-logo {
@@ -108,7 +108,7 @@
     position: relative !important;
     display: flex !important;
     align-items: center !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     min-width: 0 !important;
     width: 100% !important;
   }
@@ -119,7 +119,7 @@
     justify-content: space-between !important;
     min-width: 0 !important;
     width: 100% !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     margin: 0 !important;
   }
 
@@ -144,7 +144,7 @@
     border: 1px solid #f3c9da !important;
     border-radius: 999px !important;
     background: #fff7fb !important;
-    color: var(--op-mobile-accent-v255) !important;
+    color: var(--operator-mobile-accent) !important;
     font-size: 12px !important;
     font-weight: 900 !important;
     line-height: 1 !important;
@@ -158,10 +158,10 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-commandbar-v224 {
     display: block !important;
-    padding: var(--op-mobile-pad-v255) !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
+    padding: var(--operator-mobile-pad) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-surface) !important;
     box-shadow: none !important;
     overflow: hidden !important;
   }
@@ -169,7 +169,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-top-route-v233 {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
   }
@@ -183,8 +183,8 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-v226 {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: var(--op-mobile-gap-v255) !important;
-    padding: var(--op-mobile-pad-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
+    padding: var(--operator-mobile-pad) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 {
@@ -194,10 +194,10 @@
     align-items: center !important;
     gap: 4px 8px !important;
     min-height: 50px !important;
-    padding: var(--op-mobile-pad-v255) !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-soft-v255) !important;
+    padding: var(--operator-mobile-pad) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-soft) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 small,
@@ -207,7 +207,7 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 small {
-    color: var(--op-mobile-muted-v255) !important;
+    color: var(--operator-mobile-muted) !important;
     font-size: 10px !important;
     font-weight: 900 !important;
     line-height: 1 !important;
@@ -216,7 +216,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 strong {
     grid-column: 1 / 2 !important;
     overflow: hidden !important;
-    color: var(--op-mobile-text-v255) !important;
+    color: var(--operator-mobile-text) !important;
     font-size: 18px !important;
     font-weight: 950 !important;
     line-height: 1.15 !important;
@@ -231,9 +231,9 @@
     place-items: center !important;
     min-height: 36px !important;
     padding: 0 8px !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
+    border-radius: var(--operator-mobile-radius) !important;
     background: #fff1f7 !important;
-    color: var(--op-mobile-accent-v255) !important;
+    color: var(--operator-mobile-accent) !important;
     font-size: 12px !important;
     font-weight: 950 !important;
     white-space: nowrap !important;
@@ -243,7 +243,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-meta-v246 {
     grid-column: 1 / -1 !important;
     overflow: hidden !important;
-    color: var(--op-mobile-muted-v255) !important;
+    color: var(--operator-mobile-muted) !important;
     font-size: 12px !important;
     line-height: 1.2 !important;
     text-overflow: ellipsis !important;
@@ -255,16 +255,16 @@
     place-items: center !important;
     min-height: 42px !important;
     padding: 6px !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-soft-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-soft) !important;
     text-align: center !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-stat-v226 small {
     overflow: hidden !important;
     max-width: 100% !important;
-    color: var(--op-mobile-muted-v255) !important;
+    color: var(--operator-mobile-muted) !important;
     font-size: 10px !important;
     font-weight: 900 !important;
     line-height: 1 !important;
@@ -273,7 +273,7 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-stat-v226 strong {
-    color: var(--op-mobile-text-v255) !important;
+    color: var(--operator-mobile-text) !important;
     font-size: 20px !important;
     font-weight: 950 !important;
     line-height: 1 !important;
@@ -289,7 +289,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-workspace-v227 {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
@@ -306,20 +306,20 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-side-v227 {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-rail-v226 {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: var(--op-mobile-gap-v255) !important;
-    padding: var(--op-mobile-pad-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
+    padding: var(--operator-mobile-pad) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 {
     min-width: 0 !important;
-    min-height: var(--op-mobile-button-v284) !important;
-    height: var(--op-mobile-button-v284) !important;
+    min-height: var(--operator-mobile-button) !important;
+    height: var(--operator-mobile-button) !important;
     padding: 0 6px !important;
     gap: 0 !important;
   }
@@ -342,13 +342,13 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-final-shortcut-v245 > button {
     width: 100% !important;
-    min-height: var(--op-mobile-button-v284) !important;
-    height: var(--op-mobile-button-v284) !important;
+    min-height: var(--operator-mobile-button) !important;
+    height: var(--operator-mobile-button) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-current-task-v227,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 {
-    padding: var(--op-mobile-pad-v255) !important;
+    padding: var(--operator-mobile-pad) !important;
     overflow: hidden !important;
   }
 
@@ -357,19 +357,19 @@
     align-items: center !important;
     min-height: 42px !important;
     width: calc(100% + 16px) !important;
-    margin: calc(-1 * var(--op-mobile-pad-v255)) calc(-1 * var(--op-mobile-pad-v255)) var(--op-mobile-gap-v255) !important;
+    margin: calc(-1 * var(--operator-mobile-pad)) calc(-1 * var(--operator-mobile-pad)) var(--operator-mobile-gap) !important;
     padding: 0 10px !important;
     border: 0 !important;
-    border-bottom: 1px solid var(--op-mobile-line-v255) !important;
+    border-bottom: 1px solid var(--operator-mobile-line) !important;
     border-radius: 0 !important;
-    background: var(--op-mobile-surface-v255) !important;
+    background: var(--operator-mobile-surface) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 > .ui-panel-head-v224 > span,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 > .ui-panel-head-v224 strong {
     overflow: hidden !important;
     min-width: 0 !important;
-    color: var(--op-mobile-text-v255) !important;
+    color: var(--operator-mobile-text) !important;
     font-size: 18px !important;
     font-weight: 950 !important;
     line-height: 1 !important;
@@ -379,7 +379,7 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body-v227 {
     display: grid !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -388,10 +388,10 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-unified-section-v230,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body-v227 > .emergency-adjust-card-v99.card {
     display: grid !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
-    padding: var(--op-mobile-pad-v255) !important;
+    padding: var(--operator-mobile-pad) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 {
@@ -407,7 +407,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 span,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 small,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) label {
-    color: var(--op-mobile-muted-v255) !important;
+    color: var(--operator-mobile-muted) !important;
     font-size: 12px !important;
     font-weight: 900 !important;
     line-height: 1.2 !important;
@@ -417,7 +417,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .form-grid {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
   }
 
@@ -426,12 +426,12 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) textarea,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mini-input {
     width: 100% !important;
-    min-height: var(--op-mobile-field-v284) !important;
+    min-height: var(--operator-mobile-field) !important;
     padding: 0 10px !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
-    color: var(--op-mobile-text-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-surface) !important;
+    color: var(--operator-mobile-text) !important;
     font: inherit !important;
     font-size: 13px !important;
     line-height: 1.2 !important;
@@ -444,12 +444,12 @@
   ) {
     min-width: 0 !important;
     max-width: 100% !important;
-    min-height: var(--op-mobile-button-v284) !important;
-    height: var(--op-mobile-button-v284) !important;
+    min-height: var(--operator-mobile-button) !important;
+    height: var(--operator-mobile-button) !important;
     margin: 0 !important;
     padding: 0 8px !important;
     overflow: hidden !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
+    border-radius: var(--operator-mobile-radius) !important;
     font-family: inherit !important;
     font-size: 12px !important;
     font-weight: 900 !important;
@@ -464,9 +464,9 @@
     display: grid !important;
     align-items: center !important;
     justify-items: center !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
-    color: var(--op-mobile-text-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    background: var(--operator-mobile-surface) !important;
+    color: var(--operator-mobile-text) !important;
     box-shadow: none !important;
   }
 
@@ -474,15 +474,15 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.active,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.is-active,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226.is-active {
-    border-color: var(--op-mobile-accent-v255) !important;
-    background: var(--op-mobile-accent-v255) !important;
+    border-color: var(--operator-mobile-accent) !important;
+    background: var(--operator-mobile-accent) !important;
     color: #ffffff !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.danger {
     border-color: #fecdd3 !important;
-    background: var(--op-mobile-danger-bg-v255) !important;
-    color: var(--op-mobile-danger-v255) !important;
+    background: var(--operator-mobile-danger-bg) !important;
+    color: var(--operator-mobile-danger) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227 {
@@ -493,28 +493,28 @@
     min-height: 52px !important;
     max-height: none !important;
     padding: 8px 10px !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
-    color: var(--op-mobile-text-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    background: var(--operator-mobile-surface) !important;
+    color: var(--operator-mobile-text) !important;
     text-align: left !important;
     white-space: normal !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227.selected {
-    border-color: var(--op-mobile-accent-v255) !important;
+    border-color: var(--operator-mobile-accent) !important;
     background: #fff1f7 !important;
-    box-shadow: inset 4px 0 0 var(--op-mobile-accent-v255), 0 0 0 1px rgba(192, 38, 101, .18) !important;
+    box-shadow: inset 4px 0 0 var(--operator-mobile-accent), 0 0 0 1px rgba(192, 38, 101, .18) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227.selected::after {
-    content: "" !important;
-    position: absolute !important;
-    top: 8px !important;
-    right: 8px !important;
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 8px;
     width: 8px !important;
-    height: 8px !important;
-    border-radius: 999px !important;
-    background: var(--op-mobile-accent-v255) !important;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--operator-mobile-accent) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow,
@@ -522,12 +522,11 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mode-row,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-tool-primary-row-v230,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-download-button-row-v243,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .ops-buttons,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .point-buttons,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-controller-actions-v226 {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
   }
@@ -539,7 +538,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-controller-grid-v226 {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
   }
@@ -558,7 +557,7 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-tool-grid-v227 {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    gap: var(--op-mobile-gap-v255) !important;
+    gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
     margin: 0 !important;
   }
@@ -568,10 +567,10 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .empty {
     width: 100% !important;
     margin: 0 !important;
-    padding: var(--op-mobile-pad-v255) !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-soft-v255) !important;
+    padding: var(--operator-mobile-pad) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-soft) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-control-console-v226[data-has-stage="false"].operator-ready-console-v240 {
@@ -581,19 +580,19 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
     position: fixed !important;
     right: 8px !important;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     left: 8px !important;
     z-index: 80 !important;
     width: auto !important;
     max-width: none !important;
     margin: 0 !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    border-radius: var(--op-mobile-radius-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
-    background-color: var(--op-mobile-surface-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    border-radius: var(--operator-mobile-radius) !important;
+    background: var(--operator-mobile-surface) !important;
+    background-color: var(--operator-mobile-surface) !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    -webkit-backdrop-filter: none;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
@@ -607,27 +606,14 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:not(:first-child),
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233 {
-    border-color: var(--op-mobile-line-v255) !important;
-    background: var(--op-mobile-soft-v255) !important;
-    background-color: var(--op-mobile-soft-v255) !important;
-    color: var(--op-mobile-text-v255) !important;
+    border-color: var(--operator-mobile-line) !important;
+    background: var(--operator-mobile-soft) !important;
+    background-color: var(--operator-mobile-soft) !important;
+    color: var(--operator-mobile-text) !important;
     background-origin: border-box !important;
     background-clip: border-box !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
-    border-color: var(--op-mobile-accent-v255) !important;
-    background: var(--op-mobile-accent-v255) !important;
-    background-color: var(--op-mobile-accent-v255) !important;
-    color: #ffffff !important;
-    background-origin: border-box !important;
-    background-clip: border-box !important;
-  }
-
-  /* Dock button row is vertically centered inside the frame on mobile browsers. */
-
-  /* Mobile-only floating undo button sits above the fixed operator dock. */
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-undo-float-v266 {
     position: fixed !important;
     right: 12px !important;
@@ -637,12 +623,12 @@
     width: 92px !important;
     min-width: 92px !important;
     max-width: 92px !important;
-    height: var(--op-mobile-button-v284) !important;
-    min-height: var(--op-mobile-button-v284) !important;
-    max-height: var(--op-mobile-button-v284) !important;
+    height: var(--operator-mobile-button) !important;
+    min-height: var(--operator-mobile-button) !important;
+    max-height: var(--operator-mobile-button) !important;
     margin: 0 !important;
     padding: 0 10px !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
     border-radius: 999px !important;
     background: #111827 !important;
     color: #ffffff !important;
@@ -652,34 +638,30 @@
     line-height: 1 !important;
     white-space: nowrap !important;
     text-align: center !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Mobile operator focus remains visible above owned button geometry. */
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:focus-visible {
-    outline: 3px solid var(--op-mobile-accent-v255) !important;
-    outline-offset: 2px !important;
-    box-shadow:
-      inset 0 0 0 2px #ffffff,
-      inset 0 0 0 4px var(--op-mobile-accent-v255) !important;
+    outline: 3px solid var(--operator-mobile-accent) !important;
+    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px #ffffff,
+      inset 0 0 0 4px var(--operator-mobile-accent) !important;
   }
-}
 
-/* Final dock geometry is applied in the mobile source loaded last. */
-@media (max-width: 760px) {
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    grid-template-rows: var(--op-mobile-button-v284) !important;
-    grid-auto-rows: var(--op-mobile-button-v284) !important;
+    grid-template-rows: var(--operator-mobile-button) !important;
+    grid-auto-rows: var(--operator-mobile-button) !important;
     align-items: stretch !important;
     align-content: center !important;
     justify-items: stretch !important;
     justify-content: stretch !important;
     gap: 8px !important;
-    min-height: var(--op-mobile-dock-v284) !important;
-    height: var(--op-mobile-dock-v284) !important;
-    max-height: var(--op-mobile-dock-v284) !important;
+    min-height: var(--operator-mobile-dock) !important;
+    height: var(--operator-mobile-dock) !important;
+    max-height: var(--operator-mobile-dock) !important;
     padding: 8px !important;
     background-image: none !important;
   }
@@ -688,16 +670,16 @@
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
     display: grid !important;
     place-items: center !important;
     align-self: stretch !important;
     justify-self: stretch !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: var(--op-mobile-button-v284) !important;
-    min-height: var(--op-mobile-button-v284) !important;
-    max-height: var(--op-mobile-button-v284) !important;
+    height: var(--operator-mobile-button) !important;
+    min-height: var(--operator-mobile-button) !important;
+    max-height: var(--operator-mobile-button) !important;
     margin: 0 !important;
     padding: 0 6px !important;
     overflow: hidden !important;
@@ -709,11 +691,13 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
+    border-color: var(--operator-mobile-accent) !important;
+    background: var(--operator-mobile-accent) !important;
+    background-color: var(--operator-mobile-accent) !important;
+    color: #ffffff !important;
+    background-origin: border-box !important;
+    background-clip: border-box !important;
     font-size: 10.5px !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-undo-float-v266 {
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -739,8 +723,6 @@
   }
 }
 
-/* The current mobile bracket group stays open while the rest become
-   compact, reversible summaries. Desktop restores the canonical group order. */
 @media (max-width: 760px) {
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-groups-v227 {
     align-items: start !important;
@@ -748,13 +730,13 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v285 {
     width: 100% !important;
-    scroll-margin-top: 8px !important;
+    scroll-margin-top: 8px;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 [data-operator-group-state="current"] {
     border-color: #e9a9c4 !important;
     background: #fffafd !important;
-    box-shadow: inset 4px 0 0 var(--op-mobile-accent-v255) !important;
+    box-shadow: inset 4px 0 0 var(--operator-mobile-accent) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-title-copy-v285 {
@@ -778,18 +760,18 @@
     min-width: 34px !important;
     min-height: 22px !important;
     padding: 0 7px !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
     border-radius: 999px !important;
-    background: var(--op-mobile-soft-v255) !important;
-    color: var(--op-mobile-muted-v255) !important;
+    background: var(--operator-mobile-soft) !important;
+    color: var(--operator-mobile-muted) !important;
     font-size: 10px !important;
     font-weight: 950 !important;
     line-height: 1 !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where([data-operator-group-state="current"]) .operator-group-status-v285 {
-    border-color: var(--op-mobile-accent-v255) !important;
-    background: var(--op-mobile-accent-v255) !important;
+    border-color: var(--operator-mobile-accent) !important;
+    background: var(--operator-mobile-accent) !important;
     color: #ffffff !important;
   }
 
@@ -804,8 +786,8 @@
     min-height: 48px !important;
     padding: 0 !important;
     overflow: hidden !important;
-    border: 1px solid var(--op-mobile-line-v255) !important;
-    background: var(--op-mobile-surface-v255) !important;
+    border: 1px solid var(--operator-mobile-line) !important;
+    background: var(--operator-mobile-surface) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285 {
@@ -817,9 +799,9 @@
     margin: 0 !important;
     padding: 8px 34px 8px 10px !important;
     border: 0 !important;
-    background: var(--op-mobile-surface-v255) !important;
+    background: var(--operator-mobile-surface) !important;
     cursor: pointer !important;
-    list-style: none !important;
+    list-style: none;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285::-webkit-details-marker {
@@ -827,28 +809,28 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285::after {
-    content: "" !important;
-    position: absolute !important;
-    right: 13px !important;
-    top: 50% !important;
+    content: "";
+    position: absolute;
+    right: 13px;
+    top: 50%;
     width: 8px !important;
-    height: 8px !important;
-    border-right: 2px solid var(--op-mobile-muted-v255) !important;
-    border-bottom: 2px solid var(--op-mobile-muted-v255) !important;
-    transform: translateY(-65%) rotate(45deg) !important;
+    height: 8px;
+    border-right: 2px solid var(--operator-mobile-muted);
+    border-bottom: 2px solid var(--operator-mobile-muted);
+    transform: translateY(-65%) rotate(45deg);
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285[open] > summary.operator-group-summary-v285 {
-    border-bottom: 1px solid var(--op-mobile-line-v255) !important;
+    border-bottom: 1px solid var(--operator-mobile-line) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285[open] > summary.operator-group-summary-v285::after {
-    transform: translateY(-35%) rotate(225deg) !important;
+    transform: translateY(-35%) rotate(225deg);
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285:focus-visible {
-    outline: 3px solid var(--op-mobile-accent-v255) !important;
-    outline-offset: -3px !important;
+    outline: 3px solid var(--operator-mobile-accent) !important;
+    outline-offset: -3px;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-body-v285 {
@@ -877,8 +859,8 @@
   }
 
   html body.surface-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285 {
-    pointer-events: none !important;
-    list-style: none !important;
+    pointer-events: none;
+    list-style: none;
   }
 
   html body.surface-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285::-webkit-details-marker {
@@ -893,7 +875,7 @@
 @media (max-width: 760px) and (forced-colors: active) {
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:focus-visible {
     outline: 3px solid Highlight !important;
-    outline-offset: 2px !important;
+    outline-offset: 2px;
     box-shadow: none !important;
     forced-color-adjust: auto;
   }

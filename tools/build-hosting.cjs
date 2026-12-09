@@ -8,7 +8,7 @@ const assets = [
   "index.html", "og-image.png", "page-logo.png",
   "src/core/config.js", "src/core/build.js", "src/core/race-rules.js",
   "src/core/local-recovery.js", "src/app.js",
-  "src/styles/app.css", "src/styles/operator-mobile.css"
+  ...require("./style-sources.cjs").map(([file]) => file)
 ];
 
 function checkDirectory(directory, prefix = "") {

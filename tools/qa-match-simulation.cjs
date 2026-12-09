@@ -38,7 +38,7 @@ function contentType(filePath) {
   }[ext] || "application/octet-stream";
 }
 
-function startServer() {
+function startServer(listenPort = port) {
   const server = http.createServer((req, res) => {
     try {
       const url = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -73,8 +73,12 @@ function startServer() {
     }
   });
 
-  return new Promise(resolve => {
-    server.listen(port, "127.0.0.1", () => resolve(server));
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(listenPort, "127.0.0.1", () => {
+      server.removeListener("error", reject);
+      resolve(server);
+    });
   });
 }
 
@@ -1352,7 +1356,7 @@ async function main() {
   }
 }
 
-module.exports = { startServer, port, browserPath };
+module.exports = { startServer, port, browserPath, installNetworkStubs };
 
 if (require.main === module) main().catch(error => {
   console.error(error);

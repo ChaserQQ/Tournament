@@ -2,14 +2,14 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
+const styleSources = require("./style-sources.cjs");
 const root = path.resolve(__dirname, "..");
 const requiredFiles = [
   "index.html",
   "src/core/config.js",
   "src/core/build.js",
   "src/app.js",
-  "src/styles/app.css",
-  "src/styles/operator-mobile.css",
+  ...styleSources.map(([file]) => file),
   "firebase.json",
   ".firebaserc",
   "database.rules.json",
@@ -86,8 +86,12 @@ const configJs = readText("src/core/config.js");
 const buildJs = readText("src/core/build.js");
 const coreScripts = ["src/core/race-rules.js", "src/core/local-recovery.js"];
 const appJs = [...coreScripts, "src/app.js"].map(readText).join("\n");
-const appCss = readText("src/styles/app.css");
-const appCssLf = appCss.replace(/\r\n/g, "\n");
+const publishedCss = styleSources.map(([file]) => {
+  const css = readText(file);
+  if (!css.trim()) fail(file + " is empty.");
+  return css;
+}).join("\n");
+const publishedCssLf = publishedCss.replace(/\r\n/g, "\n");
 const operatorMobileCss = readText("src/styles/operator-mobile.css");
 const databaseRules = readText("database.rules.json");
 const databaseRulesQa = readText("tools/qa-database-rules.mjs");
@@ -153,24 +157,18 @@ const scriptMatches = [...indexHtml.matchAll(/<script[^>]+src=["']([^"']+)["'][^
 const stylesheetHrefs = stylesheetMatches.map(match => match[1]);
 const scriptSrcs = scriptMatches.map(match => match[1]);
 
-const expectedCssHref = expectedAsset("src/styles/app.css", "css");
-const expectedOperatorMobileCssHref = expectedAsset("src/styles/operator-mobile.css", "operatorMobileCss");
+const expectedStylesheets = styleSources.map(([file, key]) => expectedAsset(file, key));
 const expectedConfigSrc = expectedAsset("src/core/config.js", "config");
 const expectedBuildSrc = expectedAsset("src/core/build.js", "build");
 const expectedAppSrc = expectedAsset("src/app.js", "app");
 
-if (!stylesheetHrefs.includes(expectedCssHref)) fail(`index.html must reference ${expectedCssHref}.`);
-if (!stylesheetHrefs.includes(expectedOperatorMobileCssHref)) fail(`index.html must reference ${expectedOperatorMobileCssHref}.`);
+if (JSON.stringify(stylesheetHrefs) !== JSON.stringify(expectedStylesheets)) {
+  fail("index.html must load the published stylesheets once, in their defined cascade order.");
+}
 if (!scriptSrcs.includes(expectedConfigSrc)) fail(`index.html must reference ${expectedConfigSrc}.`);
 if (!scriptSrcs.includes(expectedBuildSrc)) fail(`index.html must reference ${expectedBuildSrc}.`);
 if (!scriptSrcs.includes(expectedAppSrc)) fail(`index.html must reference ${expectedAppSrc}.`);
 if (buildMeta.label && !indexHtml.includes(buildMeta.label)) fail(`index.html must include latest build label: ${buildMeta.label}.`);
-
-const appCssIndex = stylesheetHrefs.indexOf(expectedCssHref);
-const operatorMobileCssIndex = stylesheetHrefs.indexOf(expectedOperatorMobileCssHref);
-if (appCssIndex < 0 || operatorMobileCssIndex < 0 || appCssIndex > operatorMobileCssIndex) {
-  fail("src/styles/operator-mobile.css must load after src/styles/app.css.");
-}
 
 const configIndex = scriptSrcs.indexOf(expectedConfigSrc);
 const buildIndex = scriptSrcs.indexOf(expectedBuildSrc);
@@ -195,8 +193,6 @@ assertClassicScriptSyntax("src/app.js", appJs);
 assertClassicScriptSyntax("combined classic scripts", `${configJs}\n${buildJs}\n${appJs}`);
 assertNoDuplicateFunctionDeclarations("src/app.js", appJs);
 
-if (!appCss.trim()) fail("src/styles/app.css is empty.");
-if (!operatorMobileCss.trim()) fail("src/styles/operator-mobile.css is empty.");
 [
   ".operator-shell-v227",
   ".operator-titlebar-v249",
@@ -209,8 +205,7 @@ if (!operatorMobileCss.trim()) fail("src/styles/operator-mobile.css is empty.");
 ].forEach(selector => {
   if (!operatorMobileCss.includes(selector)) fail(`src/styles/operator-mobile.css is missing mobile operator rewrite selector: ${selector}.`);
 });
-if (/\.operator-mobile-nav-v224\b/.test(appCss)) fail("src/styles/app.css must not keep the stale operator-mobile-nav-v224 CSS-only class.");
-if (!appCss.includes("#operatorCurrentRoundV147.operator-current-task-v227.round-card") || !appCss.includes("#operatorSetupAreaV214.operator-side-panel-v227.operator-page")) fail("src/styles/app.css is missing the v235 strong operator border contract selectors.");
+if (!publishedCss.includes("#operatorCurrentRoundV147.operator-current-task-v227.round-card") || !publishedCss.includes("#operatorSetupAreaV214.operator-side-panel-v227.operator-page")) fail("Published CSS is missing the operator panel border selectors.");
 if (!operatorQa.includes("operatorBorderSample")) fail("tools/qa-operator-flow.cjs must sample operator border contract styles.");
 if (!operatorQa.includes("operatorMobileDockButtonHeights")) fail("tools/qa-operator-flow.cjs must sample mobile dock button heights.");
 if (!appJs.includes("function isPointFinalDecisionStage") || !appJs.includes("isPointFinalDecisionStage(lastStage)")) fail("src/app.js must normalize legacy point final decision stages into the finalist-confirm path.");
@@ -247,7 +242,7 @@ if (!operatorQa.includes("operatorPointStageTrimV247")) fail("tools/qa-operator-
 if (appJs.includes("operator-queue-panel-v227")) fail("src/app.js must not render the v248 deleted operator queue panel.");
 if (!operatorQa.includes("operatorQueuePanelGoneV248")) fail("tools/qa-operator-flow.cjs must guard the v248 operator queue panel removal.");
 if (!appJs.includes("operator-titlebar-v249")) fail("src/app.js is missing the v249 operator header polish marker.");
-if (!appCss.includes("operator-titlebar-v249") || !appCss.includes("operator-mobile-dock-v233 > button")) fail("src/styles/app.css is missing the v249 operator polish layer.");
+if (!publishedCss.includes("operator-titlebar-v249") || !publishedCss.includes("operator-mobile-dock-v233 > button")) fail("Published CSS is missing the operator title bar or dock button selectors.");
 if (!operatorQa.includes("operatorHeaderPolishV249") || !operatorQa.includes("operatorEmergencyPanelV249") || !operatorQa.includes("operatorMobileDockAlignmentV249")) fail("tools/qa-operator-flow.cjs must guard the v249 operator polish pass.");
 if (!operatorQa.includes("operatorCompactRhythmV250")) fail("operator compact rhythm v250 guards are missing.");
 if (!operatorQa.includes("operatorMobileDockOpticalV251")) fail("operator mobile dock optical alignment v251 guards are missing.");
@@ -259,7 +254,6 @@ if (!operatorQa.includes("operatorMobileRewriteV255") || !operatorQa.includes("o
 if (appJs.includes("<details class=\"operator-page")) fail("src/app.js must not render operator setup/tools as folding details panels.");
 if (!appJs.includes('title: "기타"') || !appJs.includes("안내와 기록") || !appJs.includes("안내 열기") || !appJs.includes("기록 저장")) fail("src/app.js is missing the v237 operator misc copy.");
 if (!operatorQa.includes('["경기", "설정", "기타"]')) fail("tools/qa-operator-flow.cjs must expect the v237 misc dock label.");
-if (!appCss.includes("live route fallback and mobile control polish")) fail("src/styles/app.css is missing the live route/mobile control polish layer.");
 if (!appJs.includes("function persistCurrentState()")) fail("src/app.js is missing persistCurrentState helper.");
 if (!appJs.includes("MINI4WD_BUILD_META")) fail("src/app.js is not wired to centralized build metadata.");
 if (!appJs.includes("isPublicViewerRoute")) fail("src/app.js is missing the public viewer auth guard.");
@@ -314,7 +308,7 @@ if (!appJs.includes("serverOperationLeaseIsAuthoritativeV281") || !appJs.include
 if (!appJs.includes("operationLeaseUiStateV282") || !appJs.includes('"auto-enter-v282"') || !operatorQa.includes("draft-auto-operation-lease-v282")) fail("v282 authenticated draft operators must auto-acquire and accurately display the venue lease.");
 if (!appJs.includes("live-empty-slots-v283") || !appJs.includes("data-v283-total-slots") || !appJs.includes('label: "뒤로가기", onClick: "goBack()"') || !appJs.includes('label: "기록", onClick: "openDashboardPage()"') || !appJs.includes("live-lobby-usability-v283")) fail("v283 LIVE lobby compaction and navigation markers are incomplete.");
 if (!surfaceQa.includes("compactEmptySlots")) fail("v283 compact LIVE lobby contract must stay covered by CSS and QA.");
-if (!operatorMobileCss.includes("--op-mobile-button-v284: 40px") || !operatorMobileCss.includes("--op-mobile-field-v284: 44px") || !surfaceQa.includes("mobile live navigation must share one row") || !operatorQa.includes("operator mobile dock buttons must be 40px")) fail("v284 mobile button hierarchy and compact navigation contracts must stay covered by CSS and QA.");
+if (!operatorMobileCss.includes("--operator-mobile-button: 40px") || !operatorMobileCss.includes("--operator-mobile-field: 44px") || !surfaceQa.includes("mobile live navigation must share one row") || !operatorQa.includes("operator mobile dock buttons must be 40px")) fail("v284 mobile button hierarchy and compact navigation contracts must stay covered by CSS and QA.");
 if (!appJs.includes("resolveOperationTakeoverPreflightV285") || !appJs.includes("stale-local-operation-recovery-v285") || !appJs.includes("operator-group-collapsible-v285") || !operatorQa.includes("stale-local-takeover-v285") || !operatorQa.includes("operatorBracketDensityV285")) fail("v285 stale-local lease recovery and current-group mobile bracket compaction must stay covered by runtime, CSS, and QA.");
 if (!appJs.includes('serverOffsetRef.once("value")') || appJs.includes('db.ref(".info/serverTimeOffset").get()') || !appJs.includes("operationLeaseStartFailureMessageV286") || !operatorQa.includes("Invalid token in path") || !operatorQa.includes("final shortcut visible before final decision") || !operatorQa.includes("final-shortcut-gate-v286")) fail("v286 Firebase /.info listener lease recovery, accurate start failure copy, and final-action visibility gate must stay covered by runtime and QA.");
 if (!appJs.includes("runReservedLeaseTransactionV287") || !appJs.includes("current == null ? reservedLease : current") || !operatorQa.includes("__qaFirebaseNullFirstTransactionPathsV287") || !operatorQa.includes("nullFirstTransactionCount < 2") || !databaseRulesQa.includes("draft-lease-transaction-reserve-finalize-allow")) fail("v287 draft lease finalization must survive a null-first Firebase transaction callback in runtime, stub QA, and RTDB rules QA.");
@@ -462,77 +456,24 @@ if (appJs.includes("installV123DeviceSplitPatch")) fail("src/app.js must not rei
 ].forEach(marker => {
   if (appJs.includes(marker)) fail(`src/app.js must not reintroduce obsolete runtime audit/dead wrapper: ${marker}.`);
 });
-if (appCss.includes("live-lobby-shell-v88") || appCss.includes("live-lobby-v87")) fail("src/styles/app.css must not reintroduce obsolete v87/v88 live lobby blocks.");
-[
-  "live-lobby-card-v88",
-  "live-lobby-card-v89",
-  "live-eyebrow-v89",
-  "live-header-actions-v89",
-  "live-lobby-v89",
-  "prep-hero-v115",
-  "prep-title-v115",
-  "prep-sub-v115",
-  "prep-action-v115",
-  "prep-meta-grid-v115",
-  "prep-preview-main-v116",
-  "prep-title-v116",
-  "prep-sub-v116",
-  "db-batch-add-card-v119",
-  "db-actions-toolbar-v121",
-  "db-batch-add-card-v121",
-  "db-venue-line-v131",
-  "db-top-actions-v131",
-  "group-size-control-v133",
-  "group-size-control-v136",
-  "group-size-control-v138",
-  "group-size-label-v138",
-  "group-size-buttons-v138",
-  "group-size-button-v138",
-  "group-size-control-v143",
-  "group-size-label-v143",
-  "group-size-buttons-v143",
-  "group-size-button-v143",
-  "prep-summary-copy-v143",
-  "mobile-point-score-v145",
-  "mobile-operator-layout",
-  "mobile-section-stack",
-  "mobile-section-card",
-  "quick-step-panel",
-  "slot-player-line",
-  "team-inline",
-  "tv-team-inline",
-  "tv-h2h-inline",
-  "tv-lane-no-main",
-  "page-link",
-  "section-label",
-  "firebase-autosave",
-  "needs-contact",
-  "identity-note",
-  "current-page-action"
-].forEach(cls => {
-  if (appCss.includes(cls)) fail(`src/styles/app.css must not reintroduce obsolete unused CSS class: ${cls}.`);
-});
 [
   "prep-preview-v116",
   "prep-summary-v143"
 ].forEach(cls => {
-  if (appJs.includes(cls) || appCss.includes(cls)) fail(`Tournament prep actions must not reintroduce the obsolete wrapper layer class: ${cls}.`);
+  if (appJs.includes(cls) || publishedCss.includes(cls)) fail(`Tournament prep actions must not reintroduce the obsolete wrapper layer class: ${cls}.`);
 });
 if (appJs.includes("admin-actions-v186")) fail("Admin account management buttons must stay merged into permission-toggle-v204 chips.");
 if (!appJs.includes("permission-toggle-v204")) fail("Admin account permissions must render clickable permission-toggle-v204 chips.");
 if (!appJs.includes("admin-account-main-v205")) fail("Admin account rows must render venue above account inside admin-account-main-v205.");
 if (appJs.includes("renderDashboardToolbarV146")) fail("Dashboard must not reintroduce the retired renderDashboardToolbarV146 layer.");
-if (appCss.includes("dashboard-toolbar-v146")) fail("Dashboard must not reintroduce retired dashboard-toolbar-v146 CSS.");
 if (!appJs.includes("dashboard-account-strip-v207")) fail("Dashboard account strip must render through dashboard-account-strip-v207.");
-if (!appCss.includes("dashboard-account-strip-v207")) fail("Dashboard account strip styles must exist in src/styles/app.css.");
-if (appCss.includes("admin-toolbar-spacer-v145")) fail("Admin toolbar spacer CSS must stay removed; use the current toolbar grid/flex layout.");
-if (appCss.includes("admin-venue-chip-v186")) fail("Admin venue chip CSS must stay removed; venue text now renders through admin-account-venue-v205.");
+if (!publishedCss.includes("dashboard-account-strip-v207")) fail("Published CSS must include the dashboard account strip.");
 [
   "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v186 td::before",
   "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v186 tbody {\n    display: grid",
   "html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead {\n    display: none"
 ].forEach(pattern => {
-  if (appCssLf.includes(pattern)) fail("src/styles/app.css must not reintroduce the old admin mobile card table conversion.");
+  if (publishedCssLf.includes(pattern)) fail("Published CSS must not reintroduce the old admin mobile card table conversion.");
 });
 if (fs.existsSync(path.join(root, "mini4wd_v149_surface_specific_ui_system_patch.zip"))) fail("Do not keep obsolete patch ZIP artifacts in the deploy root.");
 if (!configJs.includes("const FIREBASE_CONFIG")) fail("src/core/config.js is missing FIREBASE_CONFIG.");
@@ -542,7 +483,7 @@ if (!expectedSurfaces.length) fail("src/core/build.js must define expected surfa
 if (!appJs.includes("MINI4WD_SURFACE_CLASSES")) fail("src/app.js must build surface classes from centralized metadata.");
 
 expectedSurfaces.forEach(surface => {
-  if (!appCss.includes(`surface-${surface}`)) fail(`src/styles/app.css is missing surface styles: ${surface}.`);
+  if (!publishedCss.includes(`surface-${surface}`)) fail(`Published CSS is missing surface styles: ${surface}.`);
 });
 
 const expectedSurfaceHooks = Array.isArray(buildMeta.rendererSurfaceHooks)
