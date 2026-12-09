@@ -128,7 +128,9 @@
         stages: [],
         finalist: null
       }));
-    }    function saveLiveState() {
+    }
+
+    function saveLiveState() {
       ensureStateDefaults();
       state.updatedAt = firebaseServerNowV279();
       state.activeRoundIndex = activeRoundIndex;
@@ -139,15 +141,6 @@
       persistCurrentState();
       createAutoSnapshot("자동 저장");
       if (state.tournament.status === "running") queueFirebaseSave();
-    }
-
-function shuffle(array) {
-      const result = [...array];
-      for (let i = result.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-      }
-      return result;
     }
 
     function collectLaneHistory() {
@@ -173,84 +166,6 @@ function shuffle(array) {
       finalGroups.forEach(group => (group?.slots || []).forEach(addPlayer));
 
       return history;
-    }
-
-    function makeLaneOrders(lanes, length) {
-      const result = [];
-
-      function backtrack(current, used) {
-        if (current.length === length) {
-          result.push([...current]);
-          return;
-        }
-
-        shuffle(lanes).forEach(lane => {
-          if (used.has(lane)) return;
-          used.add(lane);
-          current.push(lane);
-          backtrack(current, used);
-          current.pop();
-          used.delete(lane);
-        });
-      }
-
-      backtrack([], new Set());
-      return result;
-    }
-
-    function assignLanes(players, laneCount) {
-      const lanes = Array.from({ length: laneCount }, (_, index) => index + 1);
-      const shuffledPlayers = shuffle(players);
-      let assignedPlayers = [];
-
-      if (!state.settings.sameLanePrevention) {
-        const laneNumbers = shuffle(lanes).slice(0, players.length);
-        assignedPlayers = shuffledPlayers.map((player, index) => ({ ...player, lane: laneNumbers[index] }));
-      } else {
-        const history = collectLaneHistory();
-        const laneOrders = makeLaneOrders(lanes, shuffledPlayers.length);
-        let bestOrder = laneOrders[0] || lanes.slice(0, shuffledPlayers.length);
-        let bestScore = Number.POSITIVE_INFINITY;
-
-        laneOrders.forEach(order => {
-          const score = order.reduce((sum, lane, index) => {
-            const player = shuffledPlayers[index];
-            return sum + ((history.get(`${player.id}|${lane}`) || 0) * 100);
-          }, 0);
-
-          if (score < bestScore || (score === bestScore && Math.random() < 0.5)) {
-            bestScore = score;
-            bestOrder = order;
-          }
-        });
-
-        assignedPlayers = shuffledPlayers.map((player, index) => ({ ...player, lane: bestOrder[index] }));
-      }
-
-      const assignedByLane = new Map(assignedPlayers.map(player => [player.lane, player]));
-
-      return lanes.map(lane => assignedByLane.get(lane) || {
-        id: `empty-lane-${lane}-${Math.random().toString(36).slice(2, 8)}`,
-        name: "빈 레인",
-        team: "",
-        lane,
-        isEmptyLane: true
-      });
-    }
-
-    function calculateGroupCountV280(playerCount, laneCount, targetGroupSize, forcedGroupCount = null) {
-      const count = Math.max(0, Number(playerCount) || 0);
-      const lanes = Math.max(2, Number(laneCount) || 2);
-      const target = Math.max(2, Math.min(lanes, Number(targetGroupSize) || lanes));
-      const forced = Number.isInteger(Number(forcedGroupCount)) && Number(forcedGroupCount) > 0
-        ? Number(forcedGroupCount)
-        : null;
-      if (count <= 1) return count;
-
-      const minGroups = Math.ceil(count / lanes);
-      const maxGroupsWithoutSingle = Math.max(1, Math.floor(count / 2));
-      const requested = forced || Math.ceil(count / target);
-      return Math.max(minGroups, Math.min(requested, maxGroupsWithoutSingle));
     }
 
     function getPlannedGroupCountV280(playerCount, laneCount, stageIndex = 1) {
@@ -296,48 +211,6 @@ function shuffle(array) {
       const extraPrelimCount = total - 4;
       const extras = Array.from({ length: extraPrelimCount }, (_, index) => `${index + 1}차 예선`);
       return [...extras, "본선", "준준결승", "준결승", "라운드 결승"];
-    }
-
-    function getAttemptCount() {
-      const level = state.settings.avoidance;
-      if (level === "none") return 1;
-      if (level === "low") return 120;
-      if (level === "medium") return 500;
-      return 1500;
-    }
-
-    function scoreGroups(groups) {
-      if (state.settings.avoidance === "none") return 0;
-
-      let score = 0;
-      groups.forEach(group => {
-        const teamCount = new Map();
-        group.forEach(p => {
-          if (!p || !p.team) return;
-          teamCount.set(p.team, (teamCount.get(p.team) || 0) + 1);
-        });
-
-        teamCount.forEach(count => {
-          if (count >= 2) {
-            const pairCount = count * (count - 1) / 2;
-            score += pairCount * (state.settings.avoidance === "high" ? 300 : state.settings.avoidance === "medium" ? 180 : 100);
-          }
-          if (count >= 3) score += count * 200;
-        });
-      });
-
-      return score;
-    }
-
-    function sameTeamGroupCount(groups) {
-      return groups.reduce((sum, group) => {
-        const map = new Map();
-        group.forEach(p => {
-          if (!p || !p.team) return;
-          map.set(p.team, (map.get(p.team) || 0) + 1);
-        });
-        return sum + ([...map.values()].some(v => v >= 2) ? 1 : 0);
-      }, 0);
     }
 
     function cleanForcedGroupCountInput(value) {
@@ -455,90 +328,19 @@ function shuffle(array) {
       `;
     }
 
-    function buildCandidateGroups(players, stageName, stageIndex = 1, fixedGroupCount = null) {
-      const laneCount = state.settings.laneCount;
-      const targetGroupSize = getNextGroupSize();
-      const forced = getForcedGroupCountForStageV276(stageIndex);
-
-      // A format's fixed group count is independent of the first-stage manual setting.
-      const groupCount = fixedGroupCount ?? calculateGroupCountV280(players.length, laneCount, targetGroupSize, forced);
-      if (fixedGroupCount && players.length > fixedGroupCount * laneCount) throw new Error("고정 조의 레인 수보다 참가자가 많습니다.");
-
-      const groups = Array.from({ length: groupCount }, () => []);
-
-      shuffle(players).forEach(player => {
-        const options = groups
-          .map((group, index) => ({ group, index }))
-          .filter(item => item.group.length < laneCount)
-          .map(item => item.index);
-
-        if (!options.length) {
-          groups.push([player]);
-          return;
-        }
-
-        const ranked = shuffle(options).map(index => {
-          const temp = groups.map((group, groupIndex) => groupIndex === index ? [...group, player] : [...group]);
-          const targetPenalty = Math.max(0, temp[index].length - targetGroupSize) * 10;
-          return {
-            index,
-            score: scoreGroups(temp) + targetPenalty,
-            size: groups[index].length
-          };
-        }).sort((a, b) => a.score - b.score || a.size - b.size || Math.random() - .5);
-
-        groups[ranked[0].index].push(player);
-      });
-
-      const activeGroups = fixedGroupCount ? groups : groups.filter(group => group.length > 0);
-
-      if (!fixedGroupCount && !forced && activeGroups.length > 1) {
-        const singleIndex = activeGroups.findIndex(group => group.length === 1);
-        if (singleIndex >= 0) {
-          const targetIndex = activeGroups.findIndex((group, index) => index !== singleIndex && group.length < laneCount);
-          if (targetIndex >= 0) {
-            activeGroups[targetIndex].push(activeGroups[singleIndex][0]);
-            activeGroups.splice(singleIndex, 1);
-          }
-        }
-      }
-
-      return activeGroups;
+    function assignLanes(players, laneCount) {
+      return drawRaceLanes(players, laneCount, state.settings.sameLanePrevention ? collectLaneHistory() : null);
     }
 
     function generateStage(players, qualifierIndex, stageIndex, stageName, fixedGroupCount = null) {
-      const laneCount = state.settings.laneCount;
-      const tries = players.length <= laneCount ? 1 : getAttemptCount();
-      let best = null;
-      let bestScore = Infinity;
-
-      for (let i = 0; i < tries; i += 1) {
-        const candidate = buildCandidateGroups(players, stageName, stageIndex, fixedGroupCount);
-        const score = scoreGroups(candidate);
-        if (score < bestScore) {
-          best = candidate;
-          bestScore = score;
-        }
-      }
-
-      return {
-        id: `q${qualifierIndex}-s${stageIndex}-${Math.random().toString(36).slice(2, 8)}`,
-        qualifierIndex,
-        stageIndex,
-        name: stageName,
-        groups: best.map((slots, index) => ({
-          id: `q${qualifierIndex}-s${stageIndex}-g${index + 1}-${Math.random().toString(36).slice(2, 8)}`,
-          name: `${index + 1}조`,
-          slots: assignLanes(slots, laneCount),
-          advanceIds: []
-        })),
-        meta: {
-          attempts: tries,
-          score: bestScore,
-          sameTeam: sameTeamGroupCount(best),
-          groupSize: getNextGroupSize()
-        }
-      };
+      return drawRaceStage(players, qualifierIndex, stageIndex, stageName, {
+        laneCount: state.settings.laneCount,
+        avoidance: state.settings.avoidance,
+        laneHistory: state.settings.sameLanePrevention ? collectLaneHistory() : null,
+        targetGroupSize: getNextGroupSize(),
+        forced: getForcedGroupCountForStageV276(stageIndex),
+        fixedGroupCount
+      });
     }
 
     function getEligibleParticipants() {
@@ -667,6 +469,12 @@ function shuffle(array) {
       }
     }
 
+    function startDraftFingerprint(snapshot) {
+      // The lease claim stamps these fields while the operator's draft stays open.
+      const { liveWriteFenceV278, liveWriteFenceSequenceV278, ...tournament } = snapshot.tournament;
+      return JSON.stringify({ ...snapshot, updatedAt: 0, tournament });
+    }
+
     async function runStartTournamentV278() {
       ensureStateDefaults();
       if (!canModifyTournamentAction("대회 시작")) return;
@@ -680,11 +488,11 @@ function shuffle(array) {
       const startVenueId = currentVenueId();
       const startVenueName = currentVenueName();
       const preStartDraftState = JSON.parse(JSON.stringify(exportState()));
-      const preStartDraftFingerprint = JSON.stringify(preStartDraftState);
+      const preStartDraftFingerprint = startDraftFingerprint(preStartDraftState);
       const draftStillMatchesStartSnapshot = () => Boolean(
         currentVenueId() === startVenueId
         && currentVenueName() === startVenueName
-        && JSON.stringify(exportState()) === preStartDraftFingerprint
+        && startDraftFingerprint(exportState()) === preStartDraftFingerprint
       );
       const preStartRoundIndex = activeRoundIndex;
       const preStartFirebaseTournamentId = firebaseTournamentId;
@@ -1477,16 +1285,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return totals.slice().sort((a, b) => a.total - b.total || a.name.localeCompare(b.name, "ko"));
     }
 
-    function getPointTreeTieGroups(ranking) {
-      const groups = [];
-      ranking.forEach(player => {
-        const current = groups[groups.length - 1];
-        if (current && current[0].total === player.total) current.push(player);
-        else groups.push([player]);
-      });
-      return groups.filter(group => group.length > 1);
-    }
-
     function makePointTreeTieBreakStage(ranking, round) {
       const tieGroups = getPointTreeTieGroups(ranking);
       return {
@@ -1819,31 +1617,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function completedRoundStages(beforeRoundIndex = state.qualifierRounds.length) {
       return state.qualifierRounds.slice(0, beforeRoundIndex).filter(isRoundCompleteV275)
         .flatMap(round => round.stages || []);
-    }
-
-    function scheduleDrawnStage(stage, ...sourceStages) {
-      if (!sourceStages.length || stage.groups.length < 2) return;
-      stage.groups = scheduleGroupsByPreviousHeat(stage.groups, sourceStages);
-      if (stage.type !== "pointTieBreak") stage.groups.forEach((group, i) => { group.name = `${i + 1}조`; });
-    }
-
-    function scheduleGroupsByPreviousHeat(groups, sourceStages) {
-      const lastHeat = new Map();
-      const playerKey = player => String(player.sourcePlayerId ?? player.id);
-      const previousGroups = sourceStages.flatMap(stage => stage?.groups || []);
-      previousGroups.forEach((group, index) => {
-        for (const player of group.slots || []) {
-          if (player && !player.isEmptyLane) lastHeat.set(playerKey(player), index);
-        }
-      });
-      // The last racer to run sets the group's rest priority. Stable ties retain the draw.
-      return groups.map(group => {
-        let latest = -1;
-        for (const player of group.slots || []) {
-          if (player && !player.isEmptyLane) latest = Math.max(latest, lastHeat.get(playerKey(player)) ?? -1);
-        }
-        return { group, priority: latest < 0 ? previousGroups.length : latest };
-      }).sort((a, b) => a.priority - b.priority).map(item => item.group);
     }
 
     function heatOrderStage(roundIndex, stageIndex) {
@@ -2958,7 +2731,10 @@ function setBroadcastStage(roundIndex, stageIndex) {
       })();
       const hasActiveStage = Boolean(activeRound?.stages?.length);
       const shouldOpenSetupPanel = !isMobileOperatorView || (!hasActiveStage && state.tournament.status !== "running");
-      const operatorHeaderDescription = "";
+      const raceFirst = isMobileOperatorView && state.tournament.status === "running" && hasActiveStage
+        && !state.finalRace && !isRoundCompleteV275(activeRound);
+      const roundNavigation = renderOperatorRoundRailV226() + renderOperatorFinalShortcutV245();
+      const currentRound = renderActiveRound(activeRound, activeRoundIndex);
 
       app.innerHTML = `
         <div class="wrap app-shell-v211 app-shell-v224 operator-shell-v211 operator-shell-v224 operator-shell-v226 operator-shell-v227">
@@ -2966,7 +2742,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
             className: "operator-titlebar-v132 operator-titlebar-v224 operator-titlebar-v226 operator-titlebar-v249",
             kicker: "운영",
             title: `${matchModeLabel()} · ${state.settings.laneCount}레인`,
-            description: operatorHeaderDescription,
             stats: []
           })}
 
@@ -2982,10 +2757,11 @@ function setBroadcastStage(roundIndex, stageIndex) {
           <div class="layout ui-workspace-v211 ui-workspace-v224 operator-workspace-v211 operator-workspace-v224 operator-workspace-v226 operator-workspace-v227">
             <main class="main-area ui-work-main-v224 operator-main-v211 operator-main-v224 operator-main-v226 operator-main-v227" id="operatorMatchAreaV147">
               <section class="operator-task-stack-v224 operator-task-stack-v227" aria-label="운영 현재 작업">
-                ${renderOperatorRoundRailV226()}
-                ${renderOperatorFinalShortcutV245()}
-                ${renderActiveRound(activeRound, activeRoundIndex)}
-                ${renderOperatorFinalPanelV224()}
+                ${raceFirst ? "" : roundNavigation}
+                ${isMobileOperatorView && state.finalRace ? renderOperatorFinalPanelV224() : ""}
+                ${currentRound}
+                ${raceFirst ? roundNavigation : ""}
+                ${isMobileOperatorView && state.finalRace ? "" : renderOperatorFinalPanelV224()}
               </section>
             </main>
 
@@ -3050,16 +2826,17 @@ function setBroadcastStage(roundIndex, stageIndex) {
       const raceClass = normalizeRaceClassName(state.tournament?.raceClass || "오픈");
       const roundIndex = counts.roundIndex ?? activeRoundIndex;
       const isMobileOperatorView = !!counts.isMobileOperatorView;
+      const compact = isMobileOperatorView && currentStage && state.tournament.status === "running";
       return `<section class="operator-overview-v226 ui-panel-v224" aria-label="운영 현황">
         <div class="operator-overview-current-v226">
           <small>${escapeHtml(statusLabel(state.tournament?.status || "draft"))}</small>
           <strong>${escapeHtml(stageLabel)}</strong>
-          ${currentStage ? `<span class="operator-overview-next-v246">${escapeHtml(nextGroupText || "현재 조 대기")}</span><b class="operator-overview-progress-v246">${escapeHtml(progressLabel)}</b>` : ""}
-          <span class="operator-overview-meta-v246">${escapeHtml(`${tournamentName} · ${venueName} · ${raceClass}`)}</span>
+          ${currentStage ? `<span class="operator-overview-next-v246">${escapeHtml(compact ? `${currentGroupValue} · 참가 ${participantCount}명 · 라운드 확정 ${finalizedCount}/${state.qualifierRounds.length}` : nextGroupText || "현재 조 대기")}</span><b class="operator-overview-progress-v246">${escapeHtml(progressLabel)}</b>` : ""}
+          <span class="operator-overview-meta-v246"><span data-tournament-field="name" data-empty="대회명 미입력">${escapeHtml(tournamentName)}</span> · <span data-tournament-field="venue" data-empty="경기장 미입력">${escapeHtml(venueName)}</span> · <span data-tournament-field="raceClass">${escapeHtml(raceClass)}</span></span>
         </div>
-        <div class="operator-overview-stat-v226"><small>참가자</small><strong>${participantCount}</strong></div>
+        ${compact ? "" : `<div class="operator-overview-stat-v226"><small>참가자</small><strong>${participantCount}</strong></div>
         <div class="operator-overview-stat-v226"><small>현재 조</small><strong>${escapeHtml(currentGroupValue)}</strong></div>
-        <div class="operator-overview-stat-v226"><small>진출 확정</small><strong>${finalizedCount}/${state.qualifierRounds.length}</strong></div>
+        <div class="operator-overview-stat-v226"><small>진출 확정</small><strong>${finalizedCount}/${state.qualifierRounds.length}</strong></div>`}
         ${renderOperatorControlConsoleV226(round, roundIndex, isMobileOperatorView)}
         <div class="error operator-feedback-v228" id="error"></div>
       </section>`;
@@ -3188,7 +2965,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
 
     function renderOperatorControlConsoleV226(round, roundIndex, isMobileOperatorView = false) {
       const { currentStage } = getOperatorControlContextV246(round);
-      const hideMobileReadyConsoleV240 = isMobileOperatorView && !currentStage;
+      const hideMobileReadyConsoleV240 = isMobileOperatorView && (!currentStage || (isGgpMode() && !isConfirmableRoundFinalStageV228(currentStage) && !canConfirmNoFinalistV275(currentStage)));
       const isPointFinalStage = isPointFinalDecisionStage(currentStage);
       const canConfirmFinalist = isConfirmableRoundFinalStageV228(currentStage);
       const canConfirmNoFinalist = canConfirmNoFinalistV275(currentStage);
@@ -3196,7 +2973,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
       const confirmLabel = isPointFinalStage ? "1차 진출자 확정" : isRevivalMode() ? "우승자 확정" : (isCrowMode() || isGgpMode()) ? "1~3위 확정" : "결승 진출자 확정";
       const secondaryActions = [];
       if (currentStage) {
-        secondaryActions.push({ label: "재추첨", onClick: `startQualifierRound(${roundIndex})`, className: "ghost" });
         if (isRevivalMode() && currentStage.type !== "revival" && currentStage.name !== "라운드 결승") {
           secondaryActions.push({ label: "패자부활전", onClick: `createRevivalStage(${roundIndex})`, className: "ghost" });
         }
@@ -3206,7 +2982,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
         if (canConfirmNoFinalist) {
           secondaryActions.push({ label: "진출자 없음", onClick: `confirmNoFinalistV275(${roundIndex})`, className: "danger" });
         }
-        secondaryActions.push({ label: "초기화", onClick: `resetQualifierRound(${roundIndex})`, className: "danger" });
       } else {
         secondaryActions.push({ label: "선수 명단", onClick: "openDbPage()", className: "ghost" });
         secondaryActions.push({ label: "설정 열기", onClick: "scrollOperatorSectionV147('operatorSetupAreaV214')", className: "ghost" });
@@ -3233,10 +3008,10 @@ function setBroadcastStage(roundIndex, stageIndex) {
             ${renderTournamentStatusPanel()}
             <div class="prep-form-v115">
               <div class="form-grid">
-                <div><label>대회명 <span class="prep-required-v115">필수</span></label><input class="mini-input" required placeholder="예: OPEN CLASS 1차전" value="${escapeHtml(state.tournament.name || "")}" oninput="setTournamentField('name', this.value)" onblur="renderOperator()" /></div>
-                <div><label>경기장 <span class="prep-required-v115">필수</span></label><input class="mini-input" required placeholder="예: ATHENS" value="${escapeHtml(state.tournament.venue || currentVenueName() || "")}" ${isVenueUser() ? "disabled" : ""} oninput="setTournamentField('venue', this.value)" onblur="renderOperator()" /></div>
+                <div><label for="tournament-name">대회명 <span class="prep-required-v115">필수</span></label><input id="tournament-name" class="mini-input" required placeholder="예: OPEN CLASS 1차전" value="${escapeHtml(state.tournament.name || "")}" oninput="setTournamentField('name', this.value)" /></div>
+                <div><label for="tournament-venue">경기장 <span class="prep-required-v115">필수</span></label><input id="tournament-venue" class="mini-input" required placeholder="예: ATHENS" value="${escapeHtml(state.tournament.venue || currentVenueName() || "")}" ${isVenueUser() ? "disabled" : ""} oninput="setTournamentField('venue', this.value)" /></div>
               </div>
-              <div><label>클래스</label><select class="mini-input" value="${escapeHtml(state.tournament.raceClass || "오픈")}" onchange="setTournamentField('raceClass', this.value)">${CLASS_OPTIONS.map(item => `<option value="${item}" ${normalizeRaceClassName(state.tournament.raceClass) === item ? "selected" : ""}>${item}</option>`).join("")}</select></div>
+              <div><label for="tournament-class">클래스</label><select id="tournament-class" class="mini-input" value="${escapeHtml(state.tournament.raceClass || "오픈")}" onchange="setTournamentField('raceClass', this.value)">${CLASS_OPTIONS.map(item => `<option value="${item}" ${normalizeRaceClassName(state.tournament.raceClass) === item ? "selected" : ""}>${item}</option>`).join("")}</select></div>
             </div>
           </section>
 
@@ -3270,12 +3045,17 @@ function setBroadcastStage(roundIndex, stageIndex) {
             <div class="operator-tool-primary-row-v230"><button class="primary manual-open-button" onclick="openUsageManual()">안내 열기</button></div>
             <div class="finalist-grid operator-tool-grid-v224 operator-tool-grid-v227">
               <div class="finalist-item"><b>경기 방식</b><br>${matchModeLabel()}</div>
-              <div class="finalist-item"><b>대회명</b><br>${escapeHtml(state.tournament.name || "미입력")}</div>
-              <div class="finalist-item"><b>경기장</b><br>${escapeHtml(state.tournament.venue || "미입력")}</div>
+              <div class="finalist-item"><b>대회명</b><br><span data-tournament-field="name" data-empty="미입력">${escapeHtml(state.tournament.name || "미입력")}</span></div>
+              <div class="finalist-item"><b>경기장</b><br><span data-tournament-field="venue" data-empty="미입력">${escapeHtml(state.tournament.venue || "미입력")}</span></div>
               <div class="finalist-item"><b>레인 중복 회피</b><br>${state.settings.sameLanePrevention ? "적용" : "없음"}</div>
               <div class="finalist-item download-mini operator-download-actions-v224 operator-download-actions-v227"><b>기록 저장</b><div class="operator-download-button-row-v243"><button onclick="exportTournamentCsv()">결과표</button><button onclick="exportTournamentJson()">전체 기록</button></div></div>
             </div>
           </section>
+          ${state.tournament.status === "running" && state.qualifierRounds[activeRoundIndex]?.stages?.length ? `<section class="round-management operator-unified-section-v230">
+            <h3>${escapeHtml(state.qualifierRounds[activeRoundIndex].title)} 대진 관리</h3>
+            <div><button type="button" class="ghost" onclick="startQualifierRound(${activeRoundIndex})">재추첨</button>
+            <button type="button" class="danger" onclick="resetQualifierRound(${activeRoundIndex})">초기화</button></div>
+          </section>` : ""}
           ${renderEmergencyAdjustPanel()}
           ${renderOperationPanel()}
         </div>
@@ -3388,13 +3168,11 @@ function setBroadcastStage(roundIndex, stageIndex) {
           <div class="manual-body">
             <h2>1. 기본 흐름</h2>
             <ol>
-              <li>대회명과 경기장은 필수로 입력합니다. 클래스는 오픈, 스톡, 어드&비맥스, 기타 클래스 순서로 선택합니다.</li>
-              <li>경기 방식을 선택합니다. 토너먼트, 포인트전, 패자부활, 토너먼트(9강) 중 하나를 고릅니다.</li>
-              <li>레인을 3레인 또는 5레인으로 선택합니다.</li>
-              <li>선수 명단에서 참가자를 선택해 대진 명단을 구성합니다.</li>
-              <li><b>대회 시작</b>을 누르면 시작 시간이 기록됩니다.</li>
-              <li>각 조에서 진출자를 선택하고 <b>다음 경기 진행</b>을 누릅니다.</li>
-              <li>마지막 결승 또는 최종 결승에서 우승자를 확정합니다.</li>
+              <li><b>선수 명단</b>에서 참가자를 선택하고, 설정에서 대회명과 경기장·클래스를 확인하세요.</li>
+              <li>경기 방식과 레인 수를 정하세요. GGP 최종전은 5레인으로 운영합니다. 월간 시드 보유자가 있으면 먼저 지정하세요.</li>
+              <li><b>대회 시작</b>을 누르고 첫 조의 선수와 레인을 호출하세요.</li>
+              <li>현재 조에 진출자나 점수를 입력하세요. GGP는 결과 확정까지 눌러야 다음 조로 넘어갑니다.</li>
+              <li>입력을 마치면 <b>다음 경기 진행</b>을 누르세요. 결승에서는 우승자를 확인한 뒤 대회를 종료합니다.</li>
             </ol>
 
             <h2>2. 경기 방식</h2>
@@ -3415,7 +3193,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
               <li>다음 경기 조 인원은 레인 수와 별도로 선택할 수 있습니다. 예를 들어 3레인 경기에서도 2명씩 편성할 수 있습니다.</li>
               <li>조 인원은 기본 목표값입니다. 참가자가 정수로 나뉘지 않아도 <b>1명짜리 단독 조는 만들지 않습니다.</b></li>
               <li>남는 1명은 다른 조에 합쳐서 경기 가능한 조로 편성합니다. 단, 한 조의 실제 인원은 레인 수를 넘지 않습니다.</li>
-              <li>모든 조에서 진출자를 선택해야 다음 경기를 만들 수 있으며, 포인트전은 모든 참가자의 점수를 입력해야 다음 차전으로 넘어갑니다.</li>
+              <li>포인트전은 각 선수의 점수를 입력하세요. GGP에서 전원이 이탈한 조는 아무도 선택하지 않은 채 결과를 확정하세요.</li>
               <li>설정한 조 인원으로 여러 조가 필요한 경우에는 한 조로 모일 때까지 결승으로 확정하지 않습니다.</li>
               <li>비어 있는 레인은 <b>빈 레인</b>으로 표시되며 선택할 수 없습니다.</li>
             </ul>
@@ -3426,7 +3204,9 @@ function setBroadcastStage(roundIndex, stageIndex) {
               <li><b>라이브</b>: 경기장별 송출 화면으로 이동합니다.</li>
               <li><b>대진표</b>: 현재 경기의 출력용 대진표를 엽니다.</li>
               <li><b>엑셀 다운로드</b>: 대진표 화면에서 출력용 대진표를 엑셀 파일로 저장합니다.</li>
-              <li><b>기록 저장</b>: 결과표와 전체 기록을 저장합니다.</li>
+              <li><b>결과 정정</b>은 한 단계 되돌리기에서 직전 입력을 확인한 뒤 진행하세요.</li>
+              <li>조 순서 변경으로 이미 추첨한 조를 옮길 수 있습니다. 라운드를 다시 편성하려면 <b>기타 → 대진 관리 → 재추첨</b>을 사용하세요.</li>
+              <li><b>기록 저장</b>에서 결과표와 전체 기록을 내려받을 수 있습니다.</li>
             </ul>
 
             <h2>5. 출력 / 기록</h2>
@@ -3781,11 +3561,11 @@ function setBroadcastStage(roundIndex, stageIndex) {
           </div>` : ""}
 
           ${currentStage ? `
-            ${isPointRound(roundIndex) ? renderPointScoreboard(round) : ""}
             <div id="currentStageTop" class="current-stage-area operator-stage-board-v227">
               ${renderStage(currentStage, roundIndex, currentStageIndex, false)}
               ${renderRoundProgressDock(roundIndex, currentStage)}
             </div>
+            ${isPointRound(roundIndex) ? renderPointScoreboard(round) : ""}
             ${pastStages.length ? `
               <details class="history-panel operator-history-panel-v227 ui-panel-v224" ontoggle="renderPastStageHistoryV122(this, ${roundIndex})">
                 <summary>과거 경기 기록 · ${pastStages.length}단계</summary>
@@ -4493,136 +4273,6 @@ function currentActorLabel() {
       renderOperator();
     }
 
-    function currentSnapshotKey() {
-      return `${currentVenueId()}::${getWritableTournamentIdV278(state) || getCurrentTournamentId()}`;
-    }
-
-    function loadSnapshotMap() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(LOCAL_SNAPSHOT_KEY) || "{}");
-        if (Array.isArray(raw)) {
-          const migrated = {};
-          raw.forEach(item => {
-            const key = item?.tournamentId || item?.state?.tournament?.id || currentSnapshotKey();
-            migrated[key] = item;
-          });
-          return migrated;
-        }
-        return raw && typeof raw === "object" ? raw : {};
-      } catch (e) { return {}; }
-    }
-
-    function loadSnapshots() {
-      const currentKey = currentSnapshotKey();
-      return Object.values(loadSnapshotMap())
-        .filter(item => item && typeof item === "object" && item.state)
-        .sort((a, b) => {
-          const currentDelta = Number(b.key === currentKey) - Number(a.key === currentKey);
-          if (currentDelta) return currentDelta;
-          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
-        });
-    }
-
-    function compactSnapshotMapV278(snapshots, priorityKey = "") {
-      const entries = Object.entries(snapshots || {})
-        .filter(([, item]) => item && typeof item === "object" && item.state)
-        .sort((a, b) => {
-          const priorityDelta = Number(b[0] === priorityKey) - Number(a[0] === priorityKey);
-          if (priorityDelta) return priorityDelta;
-          return String(b[1]?.createdAt || "").localeCompare(String(a[1]?.createdAt || ""));
-        });
-      const compact = {};
-      for (const [key, item] of entries) {
-        if (Object.keys(compact).length >= LOCAL_SNAPSHOT_MAX_ENTRIES_V278) break;
-        compact[key] = item;
-        if (key !== priorityKey && JSON.stringify(compact).length > LOCAL_SNAPSHOT_MAX_CHARS_V278) {
-          delete compact[key];
-          break;
-        }
-      }
-      return compact;
-    }
-
-    function saveSnapshotMapV278(snapshots, priorityKey = "") {
-      const compact = compactSnapshotMapV278(snapshots, priorityKey);
-      if (safeSetItem(LOCAL_SNAPSHOT_KEY, JSON.stringify(compact))) return true;
-      const removableKeys = Object.entries(compact)
-        .filter(([key]) => key !== priorityKey)
-        .sort((a, b) => String(a[1]?.createdAt || "").localeCompare(String(b[1]?.createdAt || "")))
-        .map(([key]) => key);
-      for (const key of removableKeys) {
-        delete compact[key];
-        if (safeSetItem(LOCAL_SNAPSHOT_KEY, JSON.stringify(compact))) return true;
-      }
-      return false;
-    }
-
-    let lastAutoSnapshotAt = 0;
-    function createAutoSnapshot(label = "자동 저장") {
-      if (!state || !state.tournament) return false;
-      const isFinalSnapshot = label === "대회 종료";
-      const isManualSnapshot = label === "현재 저장";
-      // Routine snapshots belong to active tournaments; the final snapshot is
-      // captured immediately after the status changes to finished.
-      if (state.tournament.status !== "running" && !isFinalSnapshot && !(isManualSnapshot && ["finished", "archived"].includes(state.tournament.status))) return false;
-      const now = Date.now();
-      if (label === "자동 저장" && now - lastAutoSnapshotAt < 60000) return false;
-      const key = currentSnapshotKey();
-      const snapshot = {
-        id: `snap-${key}`,
-        key,
-        tournamentId: getWritableTournamentIdV278(state) || getCurrentTournamentId(),
-        label,
-        createdAt: new Date().toISOString(),
-        state: exportState()
-      };
-      // Persist only the most recent backup for this tournament.
-      const snapshots = loadSnapshotMap();
-      snapshots[key] = snapshot;
-      const saved = saveSnapshotMapV278(snapshots, key);
-      if (saved) lastAutoSnapshotAt = now;
-      return saved;
-    }
-
-    function loadOperatorUndoSnapshotV266() {
-      try {
-        const snap = JSON.parse(localStorage.getItem(OPERATOR_UNDO_STORAGE_KEY_V266) || "null");
-        if (!snap || typeof snap !== "object" || !snap.state) return null;
-        if (snap.key && snap.key !== currentSnapshotKey()) return null;
-        return snap;
-      } catch (error) {
-        return null;
-      }
-    }
-
-    function hasOperatorUndoSnapshotV266() {
-      return Boolean(loadOperatorUndoSnapshotV266());
-    }
-
-    function captureOperatorUndoSnapshotV266(label = "직전 작업") {
-      try {
-        if (!state || !state.tournament) return false;
-        ensureStateDefaults();
-        const snapshot = {
-          id: `undo-${Date.now()}`,
-          key: currentSnapshotKey(),
-          tournamentId: getWritableTournamentIdV278(state) || getCurrentTournamentId(),
-          label,
-          createdAt: new Date().toISOString(),
-          activeRoundIndex,
-          state: exportState()
-        };
-        return safeSetItem(OPERATOR_UNDO_STORAGE_KEY_V266, JSON.stringify(snapshot));
-      } catch (error) {
-        console.warn("operator undo snapshot failed", error);
-        return false;
-      }
-    }
-
-    function clearOperatorUndoSnapshotV266() {
-      try { localStorage.removeItem(OPERATOR_UNDO_STORAGE_KEY_V266); } catch (error) {}
-    }
-
     async function restoreOperatorUndoV266() {
       const snap = loadOperatorUndoSnapshotV266();
       if (!snap) return alert("되돌릴 직전 작업이 없습니다.");
@@ -4809,64 +4459,8 @@ function currentActorLabel() {
     }
 
 
-    function normalizeImportedState(imported) {
-      const base = makeInitialState(Number(imported?.settings?.laneCount || state?.settings?.laneCount || 3));
-      const next = {
-        ...base,
-        ...(imported || {}),
-        settings: { ...base.settings, ...(imported?.settings || {}) },
-        tournament: { ...base.tournament, ...(imported?.tournament || {}) },
-        // RTDB omits empty arrays. Restore the collection contract before any
-        // recovery, status calculation or render reads an unstarted round.
-        qualifierRounds: (Array.isArray(imported?.qualifierRounds) ? imported.qualifierRounds : base.qualifierRounds).map(round => ({
-          ...round,
-          stagePlan: Array.isArray(round.stagePlan) ? round.stagePlan : [],
-          crowFinalists: Array.isArray(round.crowFinalists) ? round.crowFinalists : [],
-          ggpFinalists: Array.isArray(round.ggpFinalists) ? round.ggpFinalists : [],
-          stages: (Array.isArray(round.stages) ? round.stages : []).map(stage => ({
-            ...stage,
-            groups: (Array.isArray(stage.groups) ? stage.groups : []).map(group => ({
-              ...group,
-              slots: Array.isArray(group.slots) ? group.slots : [],
-              advanceIds: Array.isArray(group.advanceIds) ? group.advanceIds : []
-            }))
-          }))
-        })),
-        finalRace: imported?.finalRace || null,
-        broadcast: { ...base.broadcast, ...(imported?.broadcast || {}) },
-        updatedAt: imported?.updatedAt || firebaseServerNowV279()
-      };
-      next.tournament.raceClass = normalizeRaceClassName(next.tournament.raceClass || "오픈");
-      if (next.tournament.status === undefined) next.tournament.status = next.tournament.startedAtISO ? "running" : "draft";
-      stabilizeParticipantInputV274(next, imported || {});
-      return next;
-    }
-
-
-
-    /* v95: refresh-safe local recovery. This is synchronous and runs before screen render. */
-    let persistedStateLoadedV95 = false;
-    function restorePersistedStateV95() {
-      if (isPublicViewerRoute()) return false;
-      if (persistedStateLoadedV95) return false;
-      persistedStateLoadedV95 = true;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("mini4wdTournamentLastSafeStateV95") || "";
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object") return false;
-        state = normalizeImportedState(parsed);
-        activeRoundIndex = Math.max(0, Math.min(Number(state.activeRoundIndex || 0), Math.max(0, (state.qualifierRounds || []).length - 1)));
-        state.activeRoundIndex = activeRoundIndex;
-        persistCurrentState();
-        return true;
-      } catch (error) {
-        console.warn("v95 persisted state restore failed", error);
-        return false;
-      }
-    }
-
     function flushStateBeforeUnloadV95(reason = "pagehide") {
+        if (document.documentElement.dataset.uiSurface === "error") return false;
       try {
         if (isPublicViewerRoute()) return false;
         if (!state || !state.settings || !state.tournament) return false;
@@ -5197,24 +4791,8 @@ function renderTournamentStatusPanel() {
       const status = state.tournament.status || "draft";
       const finalResultReady = isTournamentFinalResultReady();
       const finishRequirement = getTournamentFinishRequirementText();
-      const tournamentName = state.tournament.name || "대회명 미입력";
-      const venueName = state.tournament.venue || currentVenueName() || "경기장 미입력";
-      const raceClassName = normalizeRaceClassName(state.tournament.raceClass);
-      const participantCount = parseParticipants().filter(p => p && !p.isEmptyLane).length;
-      const missing = [];
-      if (!String(state.tournament.name || "").trim()) missing.push("대회명");
-      if (!String(state.tournament.venue || currentVenueName() || "").trim()) missing.push("경기장");
-
       const statusText = statusLabel(status);
       const finishSyncPending = Boolean(state.tournament.finishSyncPending);
-      const statusNote = status === "draft"
-        ? (missing.length ? `시작 전 ${missing.join(" / ")} 입력 필요` : "시작 가능")
-        : status === "running"
-          ? (finalResultReady ? "최종 결과 확정 · 대회 종료 가능" : `진행 중 · ${finishRequirement}`)
-          : status === "finished"
-            ? (finishSyncPending ? "종료 저장 실패 · 서버 동기화 재시도 필요" : "종료됨 · 새 대회 준비 가능")
-            : "저장 완료 · 새 대회 준비 가능";
-
       const actionButtons = status === "draft"
         ? `<button class="primary prep-main-action-v116" onclick="startTournament()">대회 시작</button>`
         : status === "running"
@@ -5469,9 +5047,8 @@ function getTvWindowGroups(target) {
       if (!player || player.isEmptyLane) {
         return `
           <div class="tv90-lane is-empty">
-            <div class="tv90-lane-meta"><div class="tv90-lane-main"><span class="tv90-lane-no">${escapeHtml(lane || "-")}</span><span class="tv90-lane-word">LANE</span></div><div class="tv90-rate">오늘 -</div></div>
-            <div class="tv90-player"><div class="tv90-name is-long">빈 레인</div><div class="tv90-team">대기</div></div>
-            <div class="tv90-h2h"><div class="tv90-h2h-title">최근전적</div><div class="tv90-h2h-row">-</div></div>
+            <div class="tv90-lane-meta"><div class="tv90-lane-main"><span class="tv90-lane-no">${escapeHtml(lane || "-")}</span><span class="tv90-lane-word">LANE</span></div></div>
+            <div class="tv90-player"><div class="tv90-name is-long">빈 레인</div></div>
             <div class="tv90-result"></div>
           </div>`;
       }
@@ -5490,10 +5067,11 @@ function getTvWindowGroups(target) {
         return `<div class="tv90-h2h-row" title="${escapeAttr(label)}">${escapeHtml(label)}</div>`;
       }).join("") || `<div class="tv90-h2h-row">상대전적 없음</div>`;
       const displayName = String(player.name || "").trim();
+      const nameUnits = Math.max(1, Array.from(displayName).length);
       return `
         <div class="tv90-lane ${selected ? "is-selected" : ""}">
           <div class="tv90-lane-meta"><div class="tv90-lane-main"><span class="tv90-lane-no">${escapeHtml(lane)}</span><span class="tv90-lane-word">LANE</span></div><div class="tv90-rate">오늘 ${escapeHtml(getDisplayLaneWinRate(lane, player))}</div></div>
-          <div class="tv90-player"><div class="tv90-name ${getTv90NameClass(displayName)}" title="${escapeAttr(player.name || "")}">${escapeHtml(displayName || "-")}</div>${player.team ? `<div class="tv90-team" title="${escapeAttr(player.team)}">${escapeHtml(player.team)}</div>` : `<div class="tv90-team">팀명 없음</div>`}</div>
+          <div class="tv90-player"><div class="tv90-name ${getTv90NameClass(displayName)}" style="--tv-name-characters:${nameUnits}" title="${escapeAttr(player.name || "")}">${escapeHtml(displayName || "-")}</div>${player.team ? `<div class="tv90-team" title="${escapeAttr(player.team)}">${escapeHtml(player.team)}</div>` : `<div class="tv90-team">팀명 없음</div>`}</div>
           <div class="tv90-h2h"><div class="tv90-h2h-title">최근전적</div>${rows}</div>
           <div class="tv90-result ${pointClass}">${escapeHtml(resultText)}${cumulative}</div>
         </div>`;
@@ -5671,19 +5249,6 @@ function renderTvStage() {
         .slice(0, 40) || "x";
     }
     // safeSetItem: localStorage 용량초과(QuotaExceededError) 시에도 앱이 멈추지 않도록 래핑
-    function safeSetItem(key, val) {
-      try {
-        localStorage.setItem(key, val);
-        return true;
-      } catch (e) {
-        try { console.warn("localStorage 저장 실패(용량 초과 가능):", e && e.name); } catch (_) {}
-        return false;
-      }
-    }
-    function persistCurrentState() {
-      return safeSetItem(STORAGE_KEY, JSON.stringify(exportState()));
-    }
-
     function escapeHtml(value) {
       return String(value ?? "")
         .replace(/&/g, "&amp;")
@@ -5708,8 +5273,8 @@ function renderTvStage() {
 
 
     function openDbPage() {
-      location.hash = "view=db";
-      renderDbPage();
+      if (location.hash === "#view=db") renderDbPage();
+      else location.hash = "view=db";
     }
 
 
@@ -6039,10 +5604,6 @@ function parseBooleanCell(value, defaultValue = false) {
     const PUBLIC_HISTORY_RECENT_LIMIT = 160;
     const DASHBOARD_PUBLIC_HISTORY_LIMIT = 300;
     const PUBLIC_LIVE_RECENT_LIMIT = 60;
-    const LOCAL_SNAPSHOT_KEY = "mini4wdSnapshotsV44";
-    const LOCAL_SNAPSHOT_MAX_ENTRIES_V278 = 12;
-    const LOCAL_SNAPSHOT_MAX_CHARS_V278 = 2000000;
-    const OPERATOR_UNDO_STORAGE_KEY_V266 = "mini4wdOperatorUndoV266";
     const LOCAL_RESULT_LOGS_KEY = "mini4wdResultLogsV33";
     const DB_VENUE_KEY = "mini4wdDbVenueId";
     const OPERATOR_SESSION_STORAGE_KEY_V178 = "mini4wdOperatorSessionIdV178";
@@ -6996,7 +6557,7 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function applySelectedPlayersToTournament() {
       const roster = loadRoster();
-      const selected = roster.filter(player => (dbSelectedIds.has(rosterRecordKey(player)) || dbSelectedIds.has(rosterRecordKey(player))) && player.active);
+      const selected = roster.filter(player => player.active && dbSelectedIds.has(rosterRecordKey(player)));
       if (!selected.length) return alert("참가자를 선택하세요.");
       const text = selected.map(player => `${player.nickname || player.name || player.realName}/${player.team || ""}`).join("\n");
       safeSetItem(PENDING_PARTICIPANTS_KEY, text);
@@ -7005,8 +6566,8 @@ function parseBooleanCell(value, defaultValue = false) {
       if (state.tournament?.status === "running") state.tournament.lockedParticipants = text;
       if (isVenueUser()) state.tournament.venue = currentVenueName();
       saveLiveState();
-      location.hash = "";
-      renderOperator();
+      if (location.hash) location.hash = "";
+      else renderOperator();
     }
 
     function exportRosterCsv() {
@@ -7306,6 +6867,10 @@ function parseBooleanCell(value, defaultValue = false) {
       if (field === "venue" && isVenueUser()) value = currentVenueName();
       state.tournament[field] = value;
       saveLiveState();
+      const display = field === "raceClass" ? normalizeRaceClassName(value) : field === "venue" ? value || currentVenueName() : value;
+      app.querySelectorAll("[data-tournament-field]").forEach(element => {
+        if (element.dataset.tournamentField === field) element.textContent = display || element.dataset.empty || "";
+      });
     }
 
     function validateTournamentMetaRequired() {
@@ -8324,8 +7889,65 @@ function flattenPrivateResultLogs(raw = {}) {
     window.addEventListener("resize", () => requestAnimationFrame(applyResponsiveUxModeV83));
     window.addEventListener("orientationchange", () => setTimeout(applyResponsiveUxModeV83, 120));
 
+    function renderRecoveryError(error, sharedLink = false) {
+      const frame = String(error?.stack || "").match(/\/(?:app|race-rules|local-recovery)\.js(?:\?[^():\s]+)?:([0-9]+):/);
+      const code = `MTM-${MINI4WD_BUILD.version}-${sharedLink ? "LINK" : "OPEN"}-${frame?.[1] || "0"}`;
+      console.error(code, error);
+      setUiSurfaceV149("error");
+      document.body.classList.remove("tv-mode");
+      let backup = null;
+      let confirmedAt = 0;
+      if (!isPublicViewerRoute() && currentAuthUser && canOperate() && state?.tournament?.liveId) {
+        const race = state.tournament;
+        confirmedAt = window.getConfirmedRaceSaveTime?.(state) || 0;
+        const candidate = loadSnapshotMap()[`${currentVenueId()}::${race.liveId}`];
+        if (candidate?.tournamentId === race.liveId && candidate.state?.tournament?.activeRegistryGeneration === race.activeRegistryGeneration) backup = candidate;
+      }
+      app.innerHTML = `<main class="recovery-page" aria-labelledby="recovery-title">
+        <h1 id="recovery-title">${sharedLink ? "공유 대진을 열 수 없습니다" : "경기 화면을 다시 열어주세요"}</h1>
+        <p>${sharedLink ? "경기장 LIVE에서 현재 송출 중인 대진을 확인할 수 있습니다." : "다시 열어 현재 경기 상태를 불러오세요."}</p>
+        ${!isPublicViewerRoute() && currentAuthUser && canOperate() ? `<dl class="workspace-facts"><div><dt>마지막 서버 저장</dt><dd>${confirmedAt ? escapeHtml(formatSnapshotTime(confirmedAt)) : "확인 기록 없음"}</dd></div>
+          <div><dt>이 기기 백업</dt><dd>${backup ? escapeHtml(formatSnapshotTime(backup.createdAt)) : "확인 기록 없음"}</dd></div></dl>` : ""}
+        <div class="recovery-actions"><button type="button" class="primary" data-retry>다시 열기</button>
+        ${backup ? '<button type="button" class="ghost" data-restore>이 기기 백업으로 복구</button>' : ""}
+        <a href="#view=live-lobby">경기장 LIVE</a></div>
+        <p>문의 번호 <code>${code}</code></p></main>`;
+      app.querySelector("[data-retry]").addEventListener("click", () => location.reload());
+      if (backup) app.querySelector("[data-restore]").addEventListener("click", () => restoreSnapshot(backup.id));
+    }
+
+    function openCommercialHost() {
+      if (location.hostname !== "chaserqq.github.io" || !/^\/Tournament(?:\/|$)/.test(location.pathname)) return false;
+      const destination = new URL("https://geeks-46794.web.app/");
+      destination.hash = location.hash;
+      // Shared snapshots stay in the fragment and never enter an HTTP request.
+      let keepLocal = false;
+      if (!isPublicViewerRoute()) {
+        try {
+          keepLocal = [STORAGE_KEY, LOCAL_SNAPSHOT_KEY, OPERATOR_UNDO_STORAGE_KEY_V266, LOCAL_RESULT_LOGS_KEY,
+            "mini4wdTournamentLastSafeStateV95", PENDING_PARTICIPANTS_KEY].some(key => localStorage.getItem(key) !== null)
+            || Object.keys(localStorage).some(key => key === ROSTER_KEY || key.startsWith(ROSTER_KEY + "_"))
+            || Boolean(sessionStorage.getItem("mini4wdPendingLiveMutationV278"));
+        } catch { keepLocal = true; }
+      }
+      if (!keepLocal) {
+        location.replace(destination.href);
+        return true;
+      }
+      let notice = document.getElementById("hosting-move");
+      if (!notice) {
+        notice = document.createElement("aside");
+        notice.id = "hosting-move";
+        notice.innerHTML = '<span>진행 중인 경기와 이 기기 백업은 여기에서 이어가세요.</span> <a target="_blank" rel="noopener">새 운영 주소 열기</a>';
+        app.before(notice);
+      }
+      notice.querySelector("a").href = destination.href;
+      return false;
+    }
+
     async function bootV33() {
       try {
+        if (openCommercialHost()) return;
         const params = getHashParams();
         const view = params.get("view");
         const data = params.get("data");
@@ -8344,7 +7966,7 @@ function flattenPrivateResultLogs(raw = {}) {
           watchFirebaseState("mobile-live");
           return;
         }
-        if ((view === "tv" || view === "mobile") && data) { try { renderTvSnapshot(decodePayload(data), view); } catch (error) { setUiSurfaceV149("error"); document.body.classList.remove("tv-mode"); app.innerHTML = `<div class="wrap"><div class="empty"><div><h2>공유 데이터를 읽을 수 없습니다</h2><p>링크가 손상되었거나 너무 깁니다.</p></div></div></div>`; } return; }
+        if ((view === "tv" || view === "mobile") && data) { try { renderTvSnapshot(decodePayload(data), view); } catch (error) { renderRecoveryError(error, true); } return; }
         if (view === "dashboard") {
           await initAuthState();
           if (!currentAuthUser) { renderLoginPage("대시보드는 로그인 후 이용할 수 있습니다."); return; }
@@ -8365,10 +7987,7 @@ function flattenPrivateResultLogs(raw = {}) {
         if (pending) { state.inputText = pending; localStorage.removeItem(PENDING_PARTICIPANTS_KEY); }
         renderOperator();
       } catch (error) {
-        console.error(error);
-        setUiSurfaceV149("error");
-        document.body.classList.remove("tv-mode");
-        app.innerHTML = `<div class="wrap"><div class="empty"><div><h2>화면을 여는 중 오류가 발생했습니다</h2><p>${escapeHtml(error.message || String(error))}</p></div></div></div>`;
+        renderRecoveryError(error);
       }
     }
 
@@ -11861,6 +11480,13 @@ function stopLiveLobbyRealtimeV50() {
 
       window.__mini4wdRefreshPendingLiveMutationV278 = v278RefreshPendingLiveMutation;
       window.__mini4wdMarkSemanticLiveMutationV278 = v278MarkPendingLiveMutation;
+      window.getConfirmedRaceSaveTime = function (sourceState) {
+        const id = sourceState?.tournament?.liveId;
+        if (!id) return 0;
+        const ack = v278ReadSessionJson(V278_PRIVATE_ACK_KEY);
+        return v278SameMutationIdentity(ack, v278MutationIdentity(id, sourceState), { includeFence: false })
+          ? Number(ack.remoteUpdatedAt) || 0 : 0;
+      };
       window.__mini4wdRecordPrivateLiveAckV278 = v278WritePrivateAck;
       window.__mini4wdRecordPublicLiveAckV278 = v278RecordPublicAck;
       window.__mini4wdObservePrivateLiveV278 = v278ObservePrivateState;
@@ -11892,6 +11518,7 @@ function stopLiveLobbyRealtimeV50() {
       }
 
       function v104WriteLocal(reason="auto"){
+        if (document.documentElement.dataset.uiSurface === "error") return false;
         try {
           if (isPublicViewerRoute()) return exportState();
           const payload = v104ExportNow();
@@ -12039,6 +11666,7 @@ function stopLiveLobbyRealtimeV50() {
       }
 
       function v104FlushBeforeExit(reason="exit"){
+        if (document.documentElement.dataset.uiSurface === "error") return false;
         try {
           if (isPublicViewerRoute()) return false;
           v278RefreshPendingLiveMutation(reason);

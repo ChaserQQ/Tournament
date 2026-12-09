@@ -2,10 +2,8 @@
     const LOGO_SRC = "page-logo.png";
     const LOGO_FALLBACK_SRC = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160"><rect width="480" height="160" fill="none"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#eee9df" font-size="54" font-family="Arial, sans-serif" font-weight="900" letter-spacing="-2">GEEKS</text><text x="50%" y="74%" dominant-baseline="middle" text-anchor="middle" fill="#d84d89" font-size="18" font-family="Arial, sans-serif" font-weight="800">MINI4WD TOURNAMENT</text></svg>`);
     const LOGO_CANDIDATES = [
-      "page-logo.png",
-      "./page-logo.png",
-      "/Tournament/page-logo.png",
-      "https://chaserqq.github.io/Tournament/page-logo.png"
+      LOGO_SRC,
+      "https://geeks-46794.web.app/page-logo.png"
     ];
 
     function handleLogoError(img) {

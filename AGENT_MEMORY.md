@@ -6,7 +6,7 @@
 
 - Verified 2026-08-26 KST: workspace는 C:\Users\rlaal\Desktop\mtm이다.
 - 저장소는 ChaserQQ/Tournament이며 기본 배포 브랜치는 main이다.
-- 공개 URL은 https://chaserqq.github.io/Tournament/ 이다.
+- 상용 공개 주소는 https://geeks-46794.web.app/ 이다. 이전 https://chaserqq.github.io/Tournament/ 링크의 관전 경로를 유지한다.
 - 정적 프론트엔드와 Firebase RTDB로 구성되며 주 런타임은 src/app.js이다.
 
 ## Standing user instructions
@@ -22,9 +22,11 @@
 
 ## Current verified state
 
-- Verified 2026-12-09 KST: 현재 소스는 v302, BUILD v302 RACE DESK AND LIVE VIEWS이다.
-- build, app, 공용 app CSS는 302, operator-mobile CSS는 285, config는 156이다.
+- Verified 2026-12-09 KST: 현재 소스는 v303, BUILD v303 TRACKSIDE RACE CONTROL이다.
+- config, build, core, app, 공용 CSS는 303, operator-mobile CSS는 285이다.
 - RTDB write protocol은 279이다.
+- v303 릴리스 검사에서 대진 시뮬레이션 5건, 관리자·운영자 각 3개 화면 크기, 공개 화면 46건을 통과했다.
+- v303에서 규칙 계약 22건과 첫 운영자 시나리오를 검증했다. 모바일 로그인 후 선수 3명 등록, 대회 준비, 운영권 요청 중 초안 수정 시 시작 취소, 재시작이 통과했다. 결승 입력 직후 RTDB 연결을 끊고 새로고침해 비공개 결과와 익명 모바일·TV에 같은 우승자가 반영됨을 확인했다. 스마트폰 실기기와 경기장 TV에서 신규 운영자가 진행하는 현장 리허설은 남아 있다.
 - v302에서 `npm.cmd run qa:all`이 통과했다. 대진 시뮬레이션 5건, 관리자·운영자 각 3개 화면 크기와 공개 화면 45건을 확인했다. 모바일 LIVE에서 현재 조와 전원 탈락 조 구분, 접힘·초점 복원, TV의 좁은 화면 2열 표시, 관리자·기록 지연 응답 후 이동 보존, 로그인에서 같은 탭으로 관전하는 경로를 검사한다.
 - v301에서 `npm.cmd run qa:all`이 통과했다. 세 화면 크기에서 실제 조 이동, 결과 입력 조의 차례 보존, 되돌리기, LIVE 송출과 새로고침 후 고정 시드 조·레인을 검증했다. 변경 창을 연 뒤 대진이 교체된 경우와 미리 추첨한 다음 라운드의 수동 순서 보존도 검증했다.
 - v300에서 `npm.cmd run qa:all`이 통과했다. 6개 경기 방식의 대진 전개, 뒤쪽 조 선수가 섞인 편성, 결과 역순 입력, 패자부활 합류, 미리 추첨한 라운드, 고정 시드·레인 및 공개 LIVE 순서를 확인했다.
@@ -34,7 +36,7 @@
 - 라이브 로비는 승인 경기장 카드만 전체 카드로 표시하고 나머지 빈 슬롯은 접힌 목록으로 축약한다. 20슬롯 계약은 data-v283-total-slots로 유지한다.
 - 모바일 운영 대진표는 현재 조를 첫 위치에 펼치고 대기·완료 조를 48px 접힘 요약으로 표시한다. 390px 7개 조 fixture에서 단계 높이 715px, 가로 넘침 0을 확인했다.
 - npm.cmd run qa:all이 v297에서 통과했다. 1365x900, 390x844, 320x720에서 되돌린 진출자·점수·결승의 희소 LIVE 복구와 이전 결과 보존을 검증했다. 일반·패자부활·포인트의 다음 경기에서 추첨 직후와 동일한 조원·레인, 진출 순서, 저장 복구와 공개 별칭을 확인했다. 크로우는 2차 라운드를 먼저 확정해도 9강 고정 대진의 경기 차례가 이를 따르는지 검증했다. GGP 5라운드에서 역순 결과 확정 뒤 추첨 입력·상대·레인 보존, 다음 경기 순서, 최종 준결승 시드 유지 및 복구·LIVE 반영을 검증했다. 1365x900, 390x844, 320x720에서 RTDB 빈 배열 생략 후 원격·로컬 복구, 결승 5명과 예선 보존, 공개 LIVE 표시 및 상위 3명 확정 후 다음 라운드 제외가 통과했다. GGP 예선 자동 편성, 5라운드 준결승 5개 조와 결승 5명 진출, 준결승 1~25명의 10개 인원 조합에서 선수·레인 보존 및 빈 조 확정, 26명 진출 시 기존 결과 보존, 저장 복구와 공개 DTO의 5개 조를 검증했다. TV 4개 조 표시는 1920x1080, 1365x900, 390x844, 320x720의 3/5레인 8개 조합에서 검증했다. TV 해상도에서는 4개 조가 화면 폭과 남은 높이를 채우며, 다음 페이지와 마지막 진행 조의 표시 및 4개 미만 조의 대기 칸을 확인했다. 기존 결과·대진·관리자·운영권·복구·공개 화면 회귀와 GGP 5라운드 전체 시뮬레이션, 복수 시드 9개 및 진출자 15명 편성, 전원 이탈 종료, 공개 DTO/결과 이력을 검증했다. 1365x900, 390x844, 320x720에서 각 라운드 결승·최종 결승 레인 지정, 자리 교환, 빈 레인 이동, 진출자 보존, 저장·공개 DTO 반영과 최종 결승 실제 되돌리기가 통과했고 가로 넘침이 없다. 준비/진행 상태의 실제 새로고침 복구도 통과했다. 규칙은 변경하지 않았으며 마지막 qa:rules 22개 계약 통과는 v288이다.
-- 현재 소스 기준 파일은 src/app.js, src/core/build.js, src/styles/app.css, src/styles/operator-mobile.css, tools/verify-static.js와 tools 아래 QA 스크립트다.
+- 현재 소스 기준 파일은 src/app.js, src/core/build.js, src/core/race-rules.js, src/core/local-recovery.js, src/styles/app.css, src/styles/operator-mobile.css, tools/verify-static.js와 tools 아래 QA 스크립트다.
 - 보존할 추적되지 않은 항목은 .codex-remote-attachments/, DESIGN_OUTPUT.md, FIREBASE_REPORT.md, QA_REPORT.md이다.
 
 ## Validation checklist
@@ -58,6 +60,9 @@
 - 공개 LIVE payload는 허용 목록 DTO이며 전체 비공개 state를 포함할 수 없다.
 
 ## Recent durable changes
+
+- 2026-12-09 v303: 추첨·레인·조 순서는 src/core/race-rules.js, 기기 저장·백업·복구 정규화는 src/core/local-recovery.js가 담당한다. 선수 카드의 전적 열은 공용 CSS의 --race-history-width로 조정한다. 좁은 TV의 한 열 배치와 포인트 순위 결정전은 전용 배치를 사용한다.
+- 상용 배포는 Java 21로 `npm.cmd run qa:release`를 실행한 후 `firebase deploy --only hosting --project geeks-46794`로 공개 정적 파일만 게시한다. 결승 입력 직후 RTDB 연결 중단·새로고침을 브라우저용 Firebase SDK와 로컬 Auth/RTDB 에뮬레이터로 검증한다. Firebase Hosting과 같은 커밋을 Pages에 게시하고 두 주소를 확인한다. 이전 주소의 기기 백업과 진행 상태는 해당 브라우저 원점에 남는다.
 
 - 2026-12-09 v302: 운영 화면과 모바일 LIVE는 같은 조 완료 판정을 사용한다. 공개 대진에는 기권을 반영한 완료 여부를 담으며, 이전 송출 데이터는 공개된 레인과 결과로 판정한다. 모바일은 현재·대기·완료 상태별로 실제 진행 순서를 유지하고, 같은 대회가 갱신될 때 관객이 펼친 조와 기록을 보존한다. TV 범위 표시는 수동 이동 후에도 조 이름과 구분되는 송출 차례를 나타낸다. 관리자·기록의 지연 응답은 요청 당시 화면과 계정이 일치할 때만 그린다.
 

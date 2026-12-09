@@ -1352,7 +1352,9 @@ async function main() {
   }
 }
 
-main().catch(error => {
+module.exports = { startServer, port, browserPath };
+
+if (require.main === module) main().catch(error => {
   console.error(error);
   process.exit(1);
 });

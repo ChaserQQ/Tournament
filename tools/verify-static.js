@@ -32,7 +32,7 @@ function readText(relativePath) {
     fail(`Missing file: ${relativePath}`);
     return "";
   }
-  return fs.readFileSync(absolutePath, "utf8");
+  return fs.readFileSync(absolutePath, "utf8").replace(/\r\n/g, "\n");
 }
 
 function stripQuery(value) {
@@ -84,7 +84,8 @@ requiredFiles.forEach(relativePath => {
 const indexHtml = readText("index.html");
 const configJs = readText("src/core/config.js");
 const buildJs = readText("src/core/build.js");
-const appJs = readText("src/app.js");
+const coreScripts = ["src/core/race-rules.js", "src/core/local-recovery.js"];
+const appJs = [...coreScripts, "src/app.js"].map(readText).join("\n");
 const appCss = readText("src/styles/app.css");
 const appCssLf = appCss.replace(/\r\n/g, "\n");
 const operatorMobileCss = readText("src/styles/operator-mobile.css");
@@ -172,6 +173,10 @@ if (appCssIndex < 0 || operatorMobileCssIndex < 0 || appCssIndex > operatorMobil
 const configIndex = scriptSrcs.indexOf(expectedConfigSrc);
 const buildIndex = scriptSrcs.indexOf(expectedBuildSrc);
 const appIndex = scriptSrcs.indexOf(expectedAppSrc);
+for (const file of coreScripts) {
+  const position = scriptSrcs.indexOf(`${file}?v=${buildMeta.assets.core}`);
+  if (position <= buildIndex || position >= appIndex) fail(`${file} must load after build metadata and before the app.`);
+}
 if (configIndex < 0 || buildIndex < 0 || appIndex < 0 || configIndex > buildIndex || buildIndex > appIndex) {
   fail("src/core/config.js and src/core/build.js must load before src/app.js.");
 }
@@ -346,7 +351,7 @@ if (!adminQa.includes("remove-failure-not-success-v278") || !appJs.includes("asy
 if (!resultMatrixQa.includes("fresh-write-failure") || !appJs.includes("Firebase transaction was not committed")) fail("v277 Firebase write failures must reject and remain covered by QA.");
 if (!resultMatrixQa.includes("snapshot-access-and-cap-v278") || !appJs.includes("snapshots[key] = snapshot") || !appJs.includes("Object.values(loadSnapshotMap())") || !appJs.includes("LOCAL_SNAPSHOT_MAX_ENTRIES_V278") || !appJs.includes("snapshotDisplayTextV278")) fail("v278 cross-tournament snapshot access and bounded retention guard is missing.");
 if (!operatorMobileCss.includes("v277: mobile operator focus remains visible") || !operatorMobileCss.includes("button:focus-visible") || !operatorMobileCss.includes("forced-colors: active")) fail("v277 mobile operator focus visibility guard is missing.");
-if (!buildJs.includes("version: 302") || !appJs.includes("RTDB_WRITE_PROTOCOL_V279 = 279") || !indexHtml.includes("build.js?v=302") || !indexHtml.includes("app.js?v=302") || !indexHtml.includes("app.css?v=302") || !indexHtml.includes("operator-mobile.css?v=285")) fail("v302 build/app assets, v302 shared CSS and v285 operator-mobile CSS assets, and v279 server-enforced write protocol markers must stay aligned.");
+if (!buildJs.includes("version: 303") || !appJs.includes("RTDB_WRITE_PROTOCOL_V279 = 279") || !indexHtml.includes("build.js?v=303") || !indexHtml.includes("app.js?v=303") || !indexHtml.includes("app.css?v=303") || !indexHtml.includes("operator-mobile.css?v=285")) fail("v303 build/app assets, v303 shared CSS and v285 operator-mobile CSS assets, and v279 server-enforced write protocol markers must stay aligned.");
 if (!appJs.includes("calculateGroupCountV280") || !appJs.includes("ensureAdvanceStageCompleteV280") || !appJs.includes("ensurePointStageCompleteV280") || !appJs.includes("winnersByGroup.some(players => players.length !== 1)")) fail("v280 bracket planning and qualifier advancement guards are incomplete.");
 if (!matchSimulationQa.includes("incomplete groups advanced and dropped racers") || !matchSimulationQa.includes("points3 tied-cutoff playoff did not converge") || !matchSimulationQa.includes("crow semi accepted three qualifiers without one winner per group")) fail("tools/qa-match-simulation.cjs must guard the v280 bracket advancement regressions.");
 if (!appJs.includes("serverOperationLeaseIsAuthoritativeV281") || !appJs.includes("retireLegacyOperationLockV281") || !appJs.includes('authority: "server-lease-v281"') || !operatorQa.includes("operation-lease-single-authority-v281") || !operatorQa.includes("stale legacy operation lock blocked the authoritative server lease")) fail("v281 authenticated operation ownership must use one authoritative server lease and retire stale local locks.");

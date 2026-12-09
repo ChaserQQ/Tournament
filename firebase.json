@@ -1,8 +1,27 @@
 {
+  "hosting": {
+    "site": "geeks-46794",
+    "public": "dist/hosting",
+    "predeploy": ["node tools/build-hosting.cjs"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      }
+    ]
+  },
   "database": {
     "rules": "database.rules.json"
   },
   "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
     "database": {
       "host": "127.0.0.1",
       "port": 9000

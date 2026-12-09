@@ -1,15 +1,19 @@
 # Implementation Overview
 
-이 문서는 현재 구현의 구조와 주요 안전장치를 설명한다. 최신 빌드 번호와 배포 상태는 src/core/build.js, Git, GitHub Pages와 AGENT_MEMORY.md에서 확인한다.
+이 문서는 현재 구현의 구조와 주요 안전장치를 설명한다. 최신 빌드 번호와 배포 상태는 src/core/build.js, Git, Firebase Hosting과 AGENT_MEMORY.md에서 확인한다.
 
 ## Product shape
 
 - 별도 서버 렌더링 없이 동작하는 정적 토너먼트 운영 앱이다.
 - Firebase Authentication과 RTDB를 계정, 대회 상태, LIVE, 결과 기록에 사용한다.
 - 운영자, 선수 DB, 관리자, 대시보드, LIVE 로비, 모바일 LIVE, TV LIVE, 출력 화면을 제공한다.
-- 지원 경기 방식은 basic, points3, points5Tree, revival, crow이다.
+- 지원 경기 방식은 basic, points3, points5Tree, revival, crow, ggp이다.
 
 ## Source ownership
+
+- src/core/race-rules.js는 명시적으로 전달받은 참가자·설정·레인 이력으로 조와 레인을 추첨하고 경기 순서를 계산한다.
+- src/core/local-recovery.js는 기기 백업, 되돌리기 저장, 복구 시 데이터 정규화를 담당한다. 서버 운영권과 복구 확인은 운영 흐름에서 검증한다.
+- Firebase Hosting에는 tools/build-hosting.cjs에 명시한 공개 파일만 게시한다. 이전 주소에 기기 저장본이 있는 운영자는 해당 주소에서 경기를 마칠 수 있다.
 
 - src/app.js: 대회 상태, 경기 진행, Firebase 동기화, 화면 렌더링
 - src/core/build.js: 릴리스와 공개 자산 버전의 기준
@@ -20,7 +24,7 @@
 
 ## Tournament safeguards
 
-- 대회 시작부터 첫 저장까지 venue, tournament ID, registry generation과 lease fence를 확인한다.
+- 대회 시작부터 첫 저장까지 경기장, 대회 ID, registry generation과 lease fence를 확인한다. 운영권 확인 중 참가자나 설정이 바뀌면 시작을 취소한다. 서버가 발급한 fence와 저장 시각은 초안 변경 판정에서 제외하고 운영권 검증에서 별도로 확인한다.
 - 진행 중 의미 있는 변경은 로컬 mutation 기록을 남겨 새로고침 후 안전하게 재생하거나 충돌로 종료한다.
 - 종료, 자동 종료, 복구, 되돌리기와 snapshot은 같은 대회 인스턴스인지 다시 확인한다.
 - 그룹과 포인트 단계는 모든 활성 조의 결과가 완결되어야 다음 단계로 진행한다.
@@ -36,7 +40,7 @@
 
 ## Interface structure
 
-- 운영 화면은 현재 상태, 라운드 선택, 현재 경기, 다음 행동 순서로 구성한다.
+- 모바일 운영 화면은 현재 조나 결승의 결과 입력을 라운드 선택보다 먼저 표시한다. 재추첨과 초기화는 기타의 대진 관리에서 실행한다.
 - 설정과 기타는 정적 보조 영역이며 중복 현재 경기·큐·LIVE 상태 패널을 만들지 않는다.
 - 모바일 운영 도크는 동일한 네 열을 사용한다.
 - 선수 DB와 관리자는 데스크톱과 모바일에서 같은 데이터를 한 번만 렌더링한다.

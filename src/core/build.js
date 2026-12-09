@@ -49,15 +49,16 @@
   ];
 
   const meta = Object.freeze({
-    version: 302,
-    label: "BUILD v302 RACE DESK AND LIVE VIEWS",
-    title: "MINI4WD TOURNAMENT MAKER - v302 RACE DESK AND LIVE VIEWS",
+    version: 303,
+    label: "BUILD v303 TRACKSIDE RACE CONTROL",
+    title: "MINI4WD TOURNAMENT MAKER - v303 TRACKSIDE RACE CONTROL",
     rulesChanged: false,
     assets: Object.freeze({
-      config: 156,
-      build: 302,
-      app: 302,
-      css: 302,
+      config: 303,
+      build: 303,
+      core: 303,
+      app: 303,
+      css: 303,
       operatorMobileCss: 285,
       og: 51
     }),

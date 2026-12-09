@@ -450,13 +450,33 @@ async function inspectStaleFallback(browser) {
   return { route: "same-tab-stale-tv-fallback", viewport: { width: 390, height: 844 }, ok: failures.length === 0, failures, info };
 }
 
+async function inspectRecoveryRoute(browser) {
+  const viewport = { width: 320, height: 720 };
+  const page = await browser.newPage({ viewport });
+  try {
+    await installLocalRouteStubs(page);
+    await page.goto(`http://127.0.0.1:${port}/index.html#view=tv&data=!`);
+    const errorPage = page.locator(".recovery-page");
+    await errorPage.waitFor();
+    const text = await errorPage.innerText();
+    const failures = [];
+    if (!/MTM-\d+-LINK-/.test(text) || text.includes("백업") || text.includes("서버 저장")) failures.push("public recovery leaked operator state or omitted the incident code");
+    await errorPage.getByRole("button", { name: "다시 열기" }).click();
+    await errorPage.getByRole("link", { name: "경기장 LIVE" }).click();
+    await page.waitForSelector(".live-lobby-header-v89");
+    return { route: "broken-shared-link-recovery", viewport, ok: !failures.length, failures };
+  } finally {
+    await page.close();
+  }
+}
+
 async function inspectTvGroups(browser, viewport, laneCount) {
   const page = await browser.newPage({ viewport });
   await installLocalRouteStubs(page);
   await page.goto(`http://127.0.0.1:${port}/index.html#view=login`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("input[type='email']");
   await page.evaluate(lanes => {
-    const names = ["김민수", "박지훈", "이서준", "최하늘", "정우진"];
+    const names = ["바람의레이서7", "박지훈", "이서준", "최하늘", "정우진"];
     window.__qaTvPayload = {
       tournament: { name: "GGP 최종전", venue: "QA 경기장", status: "running" },
       settings: { laneCount: lanes, matchMode: lanes === 5 ? "ggp" : "normal" },
@@ -480,6 +500,8 @@ async function inspectTvGroups(browser, viewport, laneCount) {
       titles: groups.map(el => el.querySelector(".tv90-group-title").textContent),
       cards: groups.map(rect),
       lanesPerGroup: groups.map(el => el.querySelectorAll(".tv90-lane").length),
+      laneNumberSize: parseFloat(getComputedStyle(groups[0].querySelector(".tv90-lane-no")).fontSize),
+      longNameFits: groups[0].querySelector(".tv90-name").scrollWidth <= groups[0].querySelector(".tv90-name").clientWidth + 1,
       lanesClipped: groups.some(group => [...group.querySelectorAll(".tv90-lane")].some(lane => rect(lane).bottom > rect(group).bottom + 1)),
       grid: rect(document.querySelector(".tv90-grid")),
       overflowX: Math.max(0, document.documentElement.scrollWidth - innerWidth),
@@ -507,6 +529,7 @@ async function inspectTvGroups(browser, viewport, laneCount) {
   const failures = [];
   if (info.titles.join() !== "1조,2조,3조,4조" || !info.mode.includes("1–4번째")) failures.push("TV must show the first four groups and their broadcast positions");
   if (info.lanesPerGroup.some(count => count !== laneCount) || info.lanesClipped) failures.push("TV lanes are missing or clipped");
+  if (info.laneNumberSize < 18 || !info.longNameFits) failures.push("TV lane number or racer nickname is unreadable");
   if (info.overflowX > 1) failures.push("TV page overflows horizontally");
   if (viewport.width <= 600 && (info.cards.some(card => card.x < 0 || card.right > viewport.width + 1) ||
       info.cards[0].y !== info.cards[1].y || info.cards[2].y <= info.cards[0].y)) failures.push("narrow TV must display two groups per row without horizontal clipping");
@@ -531,6 +554,9 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     const heats = () => [...document.querySelectorAll(".live-heat")];
     const initial = heats().map(el => [el.querySelector("strong").textContent, el.open]);
     const metricSize = parseFloat(getComputedStyle(heats()[0].querySelector(".slot-metric.h2h")).fontSize);
+    document.documentElement.style.setProperty("--race-history-width", "76px");
+    const sharedTrack = getComputedStyle(heats()[0].querySelector(".player-info-with-h2h")).gridTemplateColumns.endsWith(" 76px");
+    document.documentElement.style.removeProperty("--race-history-width");
     const fold = heats()[1].querySelector("summary");
     fold.focus();
     fold.click();
@@ -542,11 +568,12 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     payload.tournament.name += " 다른 대회";
     current.liveComplete = false;
     renderMobileSnapshot(payload);
-    return { initial, metricSize, preserved, next, reset: !heats()[1].open };
+    return { initial, metricSize, sharedTrack, preserved, next, reset: !heats()[1].open };
   });
   if (JSON.stringify(mobileProgress.initial) !== JSON.stringify([["2조", true], ["8조", false], ["1조", false]]) ||
       !mobileProgress.preserved || mobileProgress.next !== "8조" || !mobileProgress.reset) failures.push("mobile LIVE lost heat order, confirmation status, focus, or tournament-scoped disclosure");
   if (mobileProgress.metricSize < 11) failures.push("mobile LIVE head-to-head records must be readable without zoom");
+  if (!mobileProgress.sharedTrack) failures.push("a legacy layout overrode the shared racer card history width");
   const resultChecks = await page.evaluate(() => {
     const payload = window.__qaTvPayload;
     const stage = payload.qualifierRounds[0].stages[0];
@@ -653,6 +680,7 @@ async function main() {
     for (const route of routes) results.push(await inspectRoute(browser, meta, route, viewport));
   }
   results.push(await inspectStaleFallback(browser));
+  results.push(await inspectRecoveryRoute(browser));
   }
   await browser.close();
   await new Promise(resolve => server.close(resolve));
