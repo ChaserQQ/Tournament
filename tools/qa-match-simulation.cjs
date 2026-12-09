@@ -333,17 +333,24 @@ async function runViewport(browser, viewport) {
     };
     const selectFirstInEachGroup = async (roundIndex, stageIndex = null) => {
       const stage = stageIndex == null ? lastStage(roundIndex) : state.qualifierRounds[roundIndex].stages[stageIndex];
-      const orderedIds = [];
       [...stage.groups].reverse().forEach(group => {
         const first = actualSlots(group)[0];
         if (first && !(group.advanceIds || []).includes(first.id)) toggleAdvance(roundIndex, state.qualifierRounds[roundIndex].stages.indexOf(stage), group.id, first.id);
-        if (first) orderedIds.push(first.id);
       });
       await wait(80);
-      return orderedIds;
     };
+    const expectedHeatOrder = (drawn, stages) => {
+      const previous = stages.flatMap(stage => stage.groups);
+      const lastAppearance = group => {
+        const racers = new Set(actualSlots(group).map(p => String(p.sourcePlayerId ?? p.id)));
+        const last = previous.findLastIndex(heat => actualSlots(heat).some(p => racers.has(String(p.sourcePlayerId ?? p.id))));
+        return last < 0 ? previous.length : last;
+      };
+      return [...drawn].sort((a, b) => lastAppearance(a) - lastAppearance(b));
+    };
+    const heatContents = groups => JSON.stringify(groups.map(g => [g.id, g.slots]));
     // Compare the actual draw to the published stage, including every opponent and lane.
-    const advanceAndCheckDraw = (roundIndex, priority) => {
+    const advanceAndCheckDraw = (roundIndex, sources = [lastStage(roundIndex)], advance = () => createNextStage(roundIndex)) => {
       let originalGroups;
       const draw = generateStage;
       try {
@@ -352,15 +359,12 @@ async function runViewport(browser, viewport) {
           originalGroups = JSON.parse(JSON.stringify(stage.groups));
           return stage;
         };
-        createNextStage(roundIndex);
+        advance();
       } finally { generateStage = draw; }
       assert(originalGroups, "next stage was not drawn");
-      const earliest = group => Math.min(priority.length, ...actualSlots(group)
-        .map(p => priority.indexOf(p.id)).filter(i => i >= 0));
-      const expected = originalGroups.sort((a,b) => earliest(a) - earliest(b));
-      const contents = groups => JSON.stringify(groups.map(g => [g.id, g.slots]));
+      const expected = expectedHeatOrder(originalGroups, sources);
       const result = lastStage(roundIndex);
-      assert(contents(result.groups) === contents(expected), `${state.settings.matchMode} changed drawn opponents, lanes or advancement order`);
+      assert(heatContents(result.groups) === heatContents(expected), `${state.settings.matchMode} changed drawn opponents, lanes or previous heat order`);
       const liveStage = makePublicStatePayload(exportState()).qualifierRounds[roundIndex].stages.at(-1);
       assert(JSON.stringify(liveStage.groups.map(g => g.id)) === JSON.stringify(expected.map(g => g.id)), "LIVE heat order diverged");
     };
@@ -380,7 +384,8 @@ async function runViewport(browser, viewport) {
       assert(selected === count, `round ${roundIndex} selected ${selected}/${count}`);
     };
     const runNormalRound = async roundIndex => {
-      startQualifierRound(roundIndex);
+      const previous = state.qualifierRounds.slice(0, roundIndex).filter(isRoundCompleteV275).flatMap(r => r.stages);
+      advanceAndCheckDraw(roundIndex, previous, () => startQualifierRound(roundIndex));
       await ensureLease(`qa-round-${roundIndex}`);
       assert(lastStage(roundIndex), `round ${roundIndex} did not start`);
       let guard = 0;
@@ -393,8 +398,8 @@ async function runViewport(browser, viewport) {
           assert(state.qualifierRounds[roundIndex].finalist, `round ${roundIndex} finalist missing`);
           return;
         }
-        const order = await selectFirstInEachGroup(roundIndex);
-        advanceAndCheckDraw(roundIndex, order);
+        await selectFirstInEachGroup(roundIndex);
+        advanceAndCheckDraw(roundIndex);
         await wait(160);
       }
       throw new Error(`round ${roundIndex} did not finish`);
@@ -443,6 +448,17 @@ async function runViewport(browser, viewport) {
 
     try {
       const modes = ["basic", "points3", "points5Tree", "revival", "crow"];
+
+      // Late heat 6 shares a draw with heat 1. Reverse confirmations and equal priorities must not move it ahead.
+      const heat = (id, ...players) => ({ id, slots: players.map((player, i) => ({ id: player, lane: i + 1 })) });
+      const previousHeats = Array.from({ length: 6 }, (_, i) => ({
+        ...heat(i + 1, i + 1, i + 11), confirmationOrder: 6 - i, advanceIds: [i + 1, i + 11]
+      }));
+      const source = { groups: previousHeats, type: "ggpQualifier", resultEntryIds: previousHeats.flatMap(g => g.advanceIds).reverse() };
+      const mixed = [heat("1+6", 1, 6), heat("seeds", "new"), heat("2+3", 2, 3), heat("6+new", 16, "other"), heat("4+5", 4, 5)];
+      const scheduled = scheduleGroupsByPreviousHeat(mixed, [source]);
+      assert(heatContents(scheduled) === heatContents([mixed[2], mixed[4], mixed[0], mixed[3], mixed[1]]), "mixed fast/late heats, stable ties or seed-only heat order regressed");
+      algorithmChecks.previousHeatOrder = scheduled.map(group => group.id);
 
       state = makeInitialState(5);
       state.settings.laneCount = 5;
@@ -585,7 +601,7 @@ async function runViewport(browser, viewport) {
         }));
         assert(JSON.stringify(order) === JSON.stringify(stage.resultEntryIds), "rescoring changed first result entry order");
         await wait(120);
-        advanceAndCheckDraw(0, order);
+        advanceAndCheckDraw(0);
         await wait(180);
       }
       assert(isPointFinalDecisionStage(lastStage(0)), "points3 tied-cutoff decision stage missing");
@@ -594,7 +610,7 @@ async function runViewport(browser, viewport) {
       while (!isConfirmableRoundFinalStageV228(lastStage(0)) && pointPlayoffGuard++ < 8) {
         const previousStageCount = state.qualifierRounds[0].stages.length;
         await selectFirstInEachGroup(0);
-        createNextStage(0);
+        advanceAndCheckDraw(0);
         await wait(180);
         assert(state.qualifierRounds[0].stages.length === previousStageCount + 1, "points3 tied-cutoff playoff did not advance");
       }
@@ -649,7 +665,7 @@ async function runViewport(browser, viewport) {
         assert(stage?.type === "points", `points5 expected points stage ${stageIndex}`);
         stage.groups.forEach(group => actualSlots(group).forEach(player => setPointScore(0, state.qualifierRounds[0].stages.indexOf(stage), group.id, player.id, playerScoreMap.get(player.id) || 9)));
         await wait(120);
-        createNextStage(0);
+        advanceAndCheckDraw(0);
         await wait(180);
       }
       let treeGuard = 0;
@@ -672,12 +688,13 @@ async function runViewport(browser, viewport) {
       historyBefore = historyCount();
       startQualifierRound(0);
       await ensureLease("qa-revival");
-      const baseOrder = await selectFirstInEachGroup(0);
-      createRevivalStage(0);
+      const base = lastStage(0);
+      await selectFirstInEachGroup(0);
+      advanceAndCheckDraw(0, [base], () => createRevivalStage(0));
       await wait(180);
       assert(lastStage(0)?.type === "revival", "revival stage missing");
-      const revivalOrder = await selectFirstInEachGroup(0);
-      advanceAndCheckDraw(0, [...baseOrder, ...revivalOrder]);
+      await selectFirstInEachGroup(0);
+      advanceAndCheckDraw(0, [base, lastStage(0)]);
       await wait(180);
       assert(lastStage(0)?.name, "revival merged stage missing");
       let revivalGuard = 0;
@@ -716,13 +733,19 @@ async function runViewport(browser, viewport) {
           const stage = lastStage(roundIndex);
           if (isConfirmableRoundFinalStageV228(stage)) {
             await selectFirstNInFinalStage(roundIndex, 3);
+            const upcoming = state.qualifierRounds[roundIndex + 1];
+            const preDrawn = upcoming && !isRoundCompleteV275(upcoming) ? [...upcoming.stages[0].groups] : null;
             confirmRoundFinalist(roundIndex);
+            if (preDrawn) {
+              const sources = state.qualifierRounds.slice(0, roundIndex + 1).filter(isRoundCompleteV275).flatMap(r => r.stages);
+              assert(heatContents(upcoming.stages[0].groups) === heatContents(expectedHeatOrder(preDrawn, sources)), "pre-drawn round lost heat order or lane assignments");
+            }
             await wait(180);
             assert((state.qualifierRounds[roundIndex].crowFinalists || []).length === 3, `crow round ${roundIndex} ranks missing`);
             break;
           }
           await selectFirstInEachGroup(roundIndex);
-          createNextStage(roundIndex);
+          advanceAndCheckDraw(roundIndex);
           await wait(160);
         }
       }
@@ -730,7 +753,7 @@ async function runViewport(browser, viewport) {
       await wait(180);
       assert(state.finalRace?.type === "crowSemi", "crow semi missing");
       const crowSemiGroups = getFinalGroups();
-      assert(crowSemiGroups.map(g => g.slots[1].crowRank).join(",") === "1,2,3", "9강 should schedule by the first confirmed round, preserving the lane matrix");
+      assert(JSON.stringify(crowSemiGroups.map(g => g.slots.map(p => p.crowRank))) === "[[1,2,3],[2,3,1],[3,1,2]]", "9강 heats all include the last round final and must preserve the fixed lane matrix in draw order");
       const crowSemiFirstPlayers = crowSemiGroups.map(group => actualSlots(group)[0]);
       assert(crowSemiGroups.length === 3 && crowSemiFirstPlayers.every(Boolean), "crow semi groups are incomplete");
       const crowSemiExtraPlayer = actualSlots(crowSemiGroups[0])[1];
@@ -836,7 +859,10 @@ async function runViewport(browser, viewport) {
           });
           if (stage.type === "ggpRoundFinal") {
             assert(stage.groups.length === 1 && actualSlots(stage.groups[0]).length === 5, "GGP round final must receive five semifinal winners");
-            confirmRoundFinalist(ri, { activateNext: true });
+            const finishRound = () => confirmRoundFinalist(ri, { activateNext: true });
+            if (ri + 1 < state.qualifierRounds.length) {
+              advanceAndCheckDraw(ri + 1, state.qualifierRounds.slice(0, ri + 1).flatMap(r => r.stages), finishRound);
+            } else finishRound();
             assert(state.qualifierRounds[ri].ggpFinalists.length === 3, "GGP round did not qualify three racers");
             break;
           }
@@ -854,11 +880,8 @@ async function runViewport(browser, viewport) {
           assert(lastStage(ri) !== stage, "GGP next stage was not generated");
           const scheduled = lastStage(ri).groups;
           assert(JSON.stringify(drawInput) === JSON.stringify(getSelectedFromStage(stage).map(p => p.id)), "advancement order changed the draw input");
-          const priorityIds = confirmationOrder.flatMap(g => g.advanceIds || []);
-          const first = g => priorityIds.findIndex(id => g.slots.some(p => p.id === id));
-          const expected = [...drawn].sort((a, b) => (first(a) < 0 ? Infinity : first(a)) - (first(b) < 0 ? Infinity : first(b)));
-          assert(JSON.stringify(scheduled.map(g => [g.id, g.slots])) === JSON.stringify(expected.map(g => [g.id, g.slots])),
-            "GGP schedule must move whole drawn groups in advancement order");
+          const expected = expectedHeatOrder(drawn, [stage]);
+          assert(heatContents(scheduled) === heatContents(expected), "GGP schedule must move whole drawn groups by the latest previous heat");
           if (stage.type === "ggpQualifier") {
             const stored = normalizeImportedState(exportState()).qualifierRounds[ri].stages[si];
             const live = makePublicStatePayload(exportState()).qualifierRounds[ri].stages[si];
@@ -873,10 +896,9 @@ async function runViewport(browser, viewport) {
       assert(getFinalGroups().flatMap(actualSlots).length === 24, "GGP final semifinal lost slots");
       assert(new Set(getFinalGroups().flatMap(actualSlots).map(player => player.id)).size === 24, "GGP multiple seeds collapsed to one ID");
       getGgpSeeds().forEach(seed => assert(getFinalGroups().find(g => g.name === `최종 준결승 ${seed.group}조`).slots[seed.lane - 1].sourcePlayerId === seedPlayer.id, "GGP reserved seed moved"));
-      const qualifierPriority = getGgpQualifiedPlayers().map(p => p.id);
-      const firstInHeat = getFinalGroups().map(g => qualifierPriority.findIndex(id => actualSlots(g).some(p => p.id === id)))
-        .map(index => index < 0 ? Infinity : index);
-      assert(firstInHeat.every((first, i) => i === 0 || firstInHeat[i - 1] <= first), "GGP seeded semifinal heats ignored advancement order");
+      const seedDraw = [...getFinalGroups()].sort((a, b) => a.id.localeCompare(b.id));
+      assert(heatContents(getFinalGroups()) === heatContents(expectedHeatOrder(seedDraw, state.qualifierRounds.flatMap(r => r.stages))),
+        "GGP seeded semifinals must respect the last round each racer ran and preserve reserved heats on ties");
       assert(!isTournamentFinalResultReady(), "GGP semifinal can finish tournament");
       const privateSemi = JSON.parse(JSON.stringify(exportState()));
       state = normalizeImportedState(privateSemi);

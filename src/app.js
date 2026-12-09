@@ -1677,6 +1677,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       revivalStage.type = "revival";
       revivalStage.revivalBaseStageIndex = baseStageIndex;
       revivalStage.revivalBaseStageName = baseStage.name;
+      scheduleDrawnStage(revivalStage, baseStage);
       captureOperatorUndoSnapshotV266("다음 경기 진행");
       round.stages.push(revivalStage);
 
@@ -1777,6 +1778,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         round.stages = [generateStage(players, round.index, 1, plan[0])];
       }
 
+      scheduleDrawnStage(round.stages[0], ...completedRoundStages(roundIndex));
       state.finalRace = null;
       state.broadcast = { mode: "stage", roundIndex, stageIndex: 0 };
       activeRoundIndex = roundIndex;
@@ -1812,31 +1814,34 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       stage.resultEntryIds = order;
     }
 
-    function stageAdvancementOrder(stage) {
-      if (stage.type === "ggpQualifier") {
-        const confirmed = [...stage.groups].sort((a, b) => (a.confirmationOrder || 0) - (b.confirmationOrder || 0));
-        return confirmed.flatMap(getSelectedGroupPlayersV280);
-      }
-      const players = stage.type === "points" ? getActualPlayersFromStage(stage) : getSelectedFromStage(stage);
-      const order = new Map((stage.resultEntryIds || []).map((id, index) => [String(id), index]));
-      // A legacy result with no entry time precedes new entries in its saved order.
-      return players.sort((a, b) => (order.get(String(a.id)) ?? -1) - (order.get(String(b.id)) ?? -1));
+    function completedRoundStages(beforeRoundIndex = state.qualifierRounds.length) {
+      return state.qualifierRounds.slice(0, beforeRoundIndex).filter(isRoundCompleteV275)
+        .flatMap(round => round.stages || []);
     }
 
     function scheduleDrawnStage(stage, ...sourceStages) {
-      if (stage.groups.length < 2) return;
-      const priority = sourceStages.filter(Boolean).flatMap(stageAdvancementOrder);
-      stage.groups = scheduleGroupsByAdvancement(stage.groups, priority);
+      if (!sourceStages.length || stage.groups.length < 2) return;
+      stage.groups = scheduleGroupsByPreviousHeat(stage.groups, sourceStages);
       if (stage.type !== "pointTieBreak") stage.groups.forEach((group, i) => { group.name = `${i + 1}조`; });
     }
 
-    // Only schedule heats after the draw has decided all opponents and lanes.
-    function scheduleGroupsByAdvancement(groups, qualifiers) {
-      const rank = new Map(qualifiers.map((player, index) => [String(player.id), index]));
-      // Unranked heats (only seeds or empty lanes) keep their draw order at the end.
-      const priority = group => Math.min(rank.size, ...group.slots.filter(player => !player.isEmptyLane)
-        .map(player => rank.get(String(player.id)) ?? rank.size));
-      return [...groups].sort((a, b) => priority(a) - priority(b));
+    function scheduleGroupsByPreviousHeat(groups, sourceStages) {
+      const lastHeat = new Map();
+      const playerKey = player => String(player.sourcePlayerId ?? player.id);
+      const previousGroups = sourceStages.flatMap(stage => stage?.groups || []);
+      previousGroups.forEach((group, index) => {
+        for (const player of group.slots || []) {
+          if (player && !player.isEmptyLane) lastHeat.set(playerKey(player), index);
+        }
+      });
+      // The last racer to run sets the group's rest priority. Stable ties retain the draw.
+      return groups.map(group => {
+        let latest = -1;
+        for (const player of group.slots || []) {
+          if (player && !player.isEmptyLane) latest = Math.max(latest, lastHeat.get(playerKey(player)) ?? -1);
+        }
+        return { group, priority: latest < 0 ? previousGroups.length : latest };
+      }).sort((a, b) => a.priority - b.priority).map(item => item.group);
     }
 
     function getSelectedFromStage(stage) {
@@ -8402,7 +8407,11 @@ function flattenPrivateResultLogs(raw = {}) {
         round.noFinalist = true;
         round.finalistStatus = "none";
         round.noFinalistReason = "no-eligible-players";
-      } else round.stages = [generateGgpStage(players, round, "ggpQualifier")];
+      } else {
+        const stage = generateGgpStage(players, round, "ggpQualifier");
+        scheduleDrawnStage(stage, ...completedRoundStages(roundIndex));
+        round.stages = [stage];
+      }
       return true;
     }
 
@@ -8502,8 +8511,7 @@ function flattenPrivateResultLogs(raw = {}) {
       getGgpSeeds().forEach((seed, index) => {
         groups[seed.group - 1].slots[seed.lane - 1] = { ...seed.player, id: `${seed.player.id}::ggp-seed-${index + 1}`, sourcePlayerId: seed.player.id, lane: seed.lane };
       });
-      const advancementOrder = getGgpQualifiedPlayers();
-      const qualifiers = shuffle(advancementOrder);
+      const qualifiers = shuffle(getGgpQualifiedPlayers());
       if (qualifiers.length + getGgpSeeds().length > 25) return showError("최종 준결승은 최대 25자리입니다.");
       qualifiers.forEach(player => {
         const candidates = groups.filter(group => group.slots.some(slot => slot.isEmptyLane));
@@ -8515,7 +8523,7 @@ function flattenPrivateResultLogs(raw = {}) {
       groups.forEach(group => { group.ggpResultConfirmed = group.slots.every(slot => slot.isEmptyLane); });
       captureOperatorUndoSnapshotV266("GGP 최종 준결승 생성");
       state.finalRace = { id: `ggp-semi-${Date.now()}`, type: "ggpSemiFinal", name: "GGP 최종 준결승", groupSize: 5,
-        groups: scheduleGroupsByAdvancement(groups, advancementOrder) };
+        groups: scheduleGroupsByPreviousHeat(groups, completedRoundStages()) };
       state.broadcast = { mode: "final" };
       saveLiveState();
       renderOperator();
@@ -8577,11 +8585,20 @@ function normalizePlayerForFinal(player, extra = {}) {
 
 
     function stageHasAnyResult(stage) {
-      return !!(stage && (stage.groups || []).some(group => groupHasResult(group, stage)));
+      return !!(stage && (stage.groups || []).some(group =>
+        group.advanceIds?.length || Object.keys(group.points || {}).length || groupHasResult(group, stage)));
     }
 
     function roundHasAnyResult(round) {
       return !!(round && (round.stages || []).some(stage => stageHasAnyResult(stage)));
+    }
+
+    // Normal tournaments draw later rounds at startup, before the previous heat order is known.
+    function schedulePreDrawnNextRound(roundIndex) {
+      const nextRound = state.qualifierRounds[roundIndex + 1];
+      if (nextRound?.stages?.length === 1 && !isRoundCompleteV275(nextRound) && !roundHasAnyResult(nextRound)) {
+        scheduleDrawnStage(nextRound.stages[0], ...completedRoundStages(roundIndex + 1));
+      }
     }
 
     function rebuildUnplayedNormalRound(roundIndex) {
@@ -8597,6 +8614,7 @@ function normalizePlayerForFinal(player, extra = {}) {
       const plan = makeStagePlan(players.length, state.settings.laneCount);
       round.stagePlan = plan;
       round.stages = [generateStage(players, round.index, 1, plan[0])];
+      scheduleDrawnStage(round.stages[0], ...completedRoundStages(roundIndex));
       return true;
     }
 
@@ -8669,6 +8687,7 @@ function normalizePlayerForFinal(player, extra = {}) {
       state.finalRace = null;
       state.broadcast = { mode: "stage", roundIndex, stageIndex: round.stages.length - 1 };
       logTournamentAction("진출자 없음 확정", `${round.title}: 결승 미성립`);
+      schedulePreDrawnNextRound(roundIndex);
       if (options.activateNext) activateNextRoundAfterFinalist(roundIndex, true);
       renderOperator();
       syncOperatorLiveStateV269("confirmNoFinalist-v275");
@@ -8710,6 +8729,7 @@ function normalizePlayerForFinal(player, extra = {}) {
         state.finalRace = null;
         state.broadcast = { mode: "stage", roundIndex, stageIndex: round.stages.length - 1 };
         logTournamentAction("9강 순위 확정", `${round.title}: ${round.crowFinalists.map(p => `${p.crowRank}위 ${p.name}`).join(" / ")}`);
+        schedulePreDrawnNextRound(roundIndex);
         if (options.activateNext) activateNextRoundAfterFinalist(roundIndex, true);
         renderOperator();
         syncOperatorLiveStateV269("confirmRoundFinalist-crow");
@@ -8730,6 +8750,7 @@ function normalizePlayerForFinal(player, extra = {}) {
       round.noFinalistReason = "";
       state.finalRace = null;
       state.broadcast = { mode: "stage", roundIndex, stageIndex: round.stages.length - 1 };
+      schedulePreDrawnNextRound(roundIndex);
       if (isPointFinalDecisionStage(lastStage) || options.activateNext) activateNextRoundAfterFinalist(roundIndex, true);
       renderOperator();
       syncOperatorLiveStateV269("confirmRoundFinalist");
@@ -8778,14 +8799,12 @@ function normalizePlayerForFinal(player, extra = {}) {
         makeCrowSemiGroup("9강 준결 3조", [getCrowRoundRank(rounds[0], 3), getCrowRoundRank(rounds[1], 1), getCrowRoundRank(rounds[2], 2)])
       ];
       captureOperatorUndoSnapshotV266("최종 결승 진행");
-      const priority = [...rounds].sort((a, b) => (a.stages?.at(-1)?.qualificationOrder || 0) - (b.stages?.at(-1)?.qualificationOrder || 0))
-        .flatMap(round => round.crowFinalists.map(makeCrowSemiSlot));
       state.finalRace = {
         id: `crow-semi-${Math.random().toString(36).slice(2, 8)}`,
         type: "crowSemi",
         name: "9강 최종 준결",
         groupSize: 3,
-        groups: scheduleGroupsByAdvancement(groups, priority)
+        groups: scheduleGroupsByPreviousHeat(groups, completedRoundStages())
       };
       state.broadcast = { mode: "final" };
       logTournamentAction("9강 준결 생성", "9명 준결 편성");
