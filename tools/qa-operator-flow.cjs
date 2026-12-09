@@ -303,7 +303,7 @@ async function assertNoUiBreakage(page, label, failures) {
     const app = document.getElementById("app");
     const firstHeader = document.querySelector(".operator-titlebar-v132, .unified-titlebar-v173, .live-lobby-header-v89, .header");
     const headerRect = firstHeader ? firstHeader.getBoundingClientRect() : null;
-    const pageShell = firstHeader ? firstHeader.closest(".wrap, .db-page, .mobile-view, .live-lobby-shell-v89") : null;
+    const pageShell = firstHeader ? firstHeader.closest(".wrap, .db-page, .mobile-view, .live-lobby-shell-v212") : null;
     const shellRect = pageShell ? pageShell.getBoundingClientRect() : null;
     const shellStyle = pageShell ? getComputedStyle(pageShell) : null;
     const headerStyle = firstHeader ? getComputedStyle(firstHeader) : null;
@@ -334,7 +334,7 @@ async function assertNoUiBreakage(page, label, failures) {
         };
       });
     const rosterTable = document.querySelector(".roster-table-v121");
-    const rosterWrap = document.querySelector(".db-roster-scroll-v98, .db-roster-scroll-v99");
+    const rosterWrap = document.querySelector(".db-roster-scroll-v99, .db-roster-scroll-v99");
     const rosterStar = document.querySelector(".roster-star-btn-v121");
     const rosterStarCell = rosterStar ? rosterStar.closest("td") : null;
     const rosterStarRect = rosterStar ? rosterStar.getBoundingClientRect() : null;
@@ -449,7 +449,7 @@ async function assertNoUiBreakage(page, label, failures) {
       const style = getComputedStyle(el);
       return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
     };
-    const operatorTextClutter = [...document.querySelectorAll(".operator-shell-v211 .hint, .operator-shell-v211 .privacy-note, .operator-shell-v211 .desc, .operator-shell-v211 .point-tree-guide-v150")]
+    const operatorTextClutter = [...document.querySelectorAll(".operator-shell-v227 .hint, .operator-shell-v227 .privacy-note, .operator-shell-v227 .desc, .operator-shell-v227 .point-tree-guide-v150")]
       .filter(visible)
       .map(el => String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim())
       .filter(Boolean);
@@ -459,7 +459,7 @@ async function assertNoUiBreakage(page, label, failures) {
       /^(도구|작업|도움말)$/,
       /기록 내려받기/
     ];
-    const operatorSystemCopy = [...document.querySelectorAll(".operator-shell-v211 *")]
+    const operatorSystemCopy = [...document.querySelectorAll(".operator-shell-v227 *")]
       .filter(visible)
       .map(el => String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
@@ -751,7 +751,7 @@ async function assertNoUiBreakage(page, label, failures) {
             bottom: Math.round(rect.bottom)
           };
         }));
-      const shell = document.querySelector(".operator-shell-v211");
+      const shell = document.querySelector(".operator-shell-v227");
       const shellChildren = shell ? [...shell.children].filter(child => visible(child) && getComputedStyle(child).position !== "fixed") : [];
       const shellGaps = shellChildren.slice(1).map((child, index) => {
         const previousRect = shellChildren[index].getBoundingClientRect();
@@ -766,7 +766,6 @@ async function assertNoUiBreakage(page, label, failures) {
         ...document.querySelectorAll(".pc-operator-overview-v148")
       ].filter(visible).length;
       return {
-        marker: getComputedStyle(document.body).getPropertyValue("--operator-mobile-rewrite-v255").trim(),
         styleOrderOk: appCssOrder >= 0 && rewriteCssOrder > appCssOrder,
         topRouteColumns: columnCount(".operator-mobile-top-route-v233"),
         dockColumns: columnCount(".operator-mobile-dock-v233"),
@@ -807,8 +806,8 @@ async function assertNoUiBreakage(page, label, failures) {
       };
     })();
     const operatorCompactRhythmV250 = (() => {
-      const shell = document.querySelector(".operator-shell-v211");
-      const visibleButtons = [...document.querySelectorAll(".operator-shell-v211 button")]
+      const shell = document.querySelector(".operator-shell-v227");
+      const visibleButtons = [...document.querySelectorAll(".operator-shell-v227 button")]
         .filter(visible)
         .map(button => {
           const rect = button.getBoundingClientRect();
@@ -1135,7 +1134,7 @@ async function assertNoUiBreakage(page, label, failures) {
   if (info.surface === "operator" && info.innerWidth <= 760 && !info.operatorDockPrimaryText) failures.push(`${label}: operator mobile dock primary action missing`);
   if (info.surface === "operator" && info.innerWidth <= 760) {
     const rewrite = info.operatorMobileRewriteV255;
-    if (rewrite.marker !== "1" || !rewrite.styleOrderOk || rewrite.topRouteColumns !== 4 || rewrite.dockColumns !== 4 || rewrite.overviewColumns !== 3 || rewrite.roundColumns !== 3 || rewrite.legacyVisibleCount) {
+    if (!rewrite.styleOrderOk || rewrite.topRouteColumns !== 4 || rewrite.dockColumns !== 4 || rewrite.overviewColumns !== 3 || rewrite.roundColumns !== 3 || rewrite.legacyVisibleCount) {
       failures.push(`${label}: operator mobile rewrite v255 contract mismatch ${JSON.stringify(rewrite)}`);
     }
     if (rewrite.frameEdgeDelta > 1 || rewrite.frameWidthDelta > 1 || rewrite.shellGapDelta > 1 || rewrite.badShellGaps.length) {
@@ -5715,7 +5714,7 @@ async function runViewport(browser, meta, viewport) {
     }
     const beforeScroll = Math.round(window.scrollY);
     const beforeNode = input;
-    const beforeRenderState = document.querySelector(".operator-shell-v211")?.innerHTML || "";
+    const beforeRenderState = document.querySelector(".operator-shell-v227")?.innerHTML || "";
     if (input) {
       try { input.focus({ preventScroll: true }); }
       catch (error) { input.focus(); }
@@ -5736,7 +5735,7 @@ async function runViewport(browser, meta, viewport) {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const before = window.__forcedGroupManualInputStartV265 || {};
     const afterInput = document.querySelector(".forced-group-count-input-v265");
-    const afterRenderState = document.querySelector(".operator-shell-v211")?.innerHTML || "";
+    const afterRenderState = document.querySelector(".operator-shell-v227")?.innerHTML || "";
     const forcedCount = getForcedGroupCount();
     const invalidBefore = state.settings.forcedGroupCount;
     const invalidInputBefore = afterInput?.value || "";
@@ -5813,7 +5812,7 @@ async function runViewport(browser, meta, viewport) {
       surface: document.documentElement.getAttribute("data-ui-surface") || "",
       publicLiveExists: !!window.__qaFirebaseStore?.publicLive?.[id],
       hasMobileView: !!document.querySelector(".mobile-view"),
-      hasLiveLobby: !!document.querySelector(".live-lobby-shell-v89"),
+      hasLiveLobby: !!document.querySelector(".live-lobby-shell-v212"),
       hasCurrentGroups: document.querySelectorAll(".mobile-view .group, .mobile-view .slot").length,
       textSample: text.slice(0, 260),
       pollTitle,

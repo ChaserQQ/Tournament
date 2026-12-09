@@ -334,7 +334,7 @@ async function inspectRoute(browser, meta, route, viewport) {
       .filter(item => item.left < -2 || item.right > window.innerWidth + 2);
     const text = String(app?.innerText || "").replace(/\s+/g, " ");
     const suspiciousQuestionCount = (text.match(/\?/g) || []).length;
-    const liveButtons = [...document.querySelectorAll(".live-lobby-shell-v89 button")].filter(button => {
+    const liveButtons = [...document.querySelectorAll(".live-lobby-shell-v212 button")].filter(button => {
       const rect = button.getBoundingClientRect();
       const style = getComputedStyle(button);
       return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";

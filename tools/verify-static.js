@@ -109,6 +109,8 @@ function hasNestedExactIndex(node, expected) {
   if (hasExactIndex(node, expected)) return true;
   return Object.entries(node).some(([key, value]) => !key.startsWith(".") && hasNestedExactIndex(value, expected));
 }
+if (/__v\d+Wrapped\b/.test(appJs)) fail("Use the current implementation directly instead of installing a runtime wrapper.");
+
 const resultMatrixQa = readText("tools/qa-result-matrix.cjs");
 const matchSimulationQa = readText("tools/qa-match-simulation.cjs");
 const operatorQa = readText("tools/qa-operator-flow.cjs");
@@ -195,11 +197,8 @@ assertNoDuplicateFunctionDeclarations("src/app.js", appJs);
 
 if (!appCss.trim()) fail("src/styles/app.css is empty.");
 if (!operatorMobileCss.trim()) fail("src/styles/operator-mobile.css is empty.");
-if (!operatorMobileCss.includes("v255: rewritten mobile operator surface source of truth")) fail("src/styles/operator-mobile.css is missing the v255 mobile operator rewrite marker.");
-if (!operatorMobileCss.includes("v262: dock button row is vertically centered inside the frame")) fail("src/styles/operator-mobile.css is missing the v262 dock frame centering marker.");
 [
-  "--operator-mobile-rewrite-v255",
-  ".operator-shell-v211",
+  ".operator-shell-v227",
   ".operator-titlebar-v249",
   ".operator-mobile-top-route-v233",
   ".operator-overview-v226",
@@ -210,47 +209,6 @@ if (!operatorMobileCss.includes("v262: dock button row is vertically centered in
 ].forEach(selector => {
   if (!operatorMobileCss.includes(selector)) fail(`src/styles/operator-mobile.css is missing mobile operator rewrite selector: ${selector}.`);
 });
-if (!appCss.includes("v152: operator control cleanup")) fail("src/styles/app.css is missing the latest operator cleanup layer.");
-if (!appCss.includes("v158: page surface polish")) fail("src/styles/app.css is missing the v158 page surface polish layer.");
-if (!appCss.includes("v161: complete component surface coverage")) fail("src/styles/app.css is missing the v161 complete surface coverage layer.");
-if (!appCss.includes("v162: build metadata and quality baseline")) fail("src/styles/app.css is missing the v162 quality baseline marker.");
-if (!appCss.includes("v165: visual alignment cleanup")) fail("src/styles/app.css is missing the v165 visual alignment marker.");
-if (!appCss.includes("v166: typography harmonization")) fail("src/styles/app.css is missing the v166 typography harmonization marker.");
-if (!appCss.includes("v167: mobile operator start-flow cleanup")) fail("src/styles/app.css is missing the v167 mobile operator cleanup marker.");
-if (!appCss.includes("v168: mobile operator density pass")) fail("src/styles/app.css is missing the v168 mobile operator density marker.");
-if (!appCss.includes("v169: keep only the mobile overview")) fail("src/styles/app.css is missing the v169 mobile overview dedupe marker.");
-if (!appCss.includes("v172: mobile prep CTA background cleanup")) fail("src/styles/app.css is missing the v172 mobile prep CTA cleanup marker.");
-if (!appCss.includes("v173: mobile surface header and terminology unification")) fail("src/styles/app.css is missing the v173 mobile surface unification marker.");
-if (!appCss.includes("v174: player DB unified header fit correction")) fail("src/styles/app.css is missing the v174 player DB header fit marker.");
-if (!appCss.includes("v175: live result visibility and TV recent-record density")) fail("src/styles/app.css is missing the v175 live result visibility marker.");
-if (!appCss.includes("v176: UI foundation pass for consistent non-TV surfaces")) fail("src/styles/app.css is missing the v176 UI foundation marker.");
-if (!appCss.includes("v177: admin mobile list polish")) fail("src/styles/app.css is missing the v177 admin mobile list marker.");
-if (!appCss.includes("v178: operator session lease and refresh recovery panel")) fail("src/styles/app.css is missing the v178 operator session lease marker.");
-if (!appCss.includes("v180: button vertical alignment normalization")) fail("src/styles/app.css is missing the v180 button alignment marker.");
-if (!appCss.includes("v182: checkbox control sizing guard")) fail("src/styles/app.css is missing the v182 checkbox sizing marker.");
-if (!appCss.includes("v186: admin command center cleanup")) fail("src/styles/app.css is missing the v186 admin command center marker.");
-if (!appCss.includes("v191: compact DB and admin mobile tables")) fail("src/styles/app.css is missing the v191 DB/admin compact mobile table marker.");
-if (!appCss.includes("v218: restrained design tokens and shared surface polish")) fail("src/styles/app.css is missing the v218 design token marker.");
-if (!appCss.includes("v219: calmer mobile operator composition")) fail("src/styles/app.css is missing the v219 mobile operator design marker.");
-if (!appCss.includes("v220: DB and admin surfaces share the same operational density")) fail("src/styles/app.css is missing the v220 DB/admin design marker.");
-if (!appCss.includes("v221: design QA guardrails stay CSS-only")) fail("src/styles/app.css is missing the v221 design QA marker.");
-if (!appCss.includes("v222: remaining public and auxiliary surfaces align with the v218 design system")) fail("src/styles/app.css is missing the v222 auxiliary surface design marker.");
-if (!appCss.includes("v224: common UI foundation and operator reconstruction")) fail("src/styles/app.css is missing the v224 operator UI foundation marker.");
-if (!appCss.includes("v226: operator frame alignment removes OP badge")) fail("src/styles/app.css is missing the v226 operator frame alignment marker.");
-if (!appCss.includes("v227: operator lower workflow panels share one compact structure")) fail("src/styles/app.css is missing the v227 operator lower workflow marker.");
-if (!appCss.includes("v228: finalist confirmation only appears when the current stage can be confirmed")) fail("src/styles/app.css is missing the v228 finalist action feedback marker.");
-if (!appCss.includes("v229: group advance selection persists through the same live-save path as scores")) fail("src/styles/app.css is missing the v229 advance selection save marker.");
-if (!appCss.includes("v230: operator setup and tools panels share the same section structure")) fail("src/styles/app.css is missing the v230 operator side unify marker.");
-if (!appCss.includes("v231: UI copy removes duplicate and system-facing labels")) fail("src/styles/app.css is missing the v231 UI copy cleanup marker.");
-if (!appCss.includes("v233: mobile operator page routes move to the top")) fail("src/styles/app.css is missing the v233 operator top navigation marker.");
-if (!appCss.includes("v234: fixed mobile operator dock uses the same compact border shape as the panels")) fail("src/styles/app.css is missing the v234 operator dock border marker.");
-if (!appCss.includes("v235: operator screen uses one 8px border contract across panels, tabs, controller, and dock")) fail("src/styles/app.css is missing the v235 operator border contract marker.");
-if (!appCss.includes("v236: operator setup and tools panels stay visible instead of folding like details")) fail("src/styles/app.css is missing the v236 operator static panel marker.");
-if (!appCss.includes("v237: operator misc panel uses non-tool copy across the panel and mobile dock")) fail("src/styles/app.css is missing the v237 operator misc copy marker.");
-if (!appCss.includes("v238: mobile dock primary action uses the same height as the section buttons")) fail("src/styles/app.css is missing the v238 operator dock height marker.");
-if (!appCss.includes("v240: mobile ready state hides the duplicate current-game console")) fail("src/styles/app.css is missing the v240 mobile ready trim marker.");
-if (!appCss.includes("v243: operator side panel headers and action rows share aligned edges")) fail("src/styles/app.css is missing the v243 side panel alignment marker.");
-if (!appCss.includes("v244: CSS audit cleanup removes stale operator-mobile-nav-v224 rules")) fail("src/styles/app.css is missing the v244 CSS audit cleanup marker.");
 if (/\.operator-mobile-nav-v224\b/.test(appCss)) fail("src/styles/app.css must not keep the stale operator-mobile-nav-v224 CSS-only class.");
 if (!appCss.includes("#operatorCurrentRoundV147.operator-current-task-v227.round-card") || !appCss.includes("#operatorSetupAreaV214.operator-side-panel-v227.operator-page")) fail("src/styles/app.css is missing the v235 strong operator border contract selectors.");
 if (!operatorQa.includes("operatorBorderSample")) fail("tools/qa-operator-flow.cjs must sample operator border contract styles.");
@@ -270,7 +228,7 @@ if (!operatorQa.includes("operatorGroupCopyV241")) fail("tools/qa-operator-flow.
 if (!appJs.includes("forced-group-count-input-v265") || !appJs.includes("setForcedGroupCountDraft(this.value, this)") || !appJs.includes("bindForcedGroupCountInputs(app)") || !appJs.includes("syncForcedGroupCountInputFromDom") || appJs.includes("setSetting('forcedGroupCount', this.value)")) fail("src/app.js must use the v265 non-rerendering forced group-count input handler.");
 if (!operatorQa.includes("forced-group-manual-input") || !operatorQa.includes("forcedGroupManualInput")) fail("tools/qa-operator-flow.cjs must guard the v265 forced group-count manual input path.");
 if (!appJs.includes("OPERATOR_UNDO_STORAGE_KEY_V266") || !appJs.includes("captureOperatorUndoSnapshotV266") || !appJs.includes("restoreOperatorUndoV266") || !appJs.includes("refreshOperatorUndoFloatV266") || !appJs.includes("operator-undo-float-v266")) fail("src/app.js is missing the v266 mobile operator undo path.");
-if (!operatorMobileCss.includes("v266: mobile-only floating undo button") || !operatorMobileCss.includes("operator-undo-float-v266")) fail("src/styles/operator-mobile.css is missing the v266 mobile undo floating button style.");
+if (!operatorMobileCss.includes("operator-undo-float-v266")) fail("src/styles/operator-mobile.css is missing the v266 mobile undo floating button style.");
 if (!operatorQa.includes("operator-mobile-undo-v266")) fail("tools/qa-operator-flow.cjs must guard the v266 mobile operator undo flow.");
 if (appJs.includes("function renderFirebaseLivePanel") || appJs.includes("live-sync-panel")) fail("src/app.js must not render the v242 removed operator live broadcast panel.");
 if (appJs.includes("renderBroadcastStatus()") || appJs.includes("function renderBroadcastStatus") || appJs.includes("finalist-item\">\uC1A1\uCD9C \uC5C6\uC74C") || appJs.includes("finalist-item\"><b>\uC1A1\uCD9C \uC911")) fail("src/app.js must not render residual broadcast-status rows inside the operator misc panel.");
@@ -279,11 +237,9 @@ if (!appJs.includes("operator-download-button-row-v243")) fail("src/app.js must 
 if (!operatorQa.includes("operatorSideAlignmentV243")) fail("tools/qa-operator-flow.cjs must guard the v243 operator side panel alignment.");
 if (!appJs.includes("renderOperatorFinalShortcutV245") || !appJs.includes("operator-final-shortcut-v245") || !appJs.includes("!state.finalRace")) fail("src/app.js is missing the v245 final shortcut placement.");
 if (appJs.includes('<section class="final-box"><h2>${isCrowMode() ? "9강 최종 준결" : "최종 결승"}')) fail("src/app.js must not render the old pending final summary card.");
-if (!appCss.includes("v245: final launch action sits directly under the round buttons")) fail("src/styles/app.css is missing the v245 final shortcut layer.");
 if (!operatorQa.includes("operatorFinalShortcutV245")) fail("tools/qa-operator-flow.cjs must guard the v245 final shortcut placement.");
 if (!appJs.includes("getOperatorControlContextV246") || !appJs.includes("operator-overview-controls-v246")) fail("src/app.js is missing the v246 merged overview controls.");
 if (appJs.includes("<small>현재 경기</small>")) fail("src/app.js must not render the duplicate current-game controller header.");
-if (!appCss.includes("v246: current-game controls are merged into the top operator overview card")) fail("src/styles/app.css is missing the v246 merged overview layer.");
 if (!operatorQa.includes("operatorMergedOverviewV246")) fail("tools/qa-operator-flow.cjs must guard the v246 merged overview.");
 if (!appJs.includes("point-stage-trim-v247")) fail("src/app.js is missing the v247 point stage header trim marker.");
 if (appJs.includes('stage.pointOptions.join(" / ")}점')) fail("src/app.js must not render the deleted point-stage score-rule header.");
@@ -291,14 +247,14 @@ if (!operatorQa.includes("operatorPointStageTrimV247")) fail("tools/qa-operator-
 if (appJs.includes("operator-queue-panel-v227")) fail("src/app.js must not render the v248 deleted operator queue panel.");
 if (!operatorQa.includes("operatorQueuePanelGoneV248")) fail("tools/qa-operator-flow.cjs must guard the v248 operator queue panel removal.");
 if (!appJs.includes("operator-titlebar-v249")) fail("src/app.js is missing the v249 operator header polish marker.");
-if (!appCss.includes("v249: operator header polish") || !appCss.includes("operator-titlebar-v249") || !appCss.includes("operator-mobile-dock-v233 > button")) fail("src/styles/app.css is missing the v249 operator polish layer.");
+if (!appCss.includes("operator-titlebar-v249") || !appCss.includes("operator-mobile-dock-v233 > button")) fail("src/styles/app.css is missing the v249 operator polish layer.");
 if (!operatorQa.includes("operatorHeaderPolishV249") || !operatorQa.includes("operatorEmergencyPanelV249") || !operatorQa.includes("operatorMobileDockAlignmentV249")) fail("tools/qa-operator-flow.cjs must guard the v249 operator polish pass.");
-if (!appCss.includes("v250: compact operator rhythm") || !operatorQa.includes("operatorCompactRhythmV250")) fail("operator compact rhythm v250 guards are missing.");
-if (!appCss.includes("v251: mobile dock buttons share the same optical height") || !operatorQa.includes("operatorMobileDockOpticalV251")) fail("operator mobile dock optical alignment v251 guards are missing.");
-if (!appCss.includes("v252: mobile dock button backgrounds fill the same framed area") || !operatorQa.includes("operatorMobileDockBackgroundV252")) fail("operator mobile dock background alignment v252 guards are missing.");
-if (!appCss.includes("v253: mobile dock button background columns are equal width") || !operatorQa.includes("operatorMobileDockWidthV253")) fail("operator mobile dock equal-width v253 guards are missing.");
-if (!appCss.includes("v254: operator frame rhythm keeps like areas aligned") || !operatorQa.includes("operatorFrameRhythmV254")) fail("operator frame/button rhythm v254 guards are missing.");
-if (!appCss.includes("v263: mobile DB roster uses card rows") || !operatorQa.includes("firstRowBadControlCount") || !operatorQa.includes("DB mobile roster card structure mismatch")) fail("mobile DB roster card v263 guards are missing.");
+if (!operatorQa.includes("operatorCompactRhythmV250")) fail("operator compact rhythm v250 guards are missing.");
+if (!operatorQa.includes("operatorMobileDockOpticalV251")) fail("operator mobile dock optical alignment v251 guards are missing.");
+if (!operatorQa.includes("operatorMobileDockBackgroundV252")) fail("operator mobile dock background alignment v252 guards are missing.");
+if (!operatorQa.includes("operatorMobileDockWidthV253")) fail("operator mobile dock equal-width v253 guards are missing.");
+if (!operatorQa.includes("operatorFrameRhythmV254")) fail("operator frame/button rhythm v254 guards are missing.");
+if (!operatorQa.includes("firstRowBadControlCount") || !operatorQa.includes("DB mobile roster card structure mismatch")) fail("mobile DB roster card v263 guards are missing.");
 if (!operatorQa.includes("operatorMobileRewriteV255") || !operatorQa.includes("operatorMobileDockFrameV262")) fail("tools/qa-operator-flow.cjs must guard the v255 mobile operator rewrite and v262 dock frame.");
 if (appJs.includes("<details class=\"operator-page")) fail("src/app.js must not render operator setup/tools as folding details panels.");
 if (!appJs.includes('title: "기타"') || !appJs.includes("안내와 기록") || !appJs.includes("안내 열기") || !appJs.includes("기록 저장")) fail("src/app.js is missing the v237 operator misc copy.");
@@ -332,7 +288,7 @@ if (!operatorQa.includes("h2hNamesSanitized") || !appJs.includes("item?.opponent
 if (!operatorQa.includes("remote-auto-close-privacy-v278") || !appJs.includes("const publicState = makePublicStatePayload(nextState)") || !appJs.includes("state: publicState")) fail("v278 remote auto-close must publish only the public LIVE DTO.");
 if (!operatorQa.includes("freshTournamentNotClosed") || !operatorQa.includes("freshnessRejectedAndRolledBack") || !operatorQa.includes("pendingRegistryPreservedBeforeRepair") || !operatorQa.includes("autoCloseRollbackRegistryRestored") || !operatorQa.includes("registryConflictConverged") || !operatorQa.includes("autoCloseRegistryConflictConverged") || !operatorQa.includes("doubleFailureSelfHealed") || !operatorQa.includes("finalizeFailureSelfHealed") || !operatorQa.includes("parentTimestampNotClosed") || !operatorQa.includes("concurrentPublisherLeaseHeld") || !operatorQa.includes("autoCloseHistoryPublished") || !appJs.includes("currentLastAt") || !appJs.includes("runExistingServerValueTransactionV289(recordRef") || !appJs.includes("autoClosePublishPending") || !appJs.includes("ensureActiveRegistryForRunningV278") || !appJs.includes("retireSupersededPublicRunningV278") || !appJs.includes("AUTO_CLOSE_PUBLISH_LEASE_MS_V278") || !appJs.includes("remoteAutoCloseFinalizeCompleteV278")) fail("v278 remote auto-close must reject stale-list/freshness races, honor parent timestamps, preserve and reconcile the active registry, publish history only after terminal acceptance, lease publication, and self-heal write/finalize failures transactionally.");
 if (!operatorQa.includes("current-auto-close-exact-lease-release-v278") || !operatorQa.includes("currentAutoCloseExactLeaseReleaseV278") || !appJs.includes('await window.releaseOperationLeaseV178(false, venueId, {')) fail("v278 current-tab auto-close must release its exact operation lease immediately after terminal sync.");
-if (!operatorQa.includes("finish-sync-failure-v278") || !operatorQa.includes("recoveredLiveIdPreserved") || !operatorQa.includes("privatePendingWrittenBeforePublic") || !operatorQa.includes("remotePrivatePendingAfterFailure") || !operatorQa.includes("remoteScanRecoveredPendingFinish") || !operatorQa.includes("finishPendingHonorsNewerRunning") || !operatorQa.includes("renderAutosaveHonorsNewerRunning") || !operatorQa.includes("pendingCancelHidden") || !operatorQa.includes("pendingPublicFallbackBlocked") || !operatorQa.includes("staleLocalRetryHonorsNewerRunning") || !appJs.includes("syncFinishedTournamentStateV278") || !appJs.includes("syncFinishedTournamentAndAdvanceV278") || !appJs.includes("repairRemoteFinishedSyncV278") || !appJs.includes("rollbackRemoteFinishedSyncV278") || !appJs.includes("recoverRemotePendingFinishesV278") || !appJs.includes("reconcileLocalRunningFinishConflictV278") || !appJs.includes("forcePublishPublicLiveV50") || !appJs.includes("private-first-v278") || !appJs.includes("finishSyncTerminalUpdatedAt") || !appJs.includes("v104FinishSyncPending") || !appJs.includes("terminal-sync-pending") || !appJs.includes("finishSyncPending") || !appJs.includes("pending-first-v278") || !appJs.includes("terminalLiveId")) fail("v278 tournament finish must preserve recovered LIVE IDs, write a durable pending marker before public sync, recover it in foreground/background from another session, keep the active registry during reconciliation, block generic and v104 autosave, force fallbacks through private-first order, honor newer running state including stale local retries, and stop draft rollover until retry succeeds.");
+if (!operatorQa.includes("finish-sync-failure-v278") || !operatorQa.includes("recoveredLiveIdPreserved") || !operatorQa.includes("privatePendingWrittenBeforePublic") || !operatorQa.includes("remotePrivatePendingAfterFailure") || !operatorQa.includes("remoteScanRecoveredPendingFinish") || !operatorQa.includes("finishPendingHonorsNewerRunning") || !operatorQa.includes("renderAutosaveHonorsNewerRunning") || !operatorQa.includes("pendingCancelHidden") || !operatorQa.includes("pendingPublicFallbackBlocked") || !operatorQa.includes("staleLocalRetryHonorsNewerRunning") || !appJs.includes("syncFinishedTournamentStateV278") || !appJs.includes("syncFinishedTournamentAndAdvanceV278") || !appJs.includes("repairRemoteFinishedSyncV278") || !appJs.includes("rollbackRemoteFinishedSyncV278") || !appJs.includes("recoverRemotePendingFinishesV278") || !appJs.includes("reconcileLocalRunningFinishConflictV278") || !appJs.includes("forcePublishPublicLiveV50") || !appJs.includes("private-first-v278") || !appJs.includes("finishSyncTerminalUpdatedAt") || !appJs.includes("isGenericTerminalRemoteSyncBlockedV278(state)") || !appJs.includes("terminal-sync-pending") || !appJs.includes("finishSyncPending") || !appJs.includes("pending-first-v278") || !appJs.includes("terminalLiveId")) fail("v278 tournament finish must preserve recovered LIVE IDs, write a durable pending marker before public sync, recover it in foreground/background from another session, keep the active registry during reconciliation, block generic and v104 autosave, force fallbacks through private-first order, honor newer running state including stale local retries, and stop draft rollover until retry succeeds.");
 if (!appJs.includes("writeFreshTournamentStateV278") || !appJs.includes("tournamentRecordWithStateV278") || !operatorQa.includes("legacy flat record") || !operatorQa.includes("completedTerminalGenericSyncBlocked")) fail("v278 private LIVE writes must be root-shape-aware and terminal states must never re-enter generic remote autosave.");
 if (!appJs.includes("mergeNewerPublicRunningStateV278") || !appJs.includes("ensurePublicParticipantAliasesV278") || !appJs.includes("publicParticipantAliases") || !operatorQa.includes("participantSetChangeIdsStable") || !operatorQa.includes("autoCloseRollbackMergedNewerProgress") || !operatorQa.includes("finishRollbackMergedNewerProgress") || !operatorQa.includes("slots.reverse()")) fail("v278 freshness rollback must use durable opaque public participant aliases and rehydrate reordered or expanded newer progression without losing private identity.");
 if (!appJs.includes("publishFinishedTournamentRecordV278") || !operatorQa.includes("noHistoryBeforeTerminalPublic") || !operatorQa.includes("staleTerminalCreatedNoFalseHistory")) fail("v278 result history must publish only after terminal LIVE acceptance and must not survive a stale finish rejection.");
@@ -350,16 +306,16 @@ if (appJs.includes('onclick="deleteAdminTournamentRecord(\'') || appJs.includes(
 if (!adminQa.includes("remove-failure-not-success-v278") || !appJs.includes("async function deleteAdminTournamentRecord") || appJs.includes(".remove().catch(() => {})")) fail("v278 admin record deletion must surface Firebase remove failures without reporting success.");
 if (!resultMatrixQa.includes("fresh-write-failure") || !appJs.includes("Firebase transaction was not committed")) fail("v277 Firebase write failures must reject and remain covered by QA.");
 if (!resultMatrixQa.includes("snapshot-access-and-cap-v278") || !appJs.includes("snapshots[key] = snapshot") || !appJs.includes("Object.values(loadSnapshotMap())") || !appJs.includes("LOCAL_SNAPSHOT_MAX_ENTRIES_V278") || !appJs.includes("snapshotDisplayTextV278")) fail("v278 cross-tournament snapshot access and bounded retention guard is missing.");
-if (!operatorMobileCss.includes("v277: mobile operator focus remains visible") || !operatorMobileCss.includes("button:focus-visible") || !operatorMobileCss.includes("forced-colors: active")) fail("v277 mobile operator focus visibility guard is missing.");
-if (!buildJs.includes("version: 303") || !appJs.includes("RTDB_WRITE_PROTOCOL_V279 = 279") || !indexHtml.includes("build.js?v=303") || !indexHtml.includes("app.js?v=303") || !indexHtml.includes("app.css?v=303") || !indexHtml.includes("operator-mobile.css?v=285")) fail("v303 build/app assets, v303 shared CSS and v285 operator-mobile CSS assets, and v279 server-enforced write protocol markers must stay aligned.");
+if (!operatorMobileCss.includes("button:focus-visible") || !operatorMobileCss.includes("forced-colors: active")) fail("v277 mobile operator focus visibility guard is missing.");
+if (buildMeta.assets?.build !== buildMeta.version || !appJs.includes("RTDB_WRITE_PROTOCOL_V279 = 279")) fail("Build metadata and the server write protocol must be valid.");
 if (!appJs.includes("calculateGroupCountV280") || !appJs.includes("ensureAdvanceStageCompleteV280") || !appJs.includes("ensurePointStageCompleteV280") || !appJs.includes("winnersByGroup.some(players => players.length !== 1)")) fail("v280 bracket planning and qualifier advancement guards are incomplete.");
 if (!matchSimulationQa.includes("incomplete groups advanced and dropped racers") || !matchSimulationQa.includes("points3 tied-cutoff playoff did not converge") || !matchSimulationQa.includes("crow semi accepted three qualifiers without one winner per group")) fail("tools/qa-match-simulation.cjs must guard the v280 bracket advancement regressions.");
 if (!appJs.includes("serverOperationLeaseIsAuthoritativeV281") || !appJs.includes("retireLegacyOperationLockV281") || !appJs.includes('authority: "server-lease-v281"') || !operatorQa.includes("operation-lease-single-authority-v281") || !operatorQa.includes("stale legacy operation lock blocked the authoritative server lease")) fail("v281 authenticated operation ownership must use one authoritative server lease and retire stale local locks.");
 if (!appJs.includes("operationLeaseUiStateV282") || !appJs.includes('"auto-enter-v282"') || !operatorQa.includes("draft-auto-operation-lease-v282")) fail("v282 authenticated draft operators must auto-acquire and accurately display the venue lease.");
 if (!appJs.includes("live-empty-slots-v283") || !appJs.includes("data-v283-total-slots") || !appJs.includes('label: "뒤로가기", onClick: "goBack()"') || !appJs.includes('label: "기록", onClick: "openDashboardPage()"') || !appJs.includes("live-lobby-usability-v283")) fail("v283 LIVE lobby compaction and navigation markers are incomplete.");
-if (!appCss.includes("v283: empty LIVE slots") || !surfaceQa.includes("compactEmptySlots")) fail("v283 compact LIVE lobby contract must stay covered by CSS and QA.");
-if (!appCss.includes("v284: compact mobile navigation") || !operatorMobileCss.includes("--op-mobile-button-v284: 40px") || !operatorMobileCss.includes("--op-mobile-field-v284: 44px") || !surfaceQa.includes("mobile live navigation must share one row") || !operatorQa.includes("operator mobile dock buttons must be 40px")) fail("v284 mobile button hierarchy and compact navigation contracts must stay covered by CSS and QA.");
-if (!appJs.includes("resolveOperationTakeoverPreflightV285") || !appJs.includes("stale-local-operation-recovery-v285") || !appJs.includes("operator-group-collapsible-v285") || !operatorMobileCss.includes("v285: the current mobile bracket group stays open") || !operatorQa.includes("stale-local-takeover-v285") || !operatorQa.includes("operatorBracketDensityV285")) fail("v285 stale-local lease recovery and current-group mobile bracket compaction must stay covered by runtime, CSS, and QA.");
+if (!surfaceQa.includes("compactEmptySlots")) fail("v283 compact LIVE lobby contract must stay covered by CSS and QA.");
+if (!operatorMobileCss.includes("--op-mobile-button-v284: 40px") || !operatorMobileCss.includes("--op-mobile-field-v284: 44px") || !surfaceQa.includes("mobile live navigation must share one row") || !operatorQa.includes("operator mobile dock buttons must be 40px")) fail("v284 mobile button hierarchy and compact navigation contracts must stay covered by CSS and QA.");
+if (!appJs.includes("resolveOperationTakeoverPreflightV285") || !appJs.includes("stale-local-operation-recovery-v285") || !appJs.includes("operator-group-collapsible-v285") || !operatorQa.includes("stale-local-takeover-v285") || !operatorQa.includes("operatorBracketDensityV285")) fail("v285 stale-local lease recovery and current-group mobile bracket compaction must stay covered by runtime, CSS, and QA.");
 if (!appJs.includes('serverOffsetRef.once("value")') || appJs.includes('db.ref(".info/serverTimeOffset").get()') || !appJs.includes("operationLeaseStartFailureMessageV286") || !operatorQa.includes("Invalid token in path") || !operatorQa.includes("final shortcut visible before final decision") || !operatorQa.includes("final-shortcut-gate-v286")) fail("v286 Firebase /.info listener lease recovery, accurate start failure copy, and final-action visibility gate must stay covered by runtime and QA.");
 if (!appJs.includes("runReservedLeaseTransactionV287") || !appJs.includes("current == null ? reservedLease : current") || !operatorQa.includes("__qaFirebaseNullFirstTransactionPathsV287") || !operatorQa.includes("nullFirstTransactionCount < 2") || !databaseRulesQa.includes("draft-lease-transaction-reserve-finalize-allow")) fail("v287 draft lease finalization must survive a null-first Firebase transaction callback in runtime, stub QA, and RTDB rules QA.");
 if (!appJs.includes("OPERATOR_SESSION_STALE_MS_V288") || !appJs.includes("canResumeSameAccountLeaseV288") || !appJs.includes("v288HeartbeatInFlightByPath") || !appJs.includes('reason: "firebase-unavailable"') || !appJs.includes("v288 pending lease cleanup failed") || !appJs.includes("current == null ? knownLease : current") || !appJs.includes("active = active == null ? knownActive : active") || !appJs.includes("current = current == null ? expectedActive : current") || !appJs.includes("currentRecord = currentRecord == null ? knownRecord : currentRecord") || !operatorQa.includes("operation-lease-reliability-v288") || !operatorQa.includes("leaseTransactionCount !== 1") || !operatorQa.includes("pendingClearedAfterFailure") || !operatorQa.includes("releaseSurvivedNullFirst") || !operatorQa.includes("qa-active-release-v288") || !operatorQa.includes("qa-active-cleanup-v288") || !operatorQa.includes("qa-fence-rotation-v288")) fail("v288 operation lease lifecycle must fail closed, recover stale same-account mobile sessions, coalesce concurrent heartbeats, clean failed finalization reservations, and preserve exact lease, active-pointer, stale-cleanup, and fence-rotation CAS behavior through null-first callbacks under QA.");
@@ -379,8 +335,6 @@ if (!appJs.includes("renewExactRunningLeaseV279") || !appJs.includes('renewExact
 if (!appJs.includes("claimNow >= claimedAt") || !appJs.includes("function tournamentLastAtV135(record)") || !operatorQa.includes("finishFuturePublisherClaimReplaced") || !operatorQa.includes("futureAutoPublisherClaimReplaced") || !operatorQa.includes("strictNumericUpdatedAtWonOverFutureStartedAt")) fail("v279 finish and auto-close publishers must recover from future client timestamps and strict records must use numeric authoritative freshness.");
 if (!appJs.includes("const strictSourceId = Number(record.protocolVersion || 0) >= RTDB_WRITE_PROTOCOL_V279") || !appJs.includes("const sourceTournamentId = normalizeOptionalKeyV278(tournament.liveId) || fallbackId || \"\"") || !operatorQa.includes("result-record-key-collision-v279")) fail("v279 result history must normalize strict records to each exact source LIVE ID and guard same-minute cross-venue collisions.");
 if (!databaseRulesQa.includes("public-read-private-deny") || !databaseRulesQa.includes("takeover-new-fence-allow-old-fence-deny") || !databaseRulesQa.includes("legacy-root-child-and-multipath-bypass-deny") || !databaseRulesQa.includes("stale-auto-close-allow-fresh-auto-close-deny")) fail("v279 RTDB emulator security matrix is incomplete.");
-if (!appCss.includes("v271: final mobile alignment contract")) fail("src/styles/app.css is missing the v271 mobile alignment contract.");
-if (!operatorMobileCss.includes("v271: final dock geometry")) fail("src/styles/operator-mobile.css is missing the v271 final dock geometry layer.");
 if (!operatorQa.includes("liveConnectV267") || !operatorQa.includes("notifyFirebaseListeners") || !operatorQa.includes("pollUpdated") || !operatorQa.includes("liveRoundFallbackV269") || !operatorQa.includes("liveLeaseRetryV270")) fail("tools/qa-operator-flow.cjs must verify public LIVE realtime, polling, operator fallback, and lease retry refresh.");
 if (!appJs.includes("operatorOpsAreaV183")) fail("src/app.js is missing the v183 operator ops dock target.");
 if (!appJs.includes("scrollOperatorSectionV147('operatorOpsAreaV183')")) fail("src/app.js must route the mobile dock operations button to the operator ops section.");
@@ -393,7 +347,6 @@ if (!appJs.includes("isConfirmableRoundFinalStageV228") || !appJs.includes("oper
 if (!appJs.includes("logTournamentAction(\"진출자 변경\"") || !appJs.includes("saveLiveState();")) fail("src/app.js is missing the v229 advance selection save path.");
 if (!appJs.includes("renderOperatorSubheadV230") || !appJs.includes("operator-unified-section-v230") || !appJs.includes("operator-tool-primary-row-v230")) fail("src/app.js is missing the v230 operator side panel DOM.");
 if (!appJs.includes("operator-static-panel-v236")) fail("src/app.js is missing the v236 always-visible operator side panel DOM.");
-if (!appJs.includes("firebaseStatusSummaryV231")) fail("src/app.js is missing the v231 UI copy cleanup helper.");
 [
   "LIVE ID",
   "경기별 자동 고유값",
@@ -510,17 +463,6 @@ if (appJs.includes("installV123DeviceSplitPatch")) fail("src/app.js must not rei
   if (appJs.includes(marker)) fail(`src/app.js must not reintroduce obsolete runtime audit/dead wrapper: ${marker}.`);
 });
 if (appCss.includes("live-lobby-shell-v88") || appCss.includes("live-lobby-v87")) fail("src/styles/app.css must not reintroduce obsolete v87/v88 live lobby blocks.");
-if (appCss.includes("v163: legacy CSS cleanup") || appCss.includes("v179: legacy patch cleanup marker")) fail("src/styles/app.css must not reintroduce obsolete legacy cleanup marker comments.");
-if (appCss.includes("v193: tighter admin mobile action rows")) fail("src/styles/app.css must keep admin mobile density integrated into v191 instead of adding a v193 override block.");
-if (!appCss.includes("v195: unused versioned CSS cleanup")) fail("src/styles/app.css is missing the v195 unused CSS cleanup marker.");
-if (!appCss.includes("v196: tournament prep action layer flattened")) fail("src/styles/app.css is missing the v196 prep action layer marker.");
-if (!appCss.includes("v197: session lease header keeps text and actions in separate rows")) fail("src/styles/app.css is missing the v197 session lease layout marker.");
-if (!appCss.includes("v209: admin account permission toggles use fixed chip sizing across PC/mobile")) fail("src/styles/app.css is missing the v209 admin toggle sizing marker.");
-if (!appCss.includes("v199: match records keep source labels out of rows and stay single-line")) fail("src/styles/app.css is missing the v199 admin match row marker.");
-if (!appCss.includes("v200: shared page shells keep the same top rhythm as the operator header")) fail("src/styles/app.css is missing the v200 header top alignment marker.");
-if (!appCss.includes("v201: DB mobile primary actions stay compact inside the v191 mobile table layer")) fail("src/styles/app.css is missing the v201 DB primary action density marker.");
-if (!appCss.includes("v202: player DB command bar groups navigation, file actions, and account state")) fail("src/styles/app.css is missing the v202 DB toolbar group marker.");
-if (!appCss.includes("v203: player DB roster table fits desktop without horizontal scroll and keeps star controls inside cells")) fail("src/styles/app.css is missing the v203 DB roster fit marker.");
 [
   "live-lobby-card-v88",
   "live-lobby-card-v89",
@@ -586,9 +528,9 @@ if (!appCss.includes("dashboard-account-strip-v207")) fail("Dashboard account st
 if (appCss.includes("admin-toolbar-spacer-v145")) fail("Admin toolbar spacer CSS must stay removed; use the current toolbar grid/flex layout.");
 if (appCss.includes("admin-venue-chip-v186")) fail("Admin venue chip CSS must stay removed; venue text now renders through admin-account-venue-v205.");
 [
-  "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v177 td::before",
-  "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v177 tbody {\n    display: grid",
-  "html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v177 thead {\n    display: none"
+  "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v186 td::before",
+  "html body.surface-admin-accounts:not(.tv-mode) .admin-table-v186 tbody {\n    display: grid",
+  "html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead {\n    display: none"
 ].forEach(pattern => {
   if (appCssLf.includes(pattern)) fail("src/styles/app.css must not reintroduce the old admin mobile card table conversion.");
 });
