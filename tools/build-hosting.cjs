@@ -3,11 +3,18 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
-const output = path.join(root, "dist", "hosting");
+const publicDir = "dist/hosting";
+const output = path.join(root, publicDir);
+const scripts = [
+  ["src/core/config.js", "config"],
+  ["src/core/build.js", "build"],
+  ["src/core/race-rules.js", "core"],
+  ["src/core/local-recovery.js", "core"],
+  ["src/app.js", "app"]
+];
 const assets = [
   "index.html", "og-image.png", "page-logo.png",
-  "src/core/config.js", "src/core/build.js", "src/core/race-rules.js",
-  "src/core/local-recovery.js", "src/app.js",
+  ...scripts.map(([file]) => file),
   ...require("./style-sources.cjs").map(([file]) => file)
 ];
 
@@ -24,10 +31,14 @@ function checkDirectory(directory, prefix = "") {
   }
 }
 
-checkDirectory(output);
-for (const file of assets) {
-  const destination = path.join(output, file);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  fs.copyFileSync(path.join(root, file), destination);
+if (require.main === module) {
+  checkDirectory(output);
+  for (const file of assets) {
+    const destination = path.join(output, file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, file), destination);
+  }
+  console.log(`Prepared ${assets.length} public files for Hosting.`);
 }
-console.log(`Prepared ${assets.length} public files for Hosting.`);
+
+module.exports = { assets, scripts, publicDir };

@@ -7399,7 +7399,8 @@ async function main() {
   const executablePath = browserPath();
   if (!executablePath) throw new Error("No Chrome or Edge executable was found. Set MINI4WD_BROWSER_PATH.");
   const browser = await playwright.chromium.launch({ headless: true, executablePath });
-  const viewports = process.env.MINI4WD_QA_OPERATOR_DESKTOP_ONLY === "1" ? [
+  const desktopOnly = !process.argv.includes("--full") && process.env.MINI4WD_QA_OPERATOR_DESKTOP_ONLY === "1";
+  const viewports = desktopOnly ? [
     { width: 1365, height: 900 }
   ] : [
     { width: 1365, height: 900 },

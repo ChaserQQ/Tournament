@@ -15,6 +15,7 @@ try {
 
 const root = path.resolve(__dirname, "..");
 const port = Number(process.env.MINI4WD_QA_PORT || 4174);
+const firebaseProject = JSON.parse(fs.readFileSync(path.join(root, ".firebaserc"), "utf8")).projects.default;
 
 function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), "utf8");
@@ -107,7 +108,7 @@ const firebaseStub = `
 (function(){
   if (window.__qaSurfaceFirebaseInstalled) return;
   window.__qaSurfaceFirebaseInstalled = true;
-  const lobbyFixtureEnabled = /(?:^|[#&])view=(?:live-lobby|lobby)(?:&|$)/.test(String(location.hash || ""));
+  const lobbyFixtureEnabled = /(?:^|[#&])view=(?:live-lobby|live-list|lobby)(?:&|$)/.test(String(location.hash || ""));
   const qaFixtureNow = Date.now();
   const store = {
     publicLive: lobbyFixtureEnabled ? {
@@ -234,7 +235,7 @@ const firebaseStub = `
   window.__qaSurfaceFirebaseStore = store;
   window.firebase = {
     apps,
-    initializeApp() { const app = { name: "qa-surface" }; apps.push(app); return app; },
+    initializeApp(options) { const app = { name: "qa-surface", options }; apps.push(app); return app; },
     app() { return apps[0]; },
     database,
     auth
@@ -264,7 +265,7 @@ async function installLocalRouteStubs(page) {
 function expectedFor(routeName) {
   if (routeName === "mobile-live-missing-id") return { surface: "live-lobby", liveCards: 0, totalSlots: 20, compactEmptySlots: 20, liveNav: true };
   if (routeName === "tv-live-missing-id" || routeName === "tv-live-missing-record") return { surface: "tv-live", tvWrap: true, textIncludes: "LIVE 대기중" };
-  if (routeName === "live-lobby" || routeName === "lobby-alias") return { surface: "live-lobby", liveCards: 3, totalSlots: 20, compactEmptySlots: 17, liveNav: true };
+  if (["live-lobby", "lobby-alias", "live-list-alias"].includes(routeName)) return { surface: "live-lobby", liveCards: 3, totalSlots: 20, compactEmptySlots: 17, liveNav: true };
   if (routeName.includes("live") || routeName.includes("lobby")) return { surface: "live-lobby", liveCards: 0, totalSlots: 20, compactEmptySlots: 20, liveNav: true };
   if (routeName === "print-route") return { surface: "login", loginInputs: true };
   return { surface: "login", loginInputs: true };
@@ -307,7 +308,7 @@ async function inspectRoute(browser, meta, route, viewport) {
     return Boolean(document.getElementById("app")?.children.length);
   }, expected, { timeout: route.name === "tv-live-missing-record" ? 7000 : 4000 });
 
-  const info = await page.evaluate(() => {
+  const info = await page.evaluate(project => {
     const doc = document.documentElement;
     const body = document.body;
     const app = document.getElementById("app");
@@ -352,6 +353,8 @@ async function inspectRoute(browser, meta, route, viewport) {
       build: doc.getAttribute("data-build-version") || "",
       release: doc.getAttribute("data-release-version") || "",
       bodyClass: body.className,
+      firebaseConfigured: window.firebase?.apps.some(({ options }) =>
+        options?.projectId === project && options.apiKey && options.authDomain && options.databaseURL?.startsWith("https://")),
       appChildren: app ? app.children.length : 0,
       headerTop: headerRect ? Math.round(headerRect.top) : null,
       textSample: text.slice(0, 220),
@@ -373,7 +376,7 @@ async function inspectRoute(browser, meta, route, viewport) {
       loginInputs: document.querySelectorAll("input[type='email'],input[type='password']").length,
       tvWrap: document.querySelectorAll(".tv-wrap").length
     };
-  });
+  }, firebaseProject);
 
   if (route.name === "login-explicit") {
     await page.getByRole("link", { name: "라이브 보기" }).click();
@@ -384,14 +387,17 @@ async function inspectRoute(browser, meta, route, viewport) {
   const failures = [];
   if (errors.length) failures.push(`console errors: ${errors.join(" | ")}`);
   if (failedRequests.length) failures.push(`failed requests: ${failedRequests.join(" | ")}`);
+  if (expected.liveCards > 0 && !info.firebaseConfigured) failures.push("LIVE lobby did not initialize the configured Firebase project");
   if (String(info.build) !== String(meta.version)) failures.push(`build ${info.build} !== ${meta.version}`);
   if (String(info.release) !== String(meta.version)) failures.push(`release ${info.release} !== ${meta.version}`);
   if (info.appChildren < 1) failures.push("empty app root");
   if (info.overflowX > 2) failures.push(`horizontal overflow ${info.overflowX}px`);
   if (info.offscreen.length) failures.push(`offscreen controls ${JSON.stringify(info.offscreen)}`);
-  if ((route.name === "live-lobby" || route.name === "lobby-alias") && Number.isFinite(info.headerTop) && info.headerTop > (viewport.width <= 760 ? 10 : 16)) failures.push(`header top gap too large ${info.headerTop}px`);
+  if (expected.liveCards > 0 && Number.isFinite(info.headerTop) && info.headerTop > (viewport.width <= 760 ? 10 : 16)) failures.push(`header top gap too large ${info.headerTop}px`);
   if (info.hasReplacementChar || info.suspiciousQuestionCount > 8) failures.push(`text encoding suspect: ${info.textSample}`);
   if (expected.surface && info.surface !== expected.surface) failures.push(`surface ${info.surface} !== ${expected.surface}`);
+  const surfaceClasses = info.bodyClass.split(/\s+/).filter(name => meta.surfaces.some(surface => name === "surface-" + surface));
+  if (surfaceClasses.length !== 1 || surfaceClasses[0] !== "surface-" + expected.surface) failures.push(`active surface classes: ${surfaceClasses.join(" ")}`);
   if (expected.loginInputs && info.loginInputs < 2) failures.push("missing login inputs");
   if (Number.isInteger(expected.liveCards) && info.liveCards !== expected.liveCards) failures.push(`live cards ${info.liveCards} !== ${expected.liveCards}`);
   if (Number.isInteger(expected.totalSlots) && info.totalSlots !== expected.totalSlots) failures.push(`total slots ${info.totalSlots} !== ${expected.totalSlots}`);
@@ -657,6 +663,7 @@ async function main() {
     { name: "login-explicit", hash: "#view=login" },
     { name: "live-lobby", hash: "#view=live-lobby" },
     { name: "lobby-alias", hash: "#view=lobby" },
+    { name: "live-list-alias", hash: "#view=live-list" },
     { name: "mobile-live-missing-id", hash: "#view=mobile-live" },
     { name: "tv-live-missing-id", hash: "#view=tv-live" },
     { name: "tv-live-missing-record", hash: "#view=tv-live&t=qa-missing-record" },
@@ -675,12 +682,12 @@ async function main() {
   for (const viewport of [{ width: 1920, height: 1080 }, ...viewports]) {
     for (const laneCount of [3, 5]) results.push(await inspectTvGroups(browser, viewport, laneCount));
   }
-  if (!process.env.MINI4WD_QA_TV_ONLY) {
-  for (const viewport of viewports) {
-    for (const route of routes) results.push(await inspectRoute(browser, meta, route, viewport));
-  }
-  results.push(await inspectStaleFallback(browser));
-  results.push(await inspectRecoveryRoute(browser));
+  if (process.argv.includes("--full") || !process.env.MINI4WD_QA_TV_ONLY) {
+    for (const viewport of viewports) {
+      for (const route of routes) results.push(await inspectRoute(browser, meta, route, viewport));
+    }
+    results.push(await inspectStaleFallback(browser));
+    results.push(await inspectRecoveryRoute(browser));
   }
   await browser.close();
   await new Promise(resolve => server.close(resolve));

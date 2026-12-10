@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "verify": "node tools/verify-static.js",
+    "verify": "node --test tools/qa-static-contracts.cjs && node tools/verify-static.js",
     "qa:audit": "node --test tools/qa-style-audit.cjs && node tools/audit-code-css.cjs",
     "qa:style-parity": "node tools/qa-style-parity.cjs",
     "qa:result": "node tools/qa-result-matrix.cjs",
@@ -12,16 +12,20 @@
     "qa:operator": "node tools/qa-operator-flow.cjs",
     "qa:surface": "node tools/qa-surface-check.cjs",
     "qa:rules": "firebase emulators:exec --only database --project demo-mtm-rules \"node tools/qa-database-rules.mjs\"",
-    "qa:all": "npm run verify && npm run qa:audit && npm run qa:result && npm run qa:match && npm run qa:admin && npm run qa:operator && npm run qa:surface",
+    "qa:all": "npm run verify && npm run qa:audit && npm run qa:result && npm run qa:match -- --full && npm run qa:admin && npm run qa:operator -- --full && npm run qa:surface -- --full",
     "qa:field": "firebase emulators:exec --only auth,database --project demo-mtm-field \"node tools/qa-field-recovery.cjs\"",
     "qa:release": "npm run qa:rules && npm run qa:field && npm run qa:all",
+    "qa:published": "node tools/qa-published.cjs",
     "db:audit": "node tools/database-maintenance.cjs audit",
     "db:plan": "node tools/database-maintenance.cjs plan"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",
+    "acorn": "8.19.0",
+    "acorn-walk": "8.3.5",
     "firebase": "12.18.0",
     "firebase-tools": "15.20.0",
+    "parse5": "5.1.1",
     "playwright": "1.62.1",
     "postcss": "8.5.34",
     "postcss-selector-parser": "7.2.1"

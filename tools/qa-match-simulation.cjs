@@ -1336,8 +1336,8 @@ async function main() {
       { width: 390, height: 844 }
     ];
     const results = [];
-    for (const viewport of viewports) {
-      if (!process.env.MINI4WD_QA_GGP_UI_ONLY) results.push(await runViewport(browser, viewport));
+    if (process.argv.includes("--full") || !process.env.MINI4WD_QA_GGP_UI_ONLY) {
+      for (const viewport of viewports) results.push(await runViewport(browser, viewport));
     }
     for (const viewport of [...viewports, { width: 320, height: 720 }]) results.push(await runGgpUi(browser, viewport));
     const failed = results.reduce((count, item) => count + item.failures.length + (item.result?.ok ? 0 : 1), 0);

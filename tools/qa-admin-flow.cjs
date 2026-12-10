@@ -143,18 +143,25 @@ const firebaseStub = `
     else node[parts[0]] = clone(value);
   }
   function mergeAt(path, value) {
-    const current = getAt(path);
-    if (current && typeof current === "object" && value && typeof value === "object") setAt(path, { ...current, ...clone(value) });
-    else setAt(path, value);
+    for (const [key, child] of Object.entries(value)) setAt([path, key].filter(Boolean).join("/"), child);
   }
   function snapshot(value) {
-    return { val: () => clone(value), exists: () => value !== undefined && value !== null };
+    return {
+      val: () => clone(value),
+      exists: () => value !== undefined && value !== null,
+      forEach(callback) {
+        return Object.entries(value || {}).some(([key, child]) => callback({ key, val: () => clone(child) }) === true);
+      }
+    };
   }
-  function ref(path) {
+  function ref(path, query = {}) {
     const api = {
       path: String(path || ""),
       child(childPath) { return ref([this.path, childPath].filter(Boolean).join("/")); },
-      get() { return Promise.resolve(snapshot(getAt(this.path))); },
+      get() {
+        if (this.path === "publicHistory") window.__qaHistoryReads.push(query);
+        return Promise.resolve(snapshot(getAt(this.path)));
+      },
       set(value) { setAt(this.path, value); return Promise.resolve(); },
       update(value) { mergeAt(this.path, value); return Promise.resolve(); },
       remove() {
@@ -168,10 +175,10 @@ const firebaseStub = `
       once(_event, cb) { const snap = snapshot(getAt(this.path)); if (cb) setTimeout(() => cb(snap), 0); return Promise.resolve(snap); },
       on(_event, cb) { setTimeout(() => cb(snapshot(getAt(this.path))), 0); return cb; },
       off() {},
-      orderByChild() { return this; },
+      orderByChild(field) { return ref(this.path, { ...query, field }); },
       startAt() { return this; },
       endAt() { return this; },
-      limitToLast() { return this; },
+      limitToLast(limit) { return ref(this.path, { ...query, limit }); },
       limitToFirst() { return this; },
       equalTo() { return this; },
       push(value) {
@@ -192,6 +199,7 @@ const firebaseStub = `
   }
   const fakeUser = { uid: "qa-admin", email: "chaser.escane@gmail.com" };
   window.__qaFirebaseStore = store;
+  window.__qaHistoryReads = [];
   window.__qaFirebaseRemovePaths = [];
   window.__qaRejectFirebaseRemovePaths = [];
   window.__qaMaliciousRecordId = maliciousRecordId;
@@ -499,15 +507,30 @@ async function runViewport(browser, meta, viewport) {
   if (await recordSearch.inputValue() !== "race" || await stats.textContent() !== "1") failures.push("dashboard search lost the caret or the matching record");
   await recordSearch.fill("검색 결과 없음");
   if (await stats.textContent() !== "0" || await page.locator(".dashboard-class-summary-v146").count() !== 1) failures.push("dashboard retained stale search results");
-  const navigationPreserved = await page.evaluate(async () => {
+  const dashboard = await page.evaluate(async () => {
+    window.__qaHistoryReads.length = 0;
     renderAdminPage();
     renderDashboardPage();
     renderLoginPage();
     const login = app.firstElementChild;
     await new Promise(resolve => setTimeout(resolve, 0));
-    return app.firstElementChild === login && !!login.querySelector("input[type=email]");
+    return {
+      navigationPreserved: app.firstElementChild === login && !!login.querySelector("input[type=email]"),
+      historyReads: window.__qaHistoryReads
+    };
   });
-  if (!navigationPreserved) failures.push("a late account or dashboard response replaced the login page");
+  if (!dashboard.navigationPreserved) failures.push("a late account or dashboard response replaced the login page");
+  if (!dashboard.historyReads.length || dashboard.historyReads.some(q => q.field !== "createdAt" || !Number.isInteger(q.limit) || q.limit <= 0)) {
+    failures.push("dashboard history must request a bounded number of recent records");
+  }
+  const retention = await page.evaluate(async () => {
+    const entries = { latest: { createdAt: "2026-06-03" }, oldest: { createdAt: "2026-06-01" }, middle: { createdAt: "2026-06-02" } };
+    const logs = window.__qaFirebaseStore.actionLogs;
+    logs.qaRetention = { race: entries, otherRace: { keep: { createdAt: "2026-05-01" } } };
+    await window.pruneActionLogsForTournament("qaRetention", "race", 2);
+    return logs.qaRetention;
+  });
+  if (Object.keys(retention.race).sort().join(",") !== "latest,middle" || !retention.otherRace?.keep) failures.push("action log retention removed the wrong records");
   await page.evaluate(() => {
     renderLoginPage();
     window.__qaLoginSubmits = 0;

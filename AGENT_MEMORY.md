@@ -1,6 +1,6 @@
 # Agent Memory
 
-이 문서는 압축된 프로젝트 인수인계 정보다. 작업 규칙은 AGENTS.md를 따르고, 변동 가능한 사실은 현재 Git, 빌드 메타데이터, GitHub Pages, 필요한 경우의 Firebase에서 다시 확인한다.
+이 문서는 압축된 프로젝트 인수인계 정보다. 작업 규칙은 AGENTS.md를 따르고, 변동 가능한 사실은 현재 Git, 빌드 메타데이터, Firebase Hosting과 GitHub Pages에서 재확인한다.
 
 ## Project identity
 
@@ -13,7 +13,7 @@
 
 - 사용자에게는 한국어로 설명한다.
 - 사용자가 수정, 작업, 적용, 구현을 요청하기 전에는 코드를 바꾸지 않는다.
-- 승인된 공개 앱 수정은 범위 내 구현, QA, 커밋, main 반영, Pages와 공개 자산 확인까지 마친다.
+- 승인된 공개 앱 수정은 AGENTS.md의 검증·배포 절차를 따른다.
 - Firebase 규칙과 운영 데이터 쓰기는 별도 요청이 있을 때만 수행하며 활성 대회를 보호한다.
 - 다른 작업의 리팩터링은 실제 diff와 현재 main의 호환성을 확인한 뒤 통합한다.
 - 관련 없는 변경과 추적되지 않은 사용자 파일을 보존한다.
@@ -25,7 +25,7 @@
 - Verified 2026-12-09 KST: 현재 소스는 v305, BUILD v305 SCREEN STYLES이다.
 - build와 CSS는 305, app은 304, config와 core는 303이다.
 - RTDB write protocol은 279이다.
-- `npm.cmd run qa:release`에서 규칙 계약 22건, 첫 운영자·오프라인 결승 복구, 대진 시뮬레이션 5건, 관리자·운영자 각 3개 화면 크기, 공개 화면 46건을 검증했다.
+- 2026-12-10 검증. `qa:release`에서 RTDB 규칙 계약 22건, 첫 운영자·오프라인 결승 복구, 대진 5건, 관리자·운영자 각 3개 화면 크기, 공개 화면 49건이 통과했다.
 - v305 CSS와 v304 CSS를 현재 DOM에서 비교하는 `qa:style-parity`가 9개 화면, 화면 폭 6종과 인쇄·강제 색상 모드 72개 조합에서 차이 없이 통과했다. 이 비교에는 실제 스마트폰·경기장 TV 실물 점검이 포함되지 않는다.
 - Verified 2026-08-29 KST: 사용자 승인으로 아테네월드의 현재 운영 상태를 강제 초기화했다. 활성 포인터, 만료 lease, 세션, 고아 running 비공개/공개 대회 15쌍과 해당 action log가 모두 없으며 즉시 확인과 지연 재확인에서 재생성되지 않았다. 계정 권한, 공개 경기장 등록, 완료 대회와 결과 이력은 보존됐다.
 - 라이브 로비는 승인 경기장 카드만 전체 카드로 표시하고 나머지 빈 슬롯은 접힌 목록으로 축약한다. 20슬롯 계약은 data-v283-total-slots로 유지한다.
@@ -35,14 +35,7 @@
 
 ## Validation checklist
 
-- 문서만 바뀌면 문서 참조, git diff --check, 빌드 메타데이터 비변경을 확인한다.
-- 앱 변경은 npm.cmd run verify와 npm.cmd run qa:audit을 기본으로 한다.
-- 대진, 점수, 진출, 결승 변경은 qa:result, qa:match, qa:operator를 실행한다.
-- 운영권, 복구, LIVE 변경은 qa:operator와 qa:surface를 실행한다.
-- 관리자와 선수 DB 변경은 qa:admin을 실행한다.
-- Firebase 규칙 변경은 qa:rules와 qa:all을 실행한다.
-- 공개 릴리스는 최종 npm.cmd run qa:all, 변경 JS/CJS의 node --check, git diff --check를 통과해야 한다.
-- 배포 후 정확한 HEAD의 Pages 성공과 캐시 우회 공개 index 및 버전 자산을 확인한다.
+변경 범위별 명령과 릴리스 판정은 [AGENTS.md 검증 기준](AGENTS.md#검증-기준)에서 관리한다. 표시를 유지하는 스타일 정리의 비교 방법은 [UI 설계 문서](UI_REDESIGN_BRIEF.md#verification)를 참조한다.
 
 ## Firebase and data safety
 
@@ -55,11 +48,13 @@
 
 ## Recent durable changes
 
+- 2026-12-10 검증. 정적 검사는 배포 매니페스트와 파싱한 HTML·JS·RTDB 인덱스를 기준으로 실행한다. 전체 QA는 개별 검사에 설정한 TV·GGP·데스크톱 필터를 무시한다.
+
 - v304에서는 운영·저장·복구 함수를 부팅 후 재할당하는 래퍼를 제거했다. 운영권 확인, 활성 대회 조회와 저장 배치가 초기화된 뒤 화면을 연다. 화면 이탈 시 대기 중인 변경과 기기 백업은 하나의 경로로 저장한다.
 - 전역 디자인 변수는 `src/styles/app.css`의 단일 `:root`에서 관리한다. 화면별 CSS 소유 범위는 UI_REDESIGN_BRIEF.md, 자산 순서는 `tools/style-sources.cjs`에서 확인한다. `qa:audit`은 일반 선택자와 동적 상태, 선언의 적용 조건, 토큰 참조를 검사한다.
 
 - 2026-12-09 v303: 추첨·레인·조 순서는 src/core/race-rules.js, 기기 저장·백업·복구 정규화는 src/core/local-recovery.js가 담당한다. 선수 카드의 전적 열은 공용 CSS의 --race-history-width로 조정한다. 좁은 TV의 한 열 배치와 포인트 순위 결정전은 전용 배치를 사용한다.
-- 상용 배포는 Java 21로 `npm.cmd run qa:release`를 실행한 후 `firebase deploy --only hosting --project geeks-46794`로 공개 정적 파일만 게시한다. 결승 입력 직후 RTDB 연결 중단·새로고침을 브라우저용 Firebase SDK와 로컬 Auth/RTDB 에뮬레이터로 검증한다. Firebase Hosting과 같은 커밋을 Pages에 게시하고 두 주소를 확인한다. 이전 주소의 기기 백업과 진행 상태는 해당 브라우저 원점에 남는다.
+- 결승 입력 직후 RTDB 연결 중단·새로고침을 브라우저용 Firebase SDK와 로컬 Auth/RTDB 에뮬레이터로 검증한다. 이전 주소의 기기 백업과 진행 상태는 해당 브라우저 원점에 남는다.
 
 - 2026-12-09 v302: 운영 화면과 모바일 LIVE는 같은 조 완료 판정을 사용한다. 공개 대진에는 기권을 반영한 완료 여부를 담으며, 이전 송출 데이터는 공개된 레인과 결과로 판정한다. 모바일은 현재·대기·완료 상태별로 실제 진행 순서를 유지하고, 같은 대회가 갱신될 때 관객이 펼친 조와 기록을 보존한다. TV 범위 표시는 수동 이동 후에도 조 이름과 구분되는 송출 차례를 나타낸다. 관리자·기록의 지연 응답은 요청 당시 화면과 계정이 일치할 때만 그린다.
 

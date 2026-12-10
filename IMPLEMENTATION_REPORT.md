@@ -47,7 +47,4 @@
 
 ## Release and verification
 
-- 공개 빌드와 자산 버전은 src/core/build.js와 index.html이 일치해야 한다.
-- 표적 QA로 수정 중 빠르게 검증하고 공개 릴리스 전 npm.cmd run qa:all을 실행한다.
-- Firebase 규칙 변경은 emulator 규칙 QA를 먼저 통과한 뒤 앱과의 호환 배포 순서를 정한다.
-- 배포 후 정확한 main HEAD의 Pages 성공과 공개 버전 자산을 확인한다.
+변경별 검사와 상용 배포 절차는 [저장소 작업 규칙](AGENTS.md#검증-기준)을 따른다. 정적 검사는 HTML에 연결된 스크립트·스타일 순서와 공개 자산을 확인한다. 경기 진행과 화면 표시는 브라우저에서, 권한과 연결 복구는 로컬 Firebase 에뮬레이터에서 확인한다.
