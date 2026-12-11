@@ -1,37 +1,7 @@
-    const MINI4WD_FALLBACK_SURFACES = [
-      "operator", "admin-accounts", "admin-matches", "dashboard",
-      "player-management", "mobile-live", "tv-live", "live-lobby",
-      "login", "restricted", "print", "error"
-    ];
-    const MINI4WD_FALLBACK_PAGE_CLASSES = [
-      "ui-page-operator", "ui-page-db", "ui-page-admin", "ui-page-dashboard",
-      "ui-page-live-lobby", "ui-page-mobile-live", "ui-page-tv-live", "ui-page-login",
-      "ui-page-print", "ui-page-restricted", "ui-page-error"
-    ];
     const RTDB_WRITE_PROTOCOL_V279 = 279;
-    const MINI4WD_BUILD = window.MINI4WD_BUILD_META || {
-      version: 293,
-      label: "BUILD v293 GGP FIVE SEMIFINAL GROUPS",
-      rulesChanged: false,
-      surfaces: MINI4WD_FALLBACK_SURFACES,
-      pageClasses: MINI4WD_FALLBACK_PAGE_CLASSES
-    };
-    const MINI4WD_BUILD_LABEL = MINI4WD_BUILD.label || "BUILD v293 GGP FIVE SEMIFINAL GROUPS";
-    const MINI4WD_SURFACES = Array.isArray(MINI4WD_BUILD.surfaces) && MINI4WD_BUILD.surfaces.length
-      ? Array.from(MINI4WD_BUILD.surfaces)
-      : MINI4WD_FALLBACK_SURFACES;
-    const MINI4WD_SURFACE_CLASSES = MINI4WD_SURFACES.map(surface => `surface-${surface}`);
-    const MINI4WD_PAGE_CLASSES = Array.isArray(MINI4WD_BUILD.pageClasses) && MINI4WD_BUILD.pageClasses.length
-      ? Array.from(MINI4WD_BUILD.pageClasses)
-      : MINI4WD_FALLBACK_PAGE_CLASSES;
-
-    function mini4wdBuildLabel() {
-      return MINI4WD_BUILD_LABEL;
-    }
-
-    function mini4wdBuildScopes() {
-      return Array.from(MINI4WD_SURFACES);
-    }
+    const MINI4WD_BUILD = window.MINI4WD_BUILD_META || { version: 0, label: "MINI4WD TOURNAMENT MAKER" };
+    const mobileLayout = window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)");
+    const desktopLayout = window.matchMedia("(min-width: 1181px)");
 
     let firebaseServerTimeOffsetV279 = 0;
     let firebaseServerTimeOffsetFetchedAtV279 = 0;
@@ -595,6 +565,7 @@
         alert("첫 저장 직전 운영권이 변경되어 대회 시작을 취소했습니다.");
         return false;
       }
+      saveLiveState();
       const startSynced = await forceLiveBroadcastSync("tournament-start");
       if (!startSynced) {
         let remotePrivateState = null;
@@ -627,7 +598,6 @@
       }
       const leaseOwnedAfterInitialWrite = typeof window.__mini4wdVerifyOperationLeaseV278 !== "function"
         || await window.__mini4wdVerifyOperationLeaseV278({ venueId: startVenueId, tournamentId: plannedId, registryGeneration });
-      saveLiveState();
       renderOperator();
       if (!leaseOwnedAfterInitialWrite) {
         alert("대회 시작 직후 다른 브라우저가 운영권을 가져갔습니다. 이 화면은 최신 서버 상태를 읽기 전용으로 유지합니다.");
@@ -1054,24 +1024,6 @@
         }
       }
       prepareNextTournamentDraftV116("manual-new-tournament");
-      renderOperator();
-    }
-    function reopenTournament() {
-      ensureStateDefaults();
-      if (["finished", "archived"].includes(state.tournament.status || "")) {
-        alert(state.tournament.finishSyncPending
-          ? "종료 상태가 서버와 동기화되는 동안에는 종료를 취소할 수 없습니다. 먼저 종료 저장 재시도를 완료하세요."
-          : "서버와 동기화된 종료 상태는 다시 진행중으로 바꿀 수 없습니다. 새 대회를 시작하세요.");
-        return;
-      }
-      if (!confirm("종료 상태를 해제하고 다시 진행중으로 변경할까요?")) return;
-      state.tournament.status = "running";
-      state.tournament.finishSyncPending = false;
-      state.tournament.finishSyncError = "";
-      state.settings.firebaseAutoSave = true;
-      activateAutoLiveSession();
-      state.tournament.endedAtISO = "";
-      state.tournament.endedAtDisplay = "";
       renderOperator();
     }
 function isTournamentLocked() {
@@ -2028,6 +1980,32 @@ function setBroadcastStage(roundIndex, stageIndex) {
       };
     }
 
+    let lastLocalSave = null;
+    function saveLocalRaceState(withBackup = false) {
+      refreshLocalLiveWriteFenceV278(state);
+      state.activeRoundIndex = activeRoundIndex;
+      const running = state.tournament.status === "running";
+      if (running) {
+        state.settings.firebaseAutoSave = true;
+        activateAutoLiveSession();
+      } else if (!isGenericTerminalRemoteSyncBlockedV278(state)) {
+        state.updatedAt = firebaseServerNowV279();
+      }
+      const payload = exportState();
+      let serialized = JSON.stringify(payload);
+      // Legacy controls can edit a running race without marking a mutation.
+      // Only advance their timestamp when that same in-memory race actually changed.
+      if (running && lastLocalSave?.source === state && lastLocalSave.time === payload.updatedAt
+          && lastLocalSave.serialized !== serialized) {
+        state.updatedAt = payload.updatedAt = Math.max(firebaseServerNowV279(), liveFreshTimestampV272(payload) + 1);
+        serialized = JSON.stringify(payload);
+      }
+      lastLocalSave = running ? { source: state, time: payload.updatedAt, serialized } : null;
+      safeSetItem(STORAGE_KEY, serialized);
+      if (withBackup) safeSetItem("mini4wdTournamentLastSafeStateV95", serialized);
+      return payload;
+    }
+
     function makePublicLivePayload(sourceState = exportState()) {
       const publicState = makePublicStatePayload(sourceState);
       const explicitLiveId = normalizeOptionalKeyV278(sourceState?.tournament?.liveId);
@@ -2398,28 +2376,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
         }, delay);
       });
     }
-    async function startAllFirstStages() {
-      if (!await activeTournamentRecovery.ensureNoOtherRunningTournament()) return false;
-      ensureStateDefaults();
-      if (!validateTournamentMetaRequired()) return;
-      ensureTournamentStarted();
-      if (state.tournament.status !== "running") {
-        state.tournament.status = "running";
-        state.settings.firebaseAutoSave = true;
-        activateAutoLiveSession(true);
-        state.tournament.lockedParticipants = state.inputText;
-        state.tournament.lockedSettings = {
-          matchMode: state.settings.matchMode,
-          laneCount: state.settings.laneCount
-        };
-        createAutoSnapshot("대회 시작");
-        logTournamentAction("대회 시작", state.tournament.name || "");
-      }
-
-      const players = getEligibleParticipants();
-      const error = validateStart(players, "예선");
-      if (error) return showError(error);
-
+    function startAllFirstStages() {
       state.qualifierRounds.forEach(round => {
         round.stagePlan = [];
         round.stages = [];
@@ -2662,10 +2619,48 @@ function setBroadcastStage(roundIndex, stageIndex) {
       return `<section class="card emergency-adjust-card-v99"><h2>참가자 조정</h2><div class="emergency-adjust-grid-v99"><div><label>추가 선수명</label><input class="mini-input" id="emergencyAddName" placeholder="현장 추가 선수" /></div><div><label for="emergencyAddTeam">팀명</label><input class="mini-input" id="emergencyAddTeam" placeholder="선택" /></div></div><button class="primary" style="width:100%; margin-top:8px;" onclick="emergencyAddParticipant()">경기 명단에 추가</button><div style="margin-top:12px;"><label>제외 선수</label><select class="mini-input" id="emergencyWithdrawPlayer"><option value="">선수 선택</option>${options}</select></div><button class="danger" style="width:100%; margin-top:8px;" onclick="emergencyWithdrawParticipant()">이후 경기에서 제외</button>${withdrawn.size ? `<p class="hint" style="margin-top:8px;">제외 처리: ${Array.from(withdrawn).length}명</p>` : ""}</section>`;
     }
 
+    const pageClassBySurface = {
+      operator: "ui-page-operator",
+      "player-management": "ui-page-db",
+      "admin-accounts": "ui-page-admin",
+      "admin-matches": "ui-page-admin",
+      dashboard: "ui-page-dashboard",
+      "live-lobby": "ui-page-live-lobby",
+      "mobile-live": "ui-page-mobile-live",
+      "tv-live": "ui-page-tv-live",
+      login: "ui-page-login",
+      restricted: "ui-page-restricted",
+      print: "ui-page-print",
+      error: "ui-page-error"
+    };
+
+    const deviceModeClass = { pc: "ui-mode-pc", mobile: "ui-mode-mobile", tv: "ui-mode-tv" };
+    function syncDeviceMode() {
+      const root = document.documentElement;
+      const surface = root.dataset.uiSurface;
+      if (!surface) return;
+      let mode = mobileLayout.matches ? "mobile" : "pc";
+      if (surface === "mobile-live") mode = "mobile";
+      if (surface === "tv-live") mode = "tv";
+      if (surface === "print") mode = "pc";
+      if (root.dataset.uiMode !== mode) {
+        if (root.dataset.uiMode) document.body.classList.remove(deviceModeClass[root.dataset.uiMode]);
+        document.body.classList.add(deviceModeClass[mode]);
+        root.dataset.uiMode = mode;
+      }
+      document.body.classList.toggle("tv-mode", mode === "tv");
+    }
+
     function setUiSurfaceV149(surface) {
-      MINI4WD_SURFACE_CLASSES.forEach(className => document.body.classList.remove(className));
-      if (surface) document.body.classList.add(`surface-${surface}`);
-      document.documentElement.setAttribute("data-ui-surface", surface || "");
+      const root = document.documentElement;
+      if (root.dataset.uiSurface !== surface) {
+        if (root.dataset.uiSurface) document.body.classList.remove("surface-" + root.dataset.uiSurface);
+        if (root.dataset.uiPage) document.body.classList.remove(root.dataset.uiPage);
+        root.dataset.uiSurface = surface;
+        root.dataset.uiPage = pageClassBySurface[surface];
+        document.body.classList.add("surface-" + surface, root.dataset.uiPage);
+      }
+      syncDeviceMode();
     }
 
     let __operatorRenderLiveSyncTimerV269 = null;
@@ -2692,7 +2687,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
       activeTournamentRecovery.schedulePendingRecovery(250);
       setUiSurfaceV149("operator");
       ensureStateDefaults();
-      document.body.classList.remove("tv-mode");
       document.body.classList.remove("live-lobby-page-v89");
       document.body.classList.add("operator-light-page-v95");
       resetMetricCacheV122();
@@ -2704,13 +2698,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
       const finalizedCount = roundCompleteCountV275();
       activeRoundIndex = Math.min(activeRoundIndex, state.qualifierRounds.length - 1);
       const activeRound = state.qualifierRounds[activeRoundIndex];
-      const isMobileOperatorView = (() => {
-        try {
-          if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) return true;
-          if (window.matchMedia && window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return true;
-          return window.innerWidth <= 760;
-        } catch (error) { return false; }
-      })();
+      const isMobileOperatorView = mobileLayout.matches;
       const hasActiveStage = Boolean(activeRound?.stages?.length);
       const shouldOpenSetupPanel = !isMobileOperatorView || (!hasActiveStage && state.tournament.status !== "running");
       const raceFirst = isMobileOperatorView && state.tournament.status === "running" && hasActiveStage
@@ -3274,8 +3262,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
       try {
         ensureStateDefaults();
         if (window.__mini4wdAutoCloseBusyV278) return;
-        const terminalRemoteSyncBlocked = isGenericTerminalRemoteSyncBlockedV278(state);
-        if (!terminalRemoteSyncBlocked) state.updatedAt = firebaseServerNowV279();
         state.activeRoundIndex = activeRoundIndex;
         if (state.tournament?.status === "running") {
           state.settings.firebaseAutoSave = true;
@@ -3284,8 +3270,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
         clearTimeout(renderSaveTimerV122);
         renderSaveTimerV122 = setTimeout(() => {
           try {
-            const payload = exportState();
-            safeSetItem(STORAGE_KEY, JSON.stringify(payload));
+            saveLocalRaceState();
             if (!isGenericTerminalRemoteSyncBlockedV278(state) && ["running", "finished", "archived"].includes(state.tournament?.status || "")) queueFirebaseSave();
           } catch (error) {
             console.warn("v122 render save skipped", error);
@@ -3753,16 +3738,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
           persistCurrentState();
           return Promise.resolve(false);
         }
-        refreshLocalLiveWriteFenceV278(state);
-        state.updatedAt = firebaseServerNowV279();
-        state.activeRoundIndex = activeRoundIndex;
-        if (state.tournament.status === "running") {
-          state.settings.firebaseAutoSave = true;
-          activateAutoLiveSession();
-        }
-        const privateState = exportState();
-        privateState.updatedAt = state.updatedAt;
-        safeSetItem(STORAGE_KEY, JSON.stringify(privateState));
+        const privateState = saveLocalRaceState();
         const db = initFirebase();
         if (!db) return Promise.resolve(false);
         const id = getWritableTournamentIdV278(privateState);
@@ -4102,6 +4078,7 @@ function currentActorLabel() {
           alert("되돌리기 확인 후 서버 상태가 변경되어 적용하지 않았습니다.");
           return;
         }
+        state.updatedAt = Math.max(firebaseServerNowV279(), verifiedRemoteTimestamp + 1);
         persistCurrentState();
         let synced = false;
         try {
@@ -4325,6 +4302,7 @@ function currentActorLabel() {
           return;
         }
       }
+      if (restoresRunningState) state.updatedAt = Math.max(firebaseServerNowV279(), verifiedRemoteTimestamp + 1);
       persistCurrentState();
       if (!restoresRunningState) renderOperator();
       if (restoresRunningState) {
@@ -4548,7 +4526,6 @@ function avoidanceLabel(level) {
         return;
       }
 
-      document.body.classList.add("tv-mode");
       renderTvStage();
     }
 
@@ -4567,7 +4544,6 @@ function avoidanceLabel(level) {
       }
       setUiSurfaceV149("mobile-live");
       resetMetricCacheV122(payload, true);
-      document.body.classList.remove("tv-mode");
       const target = getBroadcastTarget(payload);
       const groups = target?.groups || [];
       const complete = groups.map(group => group.liveComplete ?? groupHasResult(group, { type: target.stageType },
@@ -4740,7 +4716,6 @@ function renderTvStage() {
       setUiSurfaceV149("tv-live");
       resetMetricCacheV122(tvState, true);
       const target = getBroadcastTarget(tvState);
-      document.body.classList.add("tv-mode");
       if (!target) {
         app.innerHTML = `
           <div class="tv-wrap tv90-screen">
@@ -4753,7 +4728,7 @@ function renderTvStage() {
               ${logoMarkup("tv90-logo")}
             </header>
             <section class="tv90-empty-screen"><div><h2>LIVE 대기중</h2><p>운영 화면에서 경기를 시작하면 자동으로 표시됩니다.</p></div></section>
-            <footer class="tv90-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(mini4wdBuildLabel())}</span></footer>
+            <footer class="tv90-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></footer>
           </div>`;
         return;
       }
@@ -4786,7 +4761,7 @@ function renderTvStage() {
             ${currentGroups.map(group => renderTvGroup(group, target.stageType, target.pointTotalsMap, laneCount)).join("")}
           </main>`}
           ${renderTvPointLeaders(target)}
-          <footer class="tv90-foot"><span>${escapeHtml(laneCount)} LANE · ${escapeHtml((target.groups || []).length)} GROUPS · LIVE 자동 송출</span><span>${escapeHtml(mini4wdBuildLabel())}</span></footer>
+          <footer class="tv90-foot"><span>${escapeHtml(laneCount)} LANE · ${escapeHtml((target.groups || []).length)} GROUPS · LIVE 자동 송출</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></footer>
         </div>`;
     }
 
@@ -5134,6 +5109,39 @@ function openPrintView() {
       window.open(`${location.origin}${location.pathname}#view=print`, "_blank", "noopener,noreferrer");
     }
 
+    let spreadsheetLoad;
+    function loadSpreadsheet() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (!spreadsheetLoad) {
+        spreadsheetLoad = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          script.crossOrigin = "anonymous";
+          const failed = () => {
+            script.remove();
+            reject(new Error("엑셀 도구를 불러올 수 없습니다."));
+          };
+          script.onload = () => window.XLSX ? resolve(window.XLSX) : failed();
+          script.onerror = failed;
+          document.head.append(script);
+        }).finally(() => { spreadsheetLoad = null; });
+      }
+      return spreadsheetLoad;
+    }
+
+    async function saveSpreadsheet(rows, sheetName, filename, widths) {
+      const xlsx = await loadSpreadsheet().catch(() => null);
+      if (!xlsx) {
+        downloadTextFile(filename + ".csv", toCsv(rows));
+        return;
+      }
+      const book = xlsx.utils.book_new();
+      const sheet = xlsx.utils.aoa_to_sheet(rows);
+      if (widths) sheet["!cols"] = widths.map(wch => ({ wch }));
+      xlsx.utils.book_append_sheet(book, sheet, sheetName);
+      xlsx.writeFile(book, filename + ".xlsx");
+    }
+
     function exportPrintExcel() {
       let payload = null;
       try {
@@ -5169,22 +5177,11 @@ function openPrintView() {
         });
       });
 
-      const filename = `print_bracket_${Date.now()}.xlsx`;
-
-      if (window.XLSX) {
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        ws["!cols"] = [{ wch: 12 }, { wch: 12 }, { wch: 28 }];
-        XLSX.utils.book_append_sheet(wb, ws, "출력용대진표");
-        XLSX.writeFile(wb, filename);
-      } else {
-        downloadTextFile(filename.replace(".xlsx", ".csv"), toCsv(rows));
-      }
+      return saveSpreadsheet(rows, "출력용대진표", "print_bracket_" + Date.now(), [12, 12, 28]);
     }
 
     function renderPrintView() {
       setUiSurfaceV149("print");
-      document.body.classList.remove("tv-mode");
       document.body.classList.remove("operator-light-page-v95");
       let payload = null;
       try {
@@ -5378,7 +5375,6 @@ function parseBooleanCell(value, defaultValue = false) {
             initialResolved = true;
             resolve(true);
           } else {
-            applyResponsiveUxModeV83();
             if (!document.body.classList.contains("tv-mode") && !isPublicViewerRoute()) setTimeout(() => bootV33().catch(console.warn), 0);
           }
         });
@@ -5631,7 +5627,6 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function renderLoginPage(message = "") {
       setUiSurfaceV149("login");
-      document.body.classList.remove("tv-mode");
       app.innerHTML = `<main class="entry-page">
         <section class="entry-live">
           <div class="entry-brand">MINI4WD TOURNAMENT MAKER</div>
@@ -5665,7 +5660,6 @@ function parseBooleanCell(value, defaultValue = false) {
         currentUserProfile = currentAuthUser ? await loadUserProfile(currentAuthUser) : null;
         firebaseAuthReadyPromise = null;
         location.hash = "";
-        applyResponsiveUxModeV83();
         await bootV33();
       } catch (error) {
         alert(`로그인 실패: ${error.message || error}`);
@@ -5705,13 +5699,11 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function renderPendingPage() {
       setUiSurfaceV149("restricted");
-      document.body.classList.remove("tv-mode");
       app.innerHTML = `<div class="wrap app-shell-v212 auth-shell-v212">${renderPageNav()}<section class="card auth-card ui-panel-v212"><h2>승인 대기</h2><p class="hint">관리자 승인이 필요합니다.</p><p class="privacy-note">계정: ${escapeHtml(currentAuthUser?.email || "")}<br>신청 경기장: ${escapeHtml(currentUserProfile?.venueName || "")}</p><button class="ghost" onclick="logoutUser()">로그아웃</button></section></div>`;
     }
 
     function renderRestrictedPage(title = "권한 없음", message = "접근 권한이 없습니다.") {
       setUiSurfaceV149("restricted");
-      document.body.classList.remove("tv-mode");
       app.innerHTML = `<div class="wrap app-shell-v212 auth-shell-v212">${renderPageNav()}<section class="card auth-card ui-panel-v212"><h2>${escapeHtml(title)}</h2><p class="hint">${escapeHtml(message)}</p><div class="section-toolbar"><button class="ghost" onclick="goHome()">운영 홈</button>${canViewDashboard() ? `<button class="ghost" onclick="openDashboardPage()">기록</button>` : ``}${canOperate() ? `<button class="ghost" onclick="location.hash='view=db'; renderDbPage();">선수 명단</button>` : ``}</div></section></div>`;
     }
 
@@ -5777,7 +5769,6 @@ function parseBooleanCell(value, defaultValue = false) {
     function renderAdminPage() {
       setUiSurfaceV149("admin-accounts");
       if (!isAdminUser()) return renderLoginPage("관리자 권한이 필요합니다.");
-      document.body.classList.remove("tv-mode");
       app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "계정 · 경기장 관리", description: "경기장 계정 승인과 화면 접근 권한을 관리합니다." })}${renderAdminUnifiedToolbarV145("users")}<section class="card ui-panel-v212 admin-list-card-v186"><h2>불러오는 중</h2></section></div>`;
       const db = initFirebase();
       if (!db) return;
@@ -5808,8 +5799,8 @@ function parseBooleanCell(value, defaultValue = false) {
         const tableRows = rows.map(([uid, p]) => {
           const status = adminStatusToneV186(p);
           return `<tr class="admin-account-row-v186 tone-${escapeAttr(status.tone)}"><td data-label="계정" class="admin-primary-cell-v177">${renderAdminAccountCellV205(p)}</td><td data-label="상태"><span class="admin-status-text-v177 admin-status-v186 tone-${escapeAttr(status.tone)}">${escapeHtml(status.label)}</span></td><td data-label="권한" class="admin-permission-cell-v204">${renderPermissionCell(p, uid)}</td></tr>`;
-        }).join("") || `<tr class="admin-empty-row-v177"><td colspan="3">사용자가 없습니다.</td></tr>`;
-        app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "계정 · 경기장 관리" })}${renderAdminUnifiedToolbarV145("users")}<main class="ui-workspace-v212 admin-workspace-v212">${overviewHtml}<section class="card ui-panel-v212 admin-list-card-v186"><div class="admin-list-head-v186"><div><h2>경기장 계정 리스트</h2></div><span class="pill">${rows.length}개 계정</span></div><div class="roster-table-wrap admin-table-wrap-v177"><table class="admin-table admin-table-v186 admin-account-table-v204"><thead><tr><th>계정</th><th>상태</th><th>권한</th></tr></thead><tbody>${tableRows}</tbody></table></div><p class="privacy-note admin-list-note-v177">현재 권한 칩을 누르면 해당 계정의 권한이 바로 반영됩니다.</p></section></main><div class="admin-build-mark">${escapeHtml(mini4wdBuildLabel())}</div></div>`;
+        }).join("") || `<tr class="admin-empty-row-v177"><td colspan="3" data-label="계정">사용자가 없습니다.</td></tr>`;
+        app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "계정 · 경기장 관리" })}${renderAdminUnifiedToolbarV145("users")}<main class="ui-workspace-v212 admin-workspace-v212">${overviewHtml}<section class="card ui-panel-v212 admin-list-card-v186"><div class="admin-list-head-v186"><div><h2>경기장 계정 리스트</h2></div><span class="pill">${rows.length}개 계정</span></div><div class="roster-table-wrap admin-table-wrap-v177"><table class="admin-table admin-table-v186 admin-account-table-v204"><thead><tr><th>계정</th><th>상태</th><th>권한</th></tr></thead><tbody>${tableRows}</tbody></table></div><p class="privacy-note admin-list-note-v177">현재 권한 칩을 누르면 해당 계정의 권한이 바로 반영됩니다.</p></section></main><div class="admin-build-mark">${escapeHtml(MINI4WD_BUILD.label)}</div></div>`;
       }).catch(error => isCurrent() && alert(`사용자 목록 로드 실패: ${error.message || error}`));
     }
 
@@ -5826,7 +5817,6 @@ function parseBooleanCell(value, defaultValue = false) {
     function renderAdminMatchDataPage() {
       setUiSurfaceV149("admin-matches");
       if (!isAdminUser()) return renderLoginPage("관리자 권한이 필요합니다.");
-      document.body.classList.remove("tv-mode");
       location.hash = "view=admin-matches";
       app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "대회 기록 관리", description: "전 경기장의 저장된 대회 기록을 불러오는 중입니다." })}${renderAdminUnifiedToolbarV145("matches")}<section class="card ui-panel-v212 admin-list-card-v186"><h2>불러오는 중</h2></section></div>`;
       const db = initFirebase();
@@ -5876,8 +5866,8 @@ function parseBooleanCell(value, defaultValue = false) {
               <td data-label="관리" class="admin-action-cell-v177"><button type="button" class="danger" data-app-action="delete-admin-tournament-record" data-record-id="${escapeAttr(record.id)}" data-venue-id="${escapeAttr(record.venueId || "")}">삭제</button></td>
             </tr>`;
           }).join("")
-        : `<tr class="admin-empty-row-v177"><td colspan="6">저장된 경기 기록이 없습니다.</td></tr>`;
-      app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "대회 기록 관리", description: "전 경기장의 저장된 대회 기록을 조회하고 정리합니다.", stats: [{ label: "대회 기록", value: `${list.length}건` }, { label: "경기장", value: `${venueCount}곳` }, { label: "클래스", value: `${classCount}개` }, { label: "기록행", value: `${rowTotal}행` }] })}${renderAdminUnifiedToolbarV145("matches")}<main class="ui-workspace-v212 admin-workspace-v212">${overviewHtml}<section class="card ui-panel-v212 admin-list-card-v186"><div class="admin-list-head-v186"><div><h2>대회 기록 리스트</h2><p class="meta">기록행 수와 저장 시각을 기준으로 기록을 정리합니다.</p></div><span class="pill">${list.length}건</span></div><div class="roster-table-wrap admin-table-wrap-v177"><table class="admin-table admin-table-v186"><thead><tr><th>대회</th><th>경기장</th><th>클래스</th><th>저장 시각</th><th style="text-align:right;">기록행</th><th>관리</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="privacy-note admin-list-note-v177">삭제 시 관리자 보관 기록(privateResultLogs), 공개 기록(publicHistory), 로컬 기록에서 함께 제거됩니다. 되돌릴 수 없습니다.</p></section></main><div class="admin-build-mark">${escapeHtml(mini4wdBuildLabel())}</div></div>`;
+        : `<tr class="admin-empty-row-v177"><td colspan="6" data-label="대회">저장된 경기 기록이 없습니다.</td></tr>`;
+      app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "대회 기록 관리", description: "전 경기장의 저장된 대회 기록을 조회하고 정리합니다.", stats: [{ label: "대회 기록", value: `${list.length}건` }, { label: "경기장", value: `${venueCount}곳` }, { label: "클래스", value: `${classCount}개` }, { label: "기록행", value: `${rowTotal}행` }] })}${renderAdminUnifiedToolbarV145("matches")}<main class="ui-workspace-v212 admin-workspace-v212">${overviewHtml}<section class="card ui-panel-v212 admin-list-card-v186"><div class="admin-list-head-v186"><div><h2>대회 기록 리스트</h2><p class="meta">기록행 수와 저장 시각을 기준으로 기록을 정리합니다.</p></div><span class="pill">${list.length}건</span></div><div class="roster-table-wrap admin-table-wrap-v177"><table class="admin-table admin-table-v186"><thead><tr><th>대회</th><th>경기장</th><th>클래스</th><th>저장 시각</th><th style="text-align:right;">기록행</th><th>관리</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="privacy-note admin-list-note-v177">삭제 시 관리자 보관 기록(privateResultLogs), 공개 기록(publicHistory), 로컬 기록에서 함께 제거됩니다. 되돌릴 수 없습니다.</p></section></main><div class="admin-build-mark">${escapeHtml(MINI4WD_BUILD.label)}</div></div>`;
     }
 
     async function deleteAdminTournamentRecord(id, venueId) {
@@ -6205,45 +6195,75 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function downloadRosterTemplate() {
       const rows = [["실명", "연락처", "닉네임", "팀명", "메모", "활성여부", "즐겨찾기"], ["김철수", "", "마이", "GEEKS", "연락처는 선택값", "TRUE", "TRUE"]];
-      if (window.XLSX) { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); XLSX.utils.book_append_sheet(wb, ws, "선수등록양식"); XLSX.writeFile(wb, "mini4wd_player_upload_template.xlsx"); }
-      else downloadTextFile("mini4wd_player_upload_template.csv", toCsv(rows));
+      return saveSpreadsheet(rows, "선수등록양식", "mini4wd_player_upload_template");
     }
 
-    function importRosterExcel(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const ext = file.name.split(".").pop().toLowerCase();
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          let rows = [];
-          if ((ext === "xlsx" || ext === "xls") && window.XLSX) {
-            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-            rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-          } else {
-            const lines = e.target.result.split(/\r?\n/).filter(Boolean);
-            const headers = lines.shift().split(/,|\t/).map(h => h.replace(/^"|"$/g, "").trim());
-            rows = lines.map(line => { const cells = line.split(/,|\t/).map(cell => cell.replace(/^"|"$/g, "").trim()); const obj = {}; headers.forEach((h,i) => obj[h] = cells[i] || ""); return obj; });
+    function parseRosterText(text, delimiter) {
+      const rows = [];
+      let headers, row = [], field = "", quoted = false;
+      for (let i = 0; i <= text.length; i++) {
+        const ch = text[i];
+        if (ch === undefined || (!quoted && (ch === "\r" || ch === "\n"))) {
+          if (quoted) throw new Error("닫히지 않은 따옴표");
+          row.push(field.trim());
+          if (row.some(Boolean)) {
+            if (!headers) headers = row;
+            else rows.push(Object.fromEntries(headers.map((key, index) => [key, row[index] || ""])));
           }
-          const current = loadRoster();
-          const imported = [];
-          rows.forEach(row => {
-            const realName = String(row["실명"] || row["realName"] || "").trim();
-            const contact = String(row["연락처"] || row["contact"] || "").trim();
-            const nickname = String(row["닉네임"] || row["nickname"] || row["선수명"] || row["name"] || "").trim();
-            if (!nickname) return;
-            const team = String(row["팀명"] || row["team"] || "").trim();
-            const draft = { realName, contact, nickname, team };
-            if (current.concat(imported).some(player => isPossibleRosterDuplicate(player, draft))) return;
-            imported.push(normalizeRosterPlayer({ id: rosterIdentityId(realName, contact, nickname, team), realName, contact, nickname, team, memo: String(row["메모"] || row["memo"] || "").trim(), active: parseBooleanCell(row["활성여부"], true), favorite: parseBooleanCell(row["즐겨찾기"], false), createdAt: new Date().toISOString() }));
-          });
-          if (!imported.length) { event.target.value = ""; return alert("추가할 선수가 없습니다. 닉네임/선수명이 필요합니다."); }
-          saveRoster([...current, ...imported]);
-          event.target.value = "";
-          renderDbPage();
-        } catch (error) { alert("업로드 파일을 읽는 중 오류가 발생했습니다."); event.target.value = ""; }
-      };
-      if (ext === "xlsx" || ext === "xls") reader.readAsArrayBuffer(file); else reader.readAsText(file, "utf-8");
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row = [];
+          field = "";
+        } else if (ch === '"' && (quoted || !field)) {
+          if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+          else quoted = !quoted;
+        } else if (!quoted && ch === delimiter) {
+          row.push(field.trim());
+          field = "";
+        } else {
+          field += ch;
+        }
+      }
+      return rows;
+    }
+
+    async function importRosterExcel(event) {
+      const input = event.target;
+      const file = input.files?.[0];
+      if (!file) return;
+      const rosterKey = getRosterStorageKey();
+      const userId = currentAuthUser?.uid;
+      const binary = /\.(xlsx|xls)$/i.test(file.name);
+      try {
+        let rows;
+        if (binary) {
+          const xlsx = await loadSpreadsheet();
+          const book = xlsx.read(new Uint8Array(await file.arrayBuffer()), { type: "array" });
+          rows = xlsx.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { defval: "" });
+        } else {
+          rows = parseRosterText(await file.text(), /\.tsv$/i.test(file.name) ? "\t" : ",");
+        }
+        if (getRosterStorageKey() !== rosterKey || currentAuthUser?.uid !== userId ||
+            document.documentElement.dataset.uiSurface !== "player-management") return;
+        const current = loadRoster();
+        const imported = [];
+        rows.forEach(row => {
+          const realName = String(row["실명"] || row["realName"] || "").trim();
+          const contact = String(row["연락처"] || row["contact"] || "").trim();
+          const nickname = String(row["닉네임"] || row["nickname"] || row["선수명"] || row["name"] || "").trim();
+          if (!nickname) return;
+          const team = String(row["팀명"] || row["team"] || "").trim();
+          const draft = { realName, contact, nickname, team };
+          if (current.concat(imported).some(player => isPossibleRosterDuplicate(player, draft))) return;
+          imported.push(normalizeRosterPlayer({ id: rosterIdentityId(realName, contact, nickname, team), realName, contact, nickname, team, memo: String(row["메모"] || row["memo"] || "").trim(), active: parseBooleanCell(row["활성여부"] ?? row["활성"], true), favorite: parseBooleanCell(row["즐겨찾기"], false), createdAt: new Date().toISOString() }));
+        });
+        if (!imported.length) return alert("추가할 선수가 없습니다. 닉네임/선수명이 필요합니다.");
+        saveRoster([...current, ...imported]);
+        renderDbPage();
+      } catch (error) {
+        alert(binary ? "엑셀 파일을 열 수 없습니다. 네트워크와 파일을 확인한 뒤 다시 선택하세요." : "업로드 파일을 읽는 중 오류가 발생했습니다.");
+      } finally {
+        input.value = "";
+      }
     }
 
     function registeredVenueOptions(selectedVenueId = currentVenueId(), selectedVenueName = currentVenueName()) {
@@ -6314,7 +6334,6 @@ function parseBooleanCell(value, defaultValue = false) {
     function renderDbPage(update = "page") {
       setUiSurfaceV149("player-management");
       if (!canOperate()) return renderLoginPage("선수 명단은 경기장 계정 또는 관리자만 사용할 수 있습니다.");
-      document.body.classList.remove("tv-mode");
       document.body.classList.add("db-light-page-v96");
       if (update === "page") requestRosterCloudLoad();
       const roster = loadRoster();
@@ -6359,7 +6378,7 @@ function parseBooleanCell(value, defaultValue = false) {
             </section>
 
             <section class="card ui-panel-v212 selected-box db-selected-card-v121"><div class="db-panel-title"><h2>참가자 선택</h2><span class="pill"><span id="selectedCount">0</span>명 선택</span></div><div class="db-actions db-selected-actions-v121" style="margin-bottom:10px;"><button class="ghost" onclick="selectRecentPlayers()">최근 참가자</button><button class="ghost" onclick="selectFavoritePlayers()">즐겨찾기</button><button class="ghost" onclick="clearSelectedPlayers()">선택 해제</button></div><div id="selectedPreview" class="finalist-grid selected-preview-v145"></div><button class="primary db-primary-action-v121" onclick="applySelectedPlayersToTournament()">선택 선수로 대진 생성 준비</button></section>
-          </aside><main class="db-player-main-v99"><section class="card ui-panel-v212 db-roster-list-card-v98 db-roster-list-card-v99"><div class="db-panel-title"><div><h2>선수 명부</h2><div class="meta">총 ${roster.length}명 · 표시 ${filtered.length}명</div></div><div class="db-actions db-filter-actions"><input class="mini-input" aria-label="선수 명단 검색" placeholder="검색(이름/팀/경기장)" value="${escapeHtml(dbSearchText)}" oninput="setDbSearch(this.value)"  /><select aria-label="팀 필터" onchange="setDbTeamFilter(this.value)" ><option value="전체">전체 팀</option>${teams.map(team => `<option value="${escapeHtml(team)}" ${team === dbTeamFilter ? "selected" : ""}>${escapeHtml(team)}</option>`).join("")}</select><select aria-label="선수 상태 필터" onchange="setDbStatusFilter(this.value)" >${["전체", "활성", "비활성", "즐겨찾기", "연락처 있음", "연락처 없음"].map(value => `<option value="${value}" ${value === dbStatusFilter ? "selected" : ""}>${value}</option>`).join("")}</select></div></div><div class="db-stat-grid"><div class="db-stat"><small>전체 선수</small><strong>${roster.length}</strong></div><div class="db-stat"><small>활성 선수</small><strong>${activeCount}</strong></div><div class="db-stat"><small>즐겨찾기</small><strong>${favoriteCount}</strong></div><div class="db-stat"><small>연락처 미등록</small><strong>${missingContactCount}</strong></div></div><div class="db-bulk-toolbar"><div><label class="db-checkline"><input type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /> 일괄 선택</label><span class="hint db-bulk-count-v130">${filtered.length}명 · 선택 ${visibleSelectedCount}명</span></div><div class="db-bulk-buttons"><button class="ghost" onclick="selectVisiblePlayers()">전체 선택</button><button class="ghost" onclick="deselectVisiblePlayers()">선택 해제</button><button class="ghost" onclick="selectAllActivePlayers()">활성 선수만 선택</button>${dbSortButton("realName", "실명")}${dbSortButton("nickname", "닉네임")}${dbSortButton("team", "팀명")}${isAdminUser() ? dbSortButton("venue", "경기장") : ""}${dbSortButton("createdAt", "등록일")}</div></div><div class="roster-table-wrap db-roster-scroll-v99"><table class="roster-table roster-table-v121 ${isAdminUser() ? "roster-table-admin-v203" : "roster-table-venue-v203"}"><thead><tr><th><input aria-label="표시된 활성 선수 일괄 선택" type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /></th><th>★</th>${isAdminUser() ? `<th><button class="ghost table-sort-btn" onclick="setDbSort('venue')">경기장${dbSortField === "venue" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th>` : ""}<th><button class="ghost table-sort-btn" onclick="setDbSort('realName')">실명${dbSortField === "realName" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('nickname')">닉네임${dbSortField === "nickname" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('team')">팀명${dbSortField === "team" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th>연락처</th><th>메모</th><th>상태&관리</th></tr></thead><tbody>${filtered.map(player => renderRosterRow(player)).join("") || `<tr><td colspan="${rosterColspan}"><div class="db-empty">${roster.length ? "조건에 맞는 선수가 없습니다." : "등록된 선수가 없습니다."}</div></td></tr>`}</tbody></table></div></section></main></div></div>`;
+          </aside><main class="db-player-main-v99"><section class="card ui-panel-v212 db-roster-list-card-v98 db-roster-list-card-v99"><div class="db-panel-title"><div><h2>선수 명부</h2><div class="meta">총 ${roster.length}명 · 표시 ${filtered.length}명</div></div><div class="db-actions db-filter-actions"><input class="mini-input" aria-label="선수 명단 검색" placeholder="검색(이름/팀/경기장)" value="${escapeHtml(dbSearchText)}" oninput="setDbSearch(this.value)"  /><select aria-label="팀 필터" onchange="setDbTeamFilter(this.value)" ><option value="전체">전체 팀</option>${teams.map(team => `<option value="${escapeHtml(team)}" ${team === dbTeamFilter ? "selected" : ""}>${escapeHtml(team)}</option>`).join("")}</select><select aria-label="선수 상태 필터" onchange="setDbStatusFilter(this.value)" >${["전체", "활성", "비활성", "즐겨찾기", "연락처 있음", "연락처 없음"].map(value => `<option value="${value}" ${value === dbStatusFilter ? "selected" : ""}>${value}</option>`).join("")}</select></div></div><div class="db-stat-grid"><div class="db-stat"><small>전체 선수</small><strong>${roster.length}</strong></div><div class="db-stat"><small>활성 선수</small><strong>${activeCount}</strong></div><div class="db-stat"><small>즐겨찾기</small><strong>${favoriteCount}</strong></div><div class="db-stat"><small>연락처 미등록</small><strong>${missingContactCount}</strong></div></div><div class="db-bulk-toolbar"><div><label class="db-checkline"><input type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /> 일괄 선택</label><span class="hint db-bulk-count-v130">${filtered.length}명 · 선택 ${visibleSelectedCount}명</span></div><div class="db-bulk-buttons"><button class="ghost" onclick="selectVisiblePlayers()">전체 선택</button><button class="ghost" onclick="deselectVisiblePlayers()">선택 해제</button><button class="ghost" onclick="selectAllActivePlayers()">활성 선수만 선택</button>${dbSortButton("realName", "실명")}${dbSortButton("nickname", "닉네임")}${dbSortButton("team", "팀명")}${isAdminUser() ? dbSortButton("venue", "경기장") : ""}${dbSortButton("createdAt", "등록일")}</div></div><div class="roster-table-wrap db-roster-scroll-v99"><table class="roster-table roster-table-v121 ${isAdminUser() ? "roster-table-admin-v203" : "roster-table-venue-v203"}"><thead><tr><th><input aria-label="표시된 활성 선수 일괄 선택" type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /></th><th>★</th>${isAdminUser() ? `<th><button class="ghost table-sort-btn" onclick="setDbSort('venue')">경기장${dbSortField === "venue" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th>` : ""}<th><button class="ghost table-sort-btn" onclick="setDbSort('realName')">실명${dbSortField === "realName" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('nickname')">닉네임${dbSortField === "nickname" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('team')">팀명${dbSortField === "team" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th>연락처</th><th>메모</th><th>상태&관리</th></tr></thead><tbody>${filtered.map(player => renderRosterRow(player)).join("") || `<tr><td colspan="${rosterColspan}" data-label="항목"><div class="db-empty">${roster.length ? "조건에 맞는 선수가 없습니다." : "등록된 선수가 없습니다."}</div></td></tr>`}</tbody></table></div></section></main></div></div>`;
       if (update !== "page" && app.querySelector(".db-roster-list-card-v99")) {
         const template = document.createElement("template");
         template.innerHTML = markup;
@@ -7371,7 +7390,6 @@ function exportTournamentCsv() {
       const classStats = summarizeClasses(filtered);
       const stats = analyzeRecords(filtered);
       const venueVisits = analyzePlayerVenueVisits(filtered);
-      document.body.classList.remove("tv-mode");
       const template = document.createElement("template");
       template.innerHTML = `<div class="db-page dashboard-page-v132 app-shell-v212 dashboard-shell-v212">${renderUnifiedPageHeaderV173({ className: "dashboard-titlebar-v132", kicker: "기록 분석", title: "대시보드" })}${currentAuthUser ? accountBadge() : renderPageNav()}<section class="card ui-panel-v212 dashboard-filter-panel-v212"><div class="dashboard-filter"><div><label for="dashboardFrom">시작일</label><input id="dashboardFrom" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.from)}" onchange="dashboardFilter.from=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardTo">종료일</label><input id="dashboardTo" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.to)}" onchange="dashboardFilter.to=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardVenue">경기장</label><select id="dashboardVenue" class="mini-input" onchange="dashboardFilter.venue=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 경기장</option>${venueOptions.map(v => `<option value="${escapeHtml(v.id)}" ${dashboardFilter.venue===v.id || dashboardFilter.venue===v.name || (v.aliases || []).includes(dashboardFilter.venue) || normalizeKey(dashboardFilter.venue)===v.id ? "selected" : ""}>${escapeHtml(v.name)}</option>`).join("")}</select></div><div><label for="dashboardClass">클래스</label><select id="dashboardClass" class="mini-input" onchange="dashboardFilter.raceClass=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 클래스</option>${classes.map(c => `<option value="${escapeHtml(c)}" ${dashboardFilter.raceClass===c?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div><div><label for="dashboardSearch">검색</label><input id="dashboardSearch" class="mini-input" placeholder="대회명/경기장/클래스" value="${escapeHtml(dashboardFilter.keyword)}" oninput="dashboardFilter.keyword=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div></div><div class="dashboard-period-row"><button class="ghost" onclick="setDashboardPeriod('all')">전체 기간</button><button class="ghost" onclick="setDashboardPeriod('month')">이번달</button><button class="ghost" onclick="setDashboardPeriod('30d')">최근 30일</button></div><div class="db-stat-grid" style="margin-top:12px;"><div class="db-stat"><small>대회 기록</small><strong>${filtered.length}</strong></div><div class="db-stat"><small>경기장</small><strong>${new Set(filtered.map(r=>r.venueName||r.venueId)).size}</strong></div><div class="db-stat"><small>선수</small><strong>${stats.players.length}</strong></div></div></section><div class="dashboard-grid ui-workspace-v212 dashboard-workspace-v212"><section class="dashboard-card ui-panel-v212"><h3>클래스별 기록</h3><div class="class-chip-wrap">${classStats.map(item => `<div class="class-chip"><span>${escapeHtml(item.raceClass)}</span><b>${item.count}회</b></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>선수별 경기장 방문</h3>${renderVenueVisitList(venueVisits)}</section><section class="dashboard-card ui-panel-v212"><h3>최다승 선수</h3>${rankList(stats.mostWins, "wins", "승")}</section><section class="dashboard-card ui-panel-v212"><h3>대회 우승 순위</h3>${rankList(stats.mostChampions, "championships", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>패배 횟수</h3>${rankList(stats.mostLosses, "losses", "패")}</section><section class="dashboard-card ui-panel-v212"><h3>참가 횟수 랭킹</h3>${rankList(stats.mostParticipants, "matches", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>포인트전 누적</h3>${rankList(stats.mostPoints, "points", "P")}</section><section class="dashboard-card ui-panel-v212"><h3>선수별 주 사용 레인</h3><div class="rank-list">${stats.oneLane.slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)} · ${p.mainLane}LANE</span><strong>${Math.round(p.laneRate*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>레인별 승률</h3><div class="rank-list">${stats.laneStats.map(l=>`<div class="rank-row"><b>${l.lane}</b><span class="rank-name">${l.matches}경기</span><strong>${l.matches ? Math.round(l.wins/l.matches*100) : 0}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>결승 진출률</h3><div class="rank-list">${stats.players.filter(p=>p.matches).sort((a,b)=>(b.finals/b.matches)-(a.finals/a.matches)).slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)}</span><strong>${Math.round(p.finals/p.matches*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section></div></div>`;
       const dashboardGrid = template.content.querySelector(".dashboard-page-v132 > .dashboard-grid");
@@ -7473,24 +7491,11 @@ function flattenPrivateResultLogs(raw = {}) {
     }
 
 
-    /* v83 responsive UX mode controller */
-    function applyResponsiveUxModeV83() {
-      try {
-        const width = window.innerWidth || document.documentElement.clientWidth || 0;
-        document.body.classList.toggle("ux-mobile", width <= 760);
-        document.body.classList.toggle("ux-tablet", width > 760 && width <= 1180);
-        document.body.classList.toggle("ux-desktop", width > 1180);
-      } catch (error) {}
-    }
-    window.addEventListener("resize", () => requestAnimationFrame(applyResponsiveUxModeV83));
-    window.addEventListener("orientationchange", () => setTimeout(applyResponsiveUxModeV83, 120));
-
     function renderRecoveryError(error, sharedLink = false) {
       const frame = String(error?.stack || "").match(/\/(?:app|race-rules|local-recovery)\.js(?:\?[^():\s]+)?:([0-9]+):/);
       const code = `MTM-${MINI4WD_BUILD.version}-${sharedLink ? "LINK" : "OPEN"}-${frame?.[1] || "0"}`;
       console.error(code, error);
       setUiSurfaceV149("error");
-      document.body.classList.remove("tv-mode");
       let backup = null;
       let confirmedAt = 0;
       if (!isPublicViewerRoute() && currentAuthUser && canOperate() && state?.tournament?.liveId) {
@@ -7551,9 +7556,8 @@ function flattenPrivateResultLogs(raw = {}) {
           restorePersistedStateV95();
           getCurrentTournamentId();
         }
-        applyResponsiveUxModeV83();
         initFirebase();
-        if (view === "tv-live") { setUiSurfaceV149("tv-live"); document.body.classList.add("tv-mode"); app.innerHTML = `<div class="tv-wrap"><div class="tv-empty"><div class="tv-brand-line"><small>MINI4WD TOURNAMENT MAKER</small></div><strong>라이브 연결중</strong></div></div>`; watchFirebaseState("tv-live"); return; }
+        if (view === "tv-live") { setUiSurfaceV149("tv-live"); app.innerHTML = `<div class="tv-wrap"><div class="tv-empty"><div class="tv-brand-line"><small>MINI4WD TOURNAMENT MAKER</small></div><strong>라이브 연결중</strong></div></div>`; watchFirebaseState("tv-live"); return; }
         if (view === "live-list" || view === "live-lobby" || view === "lobby") { renderLiveLobbyPage(); return; }
         if (view === "mobile-live" || view === "live") {
           const params = getHashParams();
@@ -8745,7 +8749,6 @@ function normalizePlayerForFinal(player, extra = {}) {
       const safeView = viewType === "tv-live" ? "tv-live" : "mobile-live";
       if (safeView === "tv-live") {
         setUiSurfaceV149("tv-live");
-        document.body.classList.add("tv-mode");
         app.innerHTML = `<div class="tv-wrap"><div class="tv-empty"><div class="tv-brand-line"><small>MINI4WD TOURNAMENT MAKER</small></div><strong>라이브 연결중</strong></div></div>`;
       }
       const waitingForLive = () => {
@@ -8766,7 +8769,7 @@ function normalizePlayerForFinal(player, extra = {}) {
             renderLiveLobbyPage();
             return;
           }
-          app.innerHTML = `<div class="tv-wrap"><div class="empty"><div><h2>LIVE 대기중</h2><p>현재 송출 중인 경기를 찾지 못했습니다.</p></div></div><div class="tv-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(mini4wdBuildLabel())}</span></div></div>`;
+          app.innerHTML = `<div class="tv-wrap"><div class="empty"><div><h2>LIVE 대기중</h2><p>현재 송출 중인 경기를 찾지 못했습니다.</p></div></div><div class="tv-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></div></div>`;
         })
         .catch(error => {
           if (!waitingForLive()) return;
@@ -8778,7 +8781,6 @@ function normalizePlayerForFinal(player, extra = {}) {
 
 function renderLiveLobbyWithData(tournaments = [], records = [], venues = []) {
       setUiSurfaceV149("live-lobby");
-      document.body.classList.remove("tv-mode");
       document.body.classList.remove("operator-light-page-v95");
       document.body.classList.add("live-lobby-page-v89");
 
@@ -8867,7 +8869,7 @@ function renderLiveLobbyWithData(tournaments = [], records = [], venues = []) {
         <main class="live-grid-v89 ui-workspace-v212 live-lobby-grid-v212" data-v283-visible-slots="${visibleCards.length}" data-v283-total-slots="${cards.length}">${visibleCards.length ? visibleCards.map(({ item, index }) => cardHtml(item, index)).join("") : `<div class="live-empty-note-v89 live-empty-note-v283">현재 표시할 경기장이 없습니다.</div>`}</main>
         ${emptySlotsHtml}
         <section class="live-history-v89 ui-panel-v212 live-history-panel-v212"><h2>최근 경기 히스토리</h2><div class="history-list-v89">${historyHtml || `<div class="live-empty-note-v89">최근 경기 기록이 없습니다.</div>`}</div></section>
-        <footer class="live-footer-v89">${escapeHtml(nowText)} 기준 · ${escapeHtml(mini4wdBuildLabel())}</footer>
+        <footer class="live-footer-v89">${escapeHtml(nowText)} 기준 · ${escapeHtml(MINI4WD_BUILD.label)}</footer>
       </div>`;
     }
 
@@ -8913,7 +8915,6 @@ function stopLiveLobbyRealtimeV50() {
 
     function renderLiveLobbyPage() {
       setUiSurfaceV149("live-lobby");
-      document.body.classList.remove("tv-mode");
       document.body.classList.add("live-lobby-page-v89");
       stopLiveLobbyRealtimeV50();
       app.innerHTML = `<div class="live-lobby-shell-v212 app-shell-v212"><div class="live-loading-v89 ui-panel-v212"><h2>라이브 연결 중</h2><p>경기장 송출 상태를 불러오는 중입니다.</p></div></div>`;
@@ -8980,8 +8981,7 @@ function stopLiveLobbyRealtimeV50() {
         if (received || !currentPublicLiveWatchMatchesRoute()) return;
         if (viewType === "tv-live") {
           setUiSurfaceV149("tv-live");
-          document.body.classList.add("tv-mode");
-          app.innerHTML = `<div class="tv-wrap"><div class="empty"><div><h2>LIVE 대기중</h2><p>해당 경기의 송출 데이터가 아직 없습니다.</p><p>${escapeHtml(tournamentId)}</p></div></div><div class="tv-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(mini4wdBuildLabel())}</span></div></div>`;
+          app.innerHTML = `<div class="tv-wrap"><div class="empty"><div><h2>LIVE 대기중</h2><p>해당 경기의 송출 데이터가 아직 없습니다.</p><p>${escapeHtml(tournamentId)}</p></div></div><div class="tv-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></div></div>`;
         } else {
           renderLiveLobbyPage();
         }
@@ -9007,7 +9007,6 @@ function stopLiveLobbyRealtimeV50() {
         }
         if (viewType === "tv-live") {
           tvState = payload;
-          document.body.classList.add("tv-mode");
           renderTvStage();
           return;
         }
@@ -9056,7 +9055,6 @@ function stopLiveLobbyRealtimeV50() {
         if (!currentAuthUser) return renderLoginPage("대시보드는 로그인 후 이용할 수 있습니다.");
         if (!canViewDashboard()) return renderRestrictedPage("대시보드 권한 없음", "관리자가 대시보드 권한을 부여해야 합니다.");
         if (isAdminUser()) dashboardFilter.venue = "전체";
-        document.body.classList.remove("tv-mode");
         app.innerHTML = `<div class="wrap app-shell-v212 dashboard-shell-v212"><div class="empty ui-panel-v212"><div><h2>대시보드 불러오는 중</h2><p>전체 경기장 데이터를 확인합니다.</p></div></div></div>`;
         const db = initFirebase();
         const local = loadLocalResultLogs();
@@ -9115,7 +9113,6 @@ function stopLiveLobbyRealtimeV50() {
         }
         state.settings.firebaseAutoSave = true;
         activateAutoLiveSession(false);
-        state.updatedAt = firebaseServerNowV279();
         state.activeRoundIndex = activeRoundIndex;
         persistCurrentState();
         queueFirebaseSave();
@@ -9132,7 +9129,6 @@ function stopLiveLobbyRealtimeV50() {
       if (state.tournament.status !== "running") return "";
       state.settings.firebaseAutoSave = true;
       const id = getWritableTournamentIdV278(state) || getCurrentTournamentId();
-      state.updatedAt = firebaseServerNowV279();
       state.activeRoundIndex = activeRoundIndex;
       persistCurrentState();
       try {
@@ -9161,7 +9157,6 @@ function stopLiveLobbyRealtimeV50() {
 
     function renderDashboardErrorV55(message = "대시보드 데이터를 불러오지 못했습니다.") {
       setUiSurfaceV149("dashboard");
-      document.body.classList.remove("tv-mode");
       app.innerHTML = `<div class="wrap app-shell-v212 dashboard-shell-v212"><section class="card auth-card ui-panel-v212"><h2>기록 오류</h2><p class="hint">${escapeHtml(message)}</p><div class="section-toolbar"><button class="ghost" onclick="goBack()">뒤로가기</button><button class="ghost" onclick="goHome()">홈</button><button class="primary" onclick="renderDashboardPage()">다시 불러오기</button></div><p class="privacy-note">로그인 권한과 기록 읽기 설정을 확인하세요.</p></section></div>`;
     }
 
@@ -10460,24 +10455,6 @@ function stopLiveLobbyRealtimeV50() {
           return false;
         }
       }
-      async function ensureNoOtherRunningTournamentV135(){
-        try {
-          if (!state?.tournament || state.tournament.status === "running") return true;
-          const currentId = getCurrentTournamentId();
-          const entries = await fetchActiveTournamentEntriesV135({ closeStale: true });
-          const other = entries.find(entry => !entry.legacyReadOnly && entry.id !== currentId);
-          if (!other) return true;
-          activeListV135 = entries;
-          activeListErrorV135 = "";
-          alert(`이미 진행중인 대회가 있습니다.\n${activeTournamentLabelV135(other)}\n\n먼저 진행중 대회를 불러오거나 종료한 뒤 새 대회를 시작하세요.`);
-          if (typeof renderOperator === "function") renderOperator();
-          return false;
-        } catch (error) {
-          console.warn("v135 active tournament guard failed", error);
-          return true;
-        }
-      }
-
       function setActiveListBusyV153(isBusy, errorMessage = ""){
         activeListLoadingV135 = Boolean(isBusy);
         activeListErrorV135 = errorMessage || "";
@@ -10682,8 +10659,7 @@ function stopLiveLobbyRealtimeV50() {
       return {
         renderBackupPanel,
         checkAutoClose: checkCurrentTournamentAutoCloseV135,
-        schedulePendingRecovery: scheduleRemotePendingRecoveryV278,
-        ensureNoOtherRunningTournament: ensureNoOtherRunningTournamentV135
+        schedulePendingRecovery: scheduleRemotePendingRecoveryV278
       };
     })();
 
@@ -10886,7 +10862,7 @@ function stopLiveLobbyRealtimeV50() {
             : Number(identity.fenceSequence || 0);
           const revision = v278NextMutationRevision();
           const replayId = v278MakeReplayId(revision);
-          const mutationAt = Math.max(firebaseServerNowV279(), baseRemoteUpdatedAt + 1);
+          const mutationAt = Math.max(firebaseServerNowV279(), Number(state.updatedAt || 0) + 1, baseRemoteUpdatedAt + 1);
           state.updatedAt = mutationAt;
           state.activeRoundIndex = activeRoundIndex;
           state.tournament.localMutationRevisionV278 = revision;
@@ -11047,25 +11023,12 @@ function stopLiveLobbyRealtimeV50() {
         conflictPrefix: V278_CONFLICT_BACKUP_PREFIX
       };
 
-      function v104ExportNow(){
-        ensureStateDefaults();
-        refreshLocalLiveWriteFenceV278(state);
-        if (!isGenericTerminalRemoteSyncBlockedV278(state)) state.updatedAt = firebaseServerNowV279();
-        state.activeRoundIndex = activeRoundIndex;
-        if (state.tournament && state.tournament.status === "running") {
-          state.settings.firebaseAutoSave = true;
-          activateAutoLiveSession();
-        }
-        return exportState();
-      }
-
       function v104WriteLocal(reason="auto"){
         if (document.documentElement.dataset.uiSurface === "error") return false;
         try {
           if (isPublicViewerRoute()) return exportState();
-          const payload = v104ExportNow();
-          safeSetItem(STORAGE_KEY, JSON.stringify(payload));
-          safeSetItem("mini4wdTournamentLastSafeStateV95", JSON.stringify(payload));
+          ensureStateDefaults();
+          const payload = saveLocalRaceState(true);
           safeSetItem("mini4wdTournamentLastSafeStateV95Reason", `v104-${reason}`);
           safeSetItem("mini4wdTournamentLastSafeStateV95At", new Date().toISOString());
           return payload;
@@ -11510,7 +11473,7 @@ function stopLiveLobbyRealtimeV50() {
           leaseUntil: now + OPERATION_LEASE_MS_V178,
           clientUpdatedAt: now,
           updatedAt: firebase.database.ServerValue.TIMESTAMP,
-          build: mini4wdBuildLabel()
+          build: MINI4WD_BUILD.label
         };
       }
 
@@ -12381,7 +12344,7 @@ function stopLiveLobbyRealtimeV50() {
             reason,
             clientUpdatedAt: now,
             updatedAt: firebase.database.ServerValue.TIMESTAMP,
-            build: mini4wdBuildLabel()
+            build: MINI4WD_BUILD.label
           };
           try {
             const ref = db.ref(path);
@@ -12910,150 +12873,17 @@ function stopLiveLobbyRealtimeV50() {
       };
     })();
 
-    /* v124 device UI audit runtime: apply mode immediately and after all render mutations */
-    (function installDeviceUiModeRuntime(){
-      if (window.__mini4wdDeviceUiModeRuntimeInstalled) return;
-      window.__mini4wdDeviceUiModeRuntimeInstalled = true;
-      const MODE_CLASSES = ["ui-mode-pc", "ui-mode-mobile", "ui-mode-tv"];
-      const PAGE_CLASSES = Array.from(MINI4WD_PAGE_CLASSES);
-      let pending = 0;
-
-      function hashViewV124(){
-        try { return (getHashParams().get("view") || "operator").trim(); }
-        catch (error) { return "operator"; }
-      }
-      function isMobileViewportV124(){
-        try {
-          if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) return true;
-          if (window.matchMedia && window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return true;
-          return window.innerWidth <= 760;
-        } catch (error) { return false; }
-      }
-      function pageClassV124(view){
-        const surface = document.documentElement.getAttribute("data-ui-surface") || "";
-        if (surface === "operator") return "ui-page-operator";
-        if (surface === "player-management") return "ui-page-db";
-        if (surface === "admin-accounts" || surface === "admin-matches") return "ui-page-admin";
-        if (surface === "dashboard") return "ui-page-dashboard";
-        if (surface === "live-lobby") return "ui-page-live-lobby";
-        if (surface === "mobile-live") return "ui-page-mobile-live";
-        if (surface === "tv-live") return "ui-page-tv-live";
-        if (surface === "login") return "ui-page-login";
-        if (surface === "restricted") return "ui-page-restricted";
-        if (surface === "print") return "ui-page-print";
-        if (surface === "error") return "ui-page-error";
-        if (view === "db") return "ui-page-db";
-        if (view === "admin") return "ui-page-admin";
-        if (view === "admin-matches") return "ui-page-admin";
-        if (view === "dashboard") return "ui-page-dashboard";
-        if (view === "live-lobby" || view === "live-list" || view === "lobby") return "ui-page-live-lobby";
-        if (view === "mobile" || view === "mobile-live" || view === "live") return "ui-page-mobile-live";
-        if (view === "tv" || view === "tv-live") return "ui-page-tv-live";
-        if (view === "print") return "ui-page-print";
-        if (view === "login") return "ui-page-login";
-        return "ui-page-operator";
-      }
-      function modeV124(view){
-        const surface = document.documentElement.getAttribute("data-ui-surface") || "";
-        if (surface === "tv-live") return "tv";
-        if (surface === "mobile-live") return "mobile";
-        if (surface === "print") return "pc";
-        if (surface) return isMobileViewportV124() ? "mobile" : "pc";
-        if (view === "tv" || view === "tv-live") return "tv";
-        if (view === "mobile" || view === "mobile-live" || view === "live") return "mobile";
-        return isMobileViewportV124() ? "mobile" : "pc";
-      }
-      function stampTableLabelsV124(root){
-        try {
-          (root || document).querySelectorAll("table.roster-table, table.admin-table").forEach(table => {
-            const headers = Array.from(table.querySelectorAll("thead th")).map(th => (th.textContent || "").replace(/▲|▼/g, "").trim() || "항목");
-            table.querySelectorAll("tbody tr").forEach(row => {
-              Array.from(row.children).forEach((cell, idx) => {
-                if (!cell.getAttribute("data-label")) cell.setAttribute("data-label", headers[idx] || "항목");
-              });
-            });
-          });
-        } catch (error) {}
-      }
-      function applyV124(){
-        try {
-          const view = hashViewV124();
-          const mode = modeV124(view);
-          const page = pageClassV124(view);
-          MODE_CLASSES.forEach(cls => document.body.classList.remove(cls));
-          PAGE_CLASSES.forEach(cls => document.body.classList.remove(cls));
-          document.body.classList.add(`ui-mode-${mode}`, page);
-          if (mode === "tv") document.body.classList.add("tv-mode");
-          else document.body.classList.remove("tv-mode");
-          document.documentElement.setAttribute("data-ui-mode", mode);
-          document.documentElement.setAttribute("data-ui-page", page);
-          stampTableLabelsV124(document);
-        } catch (error) { console.warn("v124 UI mode apply failed", error); }
-      }
-      function scheduleV124(){
-        clearTimeout(pending);
-        pending = setTimeout(applyV124, 0);
-      }
-      window.applyDeviceUiModeV124 = applyV124;
-      window.addEventListener("resize", () => setTimeout(applyV124, 80));
-      window.addEventListener("orientationchange", () => setTimeout(applyV124, 160));
-      window.addEventListener("hashchange", () => setTimeout(applyV124, 0));
-      try {
-        new MutationObserver(scheduleV124).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
-      } catch (error) {}
-      applyV124();
-      setTimeout(applyV124, 0);
-      setTimeout(applyV124, 250);
-    })();
-
-    /* v171: route hash refresh for LIVE viewer transitions */
-    (function installLiveRouteRefreshRuntime(){
-      if (window.__mini4wdLiveRouteRefreshRuntimeInstalled) return;
-      window.__mini4wdLiveRouteRefreshRuntimeInstalled = true;
-      let routeTimer = null;
-      window.addEventListener("hashchange", () => {
-        clearTimeout(routeTimer);
-        routeTimer = setTimeout(() => {
-          try {
-            if (typeof bootV33 === "function") bootV33().catch(error => console.warn("v171 route refresh failed", error));
-          } catch (error) {
-            console.warn("v171 route refresh failed", error);
-          }
-        }, 0);
-      });
-    })();
-
-    try {
-      const currentReleaseVersion = Number(MINI4WD_BUILD.version || 0) || 0;
-      document.documentElement.setAttribute("data-release-version", String(currentReleaseVersion));
-      document.documentElement.setAttribute("data-release-label", mini4wdBuildLabel());
-      window.__mini4wdCurrentRelease = {
-        build: mini4wdBuildLabel(),
-        version: currentReleaseVersion,
-        rulesChanged: Boolean(MINI4WD_BUILD.rulesChanged),
-        surfaces: Array.from(MINI4WD_SURFACES),
-        activeRuntime: [
-          "public-live-sanitized-state",
-          "firebase-save-batching",
-          "active-tournament-recovery",
-          "operator-session-lease",
-          "same-tab-live-route-guard",
-          "mobile-operator-undo-v266",
-          "bracket-advancement-guards-v280",
-          "operation-lease-single-authority-v281",
-          "draft-auto-operation-lease-v282",
-          "live-lobby-usability-v283"
-        ],
-        removedLegacyRuntime: [
-          "manual-live-session-stubs",
-          "snapshot-share-url-helpers",
-          "retired-tv-player-renderer",
-          "retired-mobile-readonly-renderer",
-          "historical-release-marker-chain"
-        ]
-      };
-    } catch (error) {
-      console.warn("current release state init failed", error);
+    mobileLayout.addEventListener("change", syncDeviceMode);
+    function syncDesktopLayout() {
+      document.body.classList.toggle("ux-desktop", desktopLayout.matches);
     }
+    desktopLayout.addEventListener("change", syncDesktopLayout);
+    syncDesktopLayout();
+
+    let routeRefreshTimer;
+    window.addEventListener("hashchange", () => {
+      clearTimeout(routeRefreshTimer);
+      routeRefreshTimer = setTimeout(() => bootV33().catch(console.warn), 0);
+    });
 
     bootV33();

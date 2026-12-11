@@ -14,7 +14,7 @@ const scripts = [
   ["src/app.js", "app"]
 ];
 const assets = [
-  "index.html", "og-image.png", "page-logo.png",
+  "index.html", "og-image.png",
   ...scripts.map(([file]) => file),
   ...require("./style-sources.cjs").map(([file]) => file)
 ];
@@ -27,7 +27,7 @@ function checkDirectory(directory, prefix = "") {
     if (entry.isDirectory() && assets.some(file => file.startsWith(name + "/"))) {
       checkDirectory(path.join(directory, entry.name), name + "/");
     } else if (!entry.isFile() || !assets.includes(name)) {
-      throw new Error(`Unexpected file in hosting output: ${name}`);
+      throw new Error(`Unexpected file in hosting output: ${name}. Move it out of ${publicDir} and rebuild.`);
     }
   }
 }

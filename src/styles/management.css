@@ -220,10 +220,7 @@ body:not(.tv-mode) .roster-table th {
     padding: 10px !important;
   }
 
-  .admin-light-page .header,
-  .admin-light-page .account-strip,
-  .admin-light-page .toolbar,
-  .admin-light-page .card {
+  .admin-light-page :is(.header, .account-strip, .toolbar, .card) {
     border-radius: 16px !important;
   }
 
@@ -330,9 +327,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-scroll-v99::-webkit-s
   border: 2px solid var(--c-surface2);
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98 > .db-panel-title,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98 > .db-stat-grid,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98 > .db-bulk-toolbar {
+body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98 > :is(.db-panel-title, .db-stat-grid, .db-bulk-toolbar) {
   flex: 0 0 auto !important;
   margin: 0 !important;
 }
@@ -712,8 +707,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     padding: 8px 10px !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-roster-list-card-v98, .db-roster-list-card-v99) {
     padding: 9px !important;
     overflow: hidden !important;
   }
@@ -733,8 +727,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     width: 100% !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-filter-actions input,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-filter-actions select {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-filter-actions :is(input, select) {
     width: 100% !important;
     height: 28px !important;
     min-height: 28px !important;
@@ -807,8 +800,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     white-space: nowrap !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-wrap,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-scroll-v99 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table-wrap, .db-roster-scroll-v99) {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -822,8 +814,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     padding: 0 !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table, .roster-table-v121) {
     display: table !important;
     border-collapse: collapse !important;
     border-spacing: 0 !important;
@@ -849,10 +840,8 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     box-shadow: none !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table th,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table td,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table :is(th, td),
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(th, td) {
     display: table-cell !important;
     width: auto !important;
     min-width: 0 !important;
@@ -883,8 +872,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
 
   body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table .mini-input,
   body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 .mini-input,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-venue-select-v121,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-action-select-v121 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-venue-select-v121, .roster-action-select-v121) {
     display: block !important;
     width: 100% !important;
     border-radius: 7px !important;
@@ -928,8 +916,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header.app-titlebar-v132 {
     overscroll-behavior-x: contain;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table-v121, .roster-table) {
     max-width: none !important;
   }
 }
@@ -1007,17 +994,14 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-buttons .table-sort-btn
   white-space: nowrap !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table,
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 {
+body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table, .roster-table-v121) {
   width: 100% !important;
   min-width: 760px !important;
   table-layout: fixed !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table th,
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table td,
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th,
-body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td {
+body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table :is(th, td),
+body.ui-mode-pc:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(th, td) {
   height: 32px !important;
   padding: 4px 5px !important;
   font-size: 11.5px !important;
@@ -1102,9 +1086,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td[data-label
   }
 
   body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-toolbar > div:first-child,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-checkline,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-count-v130,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-buttons {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-checkline, .db-bulk-count-v130, .db-bulk-buttons) {
     flex: 0 0 auto !important;
     height: 24px !important;
     min-height: 24px !important;
@@ -1127,17 +1109,14 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td[data-label
     border-radius: 7px !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table, .roster-table-v121) {
     width: 690px !important;
     min-width: 690px !important;
     table-layout: fixed !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table th,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table td,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table :is(th, td),
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(th, td) {
     height: 29px !important;
     padding: 3px 3px !important;
     font-size: 10.5px !important;
@@ -1197,8 +1176,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td[data-label
 
   body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table .mini-input,
   body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 .mini-input,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-venue-select-v121,
-  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-action-select-v121 {
+  body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-venue-select-v121, .roster-action-select-v121) {
     height: 24px !important;
     min-height: 24px !important;
     padding: 0 5px !important;
@@ -1216,8 +1194,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th .table-sor
   text-align: center !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 .table-sort-btn,
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 .mini-input {
+body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(.table-sort-btn, .mini-input) {
   width: 100% !important;
   min-width: 0 !important;
   height: 28px !important;
@@ -1253,8 +1230,7 @@ body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v12
   padding: 0 !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th,
-body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td {
+body.ui-mode-mobile:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(th, td) {
   display: table-cell !important;
   position: static !important;
   grid-column: auto !important;
@@ -1279,8 +1255,7 @@ body:not(.tv-mode) .dashboard-page-v132 > .card > .dashboard-filter .mini-input 
   padding: 5px 8px !important;
 }
 
-body:not(.tv-mode) .dashboard-page-v132 > .card > .dashboard-period-row,
-body:not(.tv-mode) .dashboard-page-v132 > .card > .db-stat-grid {
+body:not(.tv-mode) .dashboard-page-v132 > .card > :is(.dashboard-period-row, .db-stat-grid) {
   display: inline-flex !important;
   flex: 0 0 auto !important;
   width: auto !important;
@@ -1302,8 +1277,7 @@ body:not(.tv-mode) .dashboard-page-v132 > .card > .db-stat-grid .db-stat {
   padding: 5px 10px !important;
 }
 
-body:not(.tv-mode) .dashboard-page-v132 > .card > .db-stat-grid .db-stat small,
-body:not(.tv-mode) .dashboard-page-v132 > .card > .db-stat-grid .db-stat strong {
+body:not(.tv-mode) .dashboard-page-v132 > .card > .db-stat-grid .db-stat :is(small, strong) {
   display: inline !important;
   margin: 0 !important;
   font-size: 11px !important;
@@ -1709,9 +1683,7 @@ body.surface-player-management .db-player-side-v99 {
   gap: 10px !important;
 }
 
-body.surface-player-management .db-register-card-v121,
-body.surface-player-management .db-selected-card-v121,
-body.surface-player-management .db-roster-list-card-v99 {
+body.surface-player-management :is(.db-register-card-v121, .db-selected-card-v121, .db-roster-list-card-v99) {
   padding: 13px !important;
   border: 1px solid var(--operator-border) !important;
   border-radius: 15px !important;
@@ -1773,8 +1745,7 @@ body.surface-player-management .roster-table-v121 {
   border-collapse: collapse !important;
 }
 
-body.surface-player-management .roster-table th,
-body.surface-player-management .roster-table td {
+body.surface-player-management .roster-table :is(th, td) {
   vertical-align: middle !important;
 }
 
@@ -1971,12 +1942,9 @@ html body.surface-dashboard.ui-page-dashboard:not(.tv-mode) .dashboard-page-v132
     display: table-row !important;
   }
 
-  html body.surface-player-management.ui-page-db:not(.tv-mode) table.roster-table th,
-  html body.surface-player-management.ui-page-db:not(.tv-mode) table.roster-table td,
-  html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) table.admin-table th,
-  html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) table.admin-table td,
-  html body.surface-admin-matches:not(.tv-mode) table.admin-table th,
-  html body.surface-admin-matches:not(.tv-mode) table.admin-table td {
+  html body.surface-player-management.ui-page-db:not(.tv-mode) table.roster-table :is(th, td),
+  html body.surface-admin-accounts.ui-page-admin:not(.tv-mode) table.admin-table :is(th, td),
+  html body.surface-admin-matches:not(.tv-mode) table.admin-table :is(th, td) {
     display: table-cell !important;
     width: auto !important;
     min-width: 84px !important;
@@ -2599,10 +2567,12 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     text-align: left !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-quick-add-card-v96,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .selected-box,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 :is(
+    .db-quick-add-card-v96,
+    .selected-box,
+    .db-roster-list-card-v98,
+    .db-roster-list-card-v99
+  ) {
     padding: 10px !important;
     border-radius: 14px !important;
   }
@@ -2811,12 +2781,15 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     box-shadow: none !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 th,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 td,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 :is(
+    th,
+    td
+  ),
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(
+    th,
+    td
+  ),
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(th, td) {
     display: table-cell !important;
     width: auto !important;
     border: 0 !important;
@@ -2828,10 +2801,11 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     vertical-align: middle;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(
+    th,
+    td
+  ),
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(th, td) {
     height: 30px !important;
     min-height: 30px !important;
     padding: 3px 5px !important;
@@ -2888,8 +2862,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     line-height: 1 !important;
   }
 
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-record-main-v186 span,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-record-main-v186 em {
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-record-main-v186 :is(span, em) {
     display: none !important;
   }
 
@@ -2907,8 +2880,10 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     white-space: nowrap !important;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(
+    th,
+    td
+  ) {
     max-width: 0 !important;
     overflow: hidden !important;
   }
@@ -2919,8 +2894,10 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-filter-actions,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-buttons {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 :is(
+    .db-filter-actions,
+    .db-bulk-buttons
+  ) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
@@ -3101,12 +3078,9 @@ html body.surface-admin-accounts:not(.tv-mode) .permission-toggle-v204.selected 
     border-radius: var(--radius-8) !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) table.roster-table.roster-table-v121 th,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) table.roster-table.roster-table-v121 td,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 th,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 td,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 th,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 td {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) table.roster-table.roster-table-v121 :is(th, td),
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 :is(th, td),
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) table.admin-table.admin-table-v186 :is(th, td) {
     border-bottom-color: #e6edf5 !important;
   }
 }
@@ -3187,16 +3161,20 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
     gap: 10px !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-player-side-v99,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-player-main-v99 {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 :is(
+    .db-player-side-v99,
+    .db-player-main-v99
+  ) {
     width: 100% !important;
     min-width: 0 !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 > .db-panel-title,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 > .db-stat-grid,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 > .db-bulk-toolbar,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 > .roster-table-wrap {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 > :is(
+    .db-panel-title,
+    .db-stat-grid,
+    .db-bulk-toolbar,
+    .roster-table-wrap
+  ) {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
   }
@@ -3251,8 +3229,10 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
     line-height: 1.05 !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 table.roster-table.roster-table-v121 thead,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 table.roster-table.roster-table-v121 th {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 table.roster-table.roster-table-v121 :is(
+    thead,
+    th
+  ) {
     position: static !important;
     top: auto !important;
     z-index: auto !important;
@@ -3291,8 +3271,10 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
     background: var(--c-bg) !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 th,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 td {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 :is(
+    th,
+    td
+  ) {
     display: grid !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -3394,8 +3376,10 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
     font-size: 15px !important;
   }
 
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-player-layout-v121,
-  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+  html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 :is(
+    .db-player-layout-v121,
+    .db-roster-list-card-v99
+  ) {
     overflow: visible !important;
   }
 

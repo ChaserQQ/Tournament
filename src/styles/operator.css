@@ -78,28 +78,6 @@ body.operator-light-page-v95 textarea {
   }
 }
 
-body:not(.tv-mode) .operator-light-page-v95 h2,
-body:not(.tv-mode) .operator-light-page-v95 h3,
-body:not(.tv-mode) .operator-light-page-v95 strong,
-body:not(.tv-mode) .operator-light-page-v95 b {
-  color: #0f172a !important;
-  text-shadow: none !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 label {
-  color: #334155 !important;
-  font-size: 13px !important;
-  font-weight: 1000 !important;
-  margin-bottom: 7px !important;
-  letter-spacing: -.02em !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 input::placeholder,
-body:not(.tv-mode) .operator-light-page-v95 textarea::placeholder {
-  color: #94a3b8;
-  opacity: 1;
-}
-
 .prep-form-v115 {
   display: grid;
   gap: 12px;
@@ -134,8 +112,7 @@ body:not(.tv-mode) .operator-page > summary {
 }
 
 @media (max-width: 760px) {
-  body:not(.tv-mode).operator-light-page-v95 select,
-  body:not(.tv-mode).operator-light-page-v95 textarea {
+  body:not(.tv-mode).operator-light-page-v95 :is(select, textarea) {
     min-height: 28px !important;
     height: 28px !important;
     padding: 0 8px !important;
@@ -325,19 +302,14 @@ body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .main-area > .toolbar button 
   white-space: nowrap !important;
 }
 
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .tabs,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .round-card,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-card,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page {
+body.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.final-box, .tabs, .round-card, .stage-card, .operator-page) {
   border: 1px solid var(--operator-compact-line) !important;
   border-radius: var(--operator-compact-radius) !important;
   background: var(--operator-compact-surface) !important;
   box-shadow: 0 7px 18px rgba(15, 23, 42, .05) !important;
 }
 
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .round-card {
+body.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.final-box, .round-card) {
   padding: 10px !important;
 }
 
@@ -507,8 +479,7 @@ body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body {
   background: #f7f9fc !important;
 }
 
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body > .card,
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body > .ops-panel {
+body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body > :is(.card, .ops-panel) {
   margin: 0 !important;
   padding: 10px !important;
   border: 1px solid #e2e7ee !important;
@@ -591,8 +562,7 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .layout {
   align-items: start !important;
 }
 
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .main-area,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .side-area {
+body.ui-mode-pc.ui-page-operator:not(.tv-mode) :is(.main-area, .side-area) {
   display: grid !important;
   align-content: start !important;
   gap: var(--operator-wide-gap) !important;
@@ -678,18 +648,14 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .tabs::-webkit-scrollbar {
   display: none !important;
 }
 
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .round-card,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .final-box,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .stage-card,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-page {
+body.ui-mode-pc.ui-page-operator:not(.tv-mode) :is(.round-card, .final-box, .stage-card, .operator-page) {
   border: 1px solid var(--operator-wide-line) !important;
   border-radius: var(--operator-wide-radius) !important;
   background: var(--operator-wide-surface) !important;
   box-shadow: var(--operator-wide-shadow) !important;
 }
 
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .round-card,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .final-box {
+body.ui-mode-pc.ui-page-operator:not(.tv-mode) :is(.round-card, .final-box) {
   padding: 14px !important;
 }
 
@@ -795,8 +761,7 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-page-body {
   background: #f7f9fc !important;
 }
 
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-page-body > .card,
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-page-body > .ops-panel {
+body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-page-body > :is(.card, .ops-panel) {
   margin: 0 !important;
   padding: 11px !important;
   border: 1px solid #e2e7ee !important;
@@ -888,8 +853,7 @@ body.surface-operator.ui-mode-mobile:not(.tv-mode) .operator-titlebar-v132 .head
   display: none !important;
 }
 
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .layout,
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .main-area {
+body.surface-operator.ui-mode-mobile:not(.tv-mode) :is(.layout, .main-area) {
   gap: 10px !important;
 }
 
@@ -1259,11 +1223,8 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .main-a
   line-height: 1.05 !important;
 }
 
-html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .main-area > .final-box,
-html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .main-area > .round-card,
-html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .main-area > .stage-card,
-html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .side-area .operator-page,
-html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .side-area .card {
+html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .main-area > :is(.final-box, .round-card, .stage-card),
+html body.surface-operator.operator-light-page-v95.ui-page-operator:not(.tv-mode) .side-area :is(.operator-page, .card) {
   border-radius: var(--radius-26) !important;
   background: var(--surface-translucent) !important;
   box-shadow: var(--shadow-workspace-card) !important;
@@ -1315,8 +1276,7 @@ html body.surface-operator:not(.tv-mode) .session-actions-v178 button {
   white-space: normal !important;
 }
 
-html body.surface-operator:not(.tv-mode) .recovery-card-v178 b,
-html body.surface-operator:not(.tv-mode) .recovery-card-v178 span {
+html body.surface-operator:not(.tv-mode) .recovery-card-v178 :is(b, span) {
   display: block !important;
   min-width: 0 !important;
 }
@@ -1606,9 +1566,7 @@ html body.surface-operator:not(.tv-mode) .operator-workspace-v227 {
   grid-template-columns: minmax(0, 1fr) minmax(320px, 390px) !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-main-v227,
-html body.surface-operator:not(.tv-mode) .operator-side-v227,
-html body.surface-operator:not(.tv-mode) .operator-task-stack-v227 {
+html body.surface-operator:not(.tv-mode) :is(.operator-main-v227, .operator-side-v227, .operator-task-stack-v227) {
   display: grid !important;
   min-width: 0 !important;
 }
@@ -1694,10 +1652,12 @@ html body.surface-operator:not(.tv-mode) .operator-page-body-v227 > .ops-panel {
   border-top: 1px solid var(--panel-border) !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-form-panel-v227,
-html body.surface-operator:not(.tv-mode) .operator-config-group-v227,
-html body.surface-operator:not(.tv-mode) .operator-mode-group-v227,
-html body.surface-operator:not(.tv-mode) .operator-tools-summary-v227 {
+html body.surface-operator:not(.tv-mode) :is(
+  .operator-form-panel-v227,
+  .operator-config-group-v227,
+  .operator-mode-group-v227,
+  .operator-tools-summary-v227
+) {
   display: grid !important;
   gap: 10px !important;
   min-width: 0 !important;
@@ -2198,11 +2158,13 @@ html body.surface-operator:not(.tv-mode) .operator-static-panel-v236 {
   }
 }
 
-html body.surface-operator:not(.tv-mode) .operator-overview-v226,
-html body.surface-operator:not(.tv-mode) .operator-round-rail-v226,
-html body.surface-operator:not(.tv-mode) .operator-control-console-v226,
-html body.surface-operator:not(.tv-mode) .operator-current-task-v227,
-html body.surface-operator:not(.tv-mode) .operator-side-panel-v227,
+html body.surface-operator:not(.tv-mode) :is(
+  .operator-overview-v226,
+  .operator-round-rail-v226,
+  .operator-control-console-v226,
+  .operator-current-task-v227,
+  .operator-side-panel-v227
+),
 html body.surface-operator:not(.tv-mode) .operator-page.ui-panel-v224,
 html body.surface-operator:not(.tv-mode) .operator-final-area-v227 > .final-box {
   border: 1px solid var(--panel-border) !important;
@@ -2211,11 +2173,13 @@ html body.surface-operator:not(.tv-mode) .operator-final-area-v227 > .final-box 
   box-shadow: var(--shadow-flat) !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-overview-current-v226,
-html body.surface-operator:not(.tv-mode) .operator-overview-stat-v226,
-html body.surface-operator:not(.tv-mode) .operator-round-tab-v226,
-html body.surface-operator:not(.tv-mode) .operator-current-ready-head-v227,
-html body.surface-operator:not(.tv-mode) .operator-current-empty-v227,
+html body.surface-operator:not(.tv-mode) :is(
+  .operator-overview-current-v226,
+  .operator-overview-stat-v226,
+  .operator-round-tab-v226,
+  .operator-current-ready-head-v227,
+  .operator-current-empty-v227
+),
 html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v227,
 html body.surface-operator:not(.tv-mode) .operator-tool-grid-v227 .finalist-item,
 html body.surface-operator:not(.tv-mode) .operator-page-body-v227 :where( .ops-panel),
@@ -2314,8 +2278,7 @@ html body.surface-operator:not(.tv-mode) .operator-final-shortcut-v245 > button 
   }
 }
 
-html body.surface-operator:not(.tv-mode) .operator-overview-v226 > .operator-overview-controls-v246,
-html body.surface-operator:not(.tv-mode) .operator-overview-v226 > .operator-feedback-v228 {
+html body.surface-operator:not(.tv-mode) .operator-overview-v226 > :is(.operator-overview-controls-v246, .operator-feedback-v228) {
   grid-column: 1 / -1 !important;
 }
 
@@ -2587,8 +2550,7 @@ html body.surface-operator:not(.tv-mode) .operator-round-tab-v226 {
   padding: 0 8px !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-round-tab-v226 span,
-html body.surface-operator:not(.tv-mode) .operator-round-tab-v226 small {
+html body.surface-operator:not(.tv-mode) .operator-round-tab-v226 :is(span, small) {
   min-width: 0 !important;
   margin: 0 !important;
   line-height: 1 !important;
@@ -2712,8 +2674,10 @@ html body.surface-operator:not(.tv-mode) :where(
 ) > button,
 html body.surface-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
 html body.surface-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-html body.surface-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224,
-html body.surface-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233 {
+html body.surface-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
+  .operator-mobile-primary-v224,
+  .operator-mobile-section-button-v233
+) {
   padding-block: var(--operator-button-pad-y) !important;
   padding-inline: var(--operator-button-pad-x) !important;
 }
@@ -2725,8 +2689,10 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operat
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224,
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233 {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
+  .operator-mobile-primary-v224,
+  .operator-mobile-section-button-v233
+) {
   font-family: inherit !important;
   box-sizing: border-box;
   display: grid !important;

@@ -295,9 +295,7 @@ body.surface-mobile-live .mobile-view > .header .eyebrow {
   white-space: nowrap !important;
 }
 
-body.surface-mobile-live .mobile-current,
-body.surface-mobile-live .mobile-point-leaders-v144,
-body.surface-mobile-live .mobile-history {
+body.surface-mobile-live :is(.mobile-current, .mobile-point-leaders-v144, .mobile-history) {
   margin: 0 0 10px !important;
   padding: 13px !important;
   border: 1px solid var(--operator-border) !important;
@@ -659,8 +657,7 @@ body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .mobile-history {
   overflow: visible !important;
 }
 
-body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .history-mobile-list,
-body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .history-stage-body {
+body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) :is(.history-mobile-list, .history-stage-body) {
   overflow: visible !important;
 }
 
@@ -1199,17 +1196,14 @@ html body.surface-mobile-live:not(.tv-mode) .mobile-view {
   padding: 0 6px 6px;
 }
 
-html body.surface-mobile-live:not(.tv-mode) .mobile-current,
-html body.surface-mobile-live:not(.tv-mode) .mobile-point-leaders-v144,
-html body.surface-mobile-live:not(.tv-mode) .mobile-history {
+html body.surface-mobile-live:not(.tv-mode) :is(.mobile-current, .mobile-point-leaders-v144, .mobile-history) {
   border: 1px solid var(--panel-border) !important;
   border-radius: var(--radius-8) !important;
   background: var(--c-bg) !important;
   box-shadow: var(--shadow-flat) !important;
 }
 
-html body.surface-mobile-live:not(.tv-mode) .mobile-current,
-html body.surface-mobile-live:not(.tv-mode) .mobile-point-leaders-v144 {
+html body.surface-mobile-live:not(.tv-mode) :is(.mobile-current, .mobile-point-leaders-v144) {
   padding: 12px !important;
 }
 
@@ -1226,8 +1220,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-mobile-list {
 }
 
 html body.surface-mobile-live:not(.tv-mode) .mobile-current .group,
-html body.surface-mobile-live:not(.tv-mode) .history-round,
-html body.surface-mobile-live:not(.tv-mode) .history-stage {
+html body.surface-mobile-live:not(.tv-mode) :is(.history-round, .history-stage) {
   border: 1px solid var(--panel-border) !important;
   border-radius: var(--radius-8) !important;
   background: var(--c-surface2) !important;
@@ -1239,8 +1232,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-round {
   padding: 9px !important;
 }
 
-html body.surface-mobile-live:not(.tv-mode) .mobile-current .slot,
-html body.surface-mobile-live:not(.tv-mode) .mobile-current .point-slot {
+html body.surface-mobile-live:not(.tv-mode) .mobile-current :is(.slot, .point-slot) {
   padding: 8px !important;
   border: 1px solid var(--panel-border) !important;
   border-left: 3px solid #e879ad !important;
@@ -1269,8 +1261,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-mobile-list {
   padding: 10px !important;
 }
 
-html body.surface-mobile-live:not(.tv-mode) .history-round-head,
-html body.surface-mobile-live:not(.tv-mode) .history-group-line {
+html body.surface-mobile-live:not(.tv-mode) :is(.history-round-head, .history-group-line) {
   display: grid !important;
   grid-template-columns: minmax(78px, .55fr) minmax(0, 1fr) !important;
   gap: 8px !important;
@@ -1356,8 +1347,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-group-line span {
 }
 
 @media (max-width: 360px) {
-  html body.surface-mobile-live:not(.tv-mode) .history-round-head,
-  html body.surface-mobile-live:not(.tv-mode) .history-group-line {
+  html body.surface-mobile-live:not(.tv-mode) :is(.history-round-head, .history-group-line) {
     grid-template-columns: 1fr !important;
   }
 }

@@ -3487,8 +3487,7 @@ body:not(.tv-mode):not(.live-lobby-page-v89) {
     gap: 10px !important;
   }
 
-  body:not(.tv-mode):not(.live-lobby-page-v89) .main-area,
-  body:not(.tv-mode):not(.live-lobby-page-v89) .side-area {
+  body:not(.tv-mode):not(.live-lobby-page-v89) :is(.main-area, .side-area) {
     width: 100% !important;
     position: static !important;
   }
@@ -4282,27 +4281,15 @@ body.tv-mode .tv90-lane.is-selected .tv90-result {
   color: var(--c-fg) !important;
 }
 
-.admin-light-page .eyebrow,
-.admin-light-page .maker,
-.admin-light-page .desc,
-.admin-light-page .hint,
-.admin-light-page .meta {
+.admin-light-page :is(.eyebrow, .maker, .desc, .hint, .meta) {
   color: var(--c-muted) !important;
 }
 
-.admin-light-page h1,
-.admin-light-page h2,
-.admin-light-page h3,
-.admin-light-page strong,
-.admin-light-page b {
+.admin-light-page :is(h1, h2, h3, strong, b) {
   color: var(--c-fg) !important;
 }
 
-.admin-light-page .account-strip,
-.admin-light-page .toolbar,
-.admin-light-page .card,
-.admin-light-page .roster-table-wrap,
-.admin-light-page .privacy-note {
+.admin-light-page :is(.account-strip, .toolbar, .card, .roster-table-wrap, .privacy-note) {
   max-width: 1480px !important;
   margin-left: auto !important;
   margin-right: auto !important;
@@ -4648,11 +4635,7 @@ body.tv-mode .tv-wrap.tv90-screen {
   color: var(--c-fg) !important;
 }
 
-body.tv-mode .tv-point-leaders,
-body.tv-mode .tv90-header,
-body.tv-mode .tv90-group,
-body.tv-mode .tv90-empty-screen,
-body.tv-mode .tv90-placeholder-body {
+body.tv-mode :is(.tv-point-leaders, .tv90-header, .tv90-group, .tv90-empty-screen, .tv90-placeholder-body) {
   background: var(--c-bg) !important;
   color: var(--c-fg) !important;
   border-color: var(--c-line) !important;
@@ -4673,11 +4656,7 @@ body.tv-mode .tv90-name {
   color: var(--c-fg) !important;
 }
 
-body.tv-mode .tv90-subtitle,
-body.tv-mode .tv90-team,
-body.tv-mode .tv-foot,
-body.tv-mode .tv90-foot,
-body.tv-mode .tv90-rate {
+body.tv-mode :is(.tv90-subtitle, .tv90-team, .tv-foot, .tv90-foot, .tv90-rate) {
   color: #4b5563 !important;
 }
 
@@ -4772,20 +4751,9 @@ body.operator-light-page-v95 .main-area {
   order: initial !important;
 }
 
-body:not(.tv-mode) .header,
-body:not(.tv-mode) .card,
-body:not(.tv-mode) .round-card,
-body:not(.tv-mode) .stage-card,
-body:not(.tv-mode) .final-box,
+body:not(.tv-mode) :is(.header, .card, .round-card, .stage-card, .final-box),
 body:not(.tv-mode) .toolbar:not(.admin-unified-toolbar-v145),
-body:not(.tv-mode) .tabs,
-body:not(.tv-mode) .group,
-body:not(.tv-mode) .slot,
-body:not(.tv-mode) .ops-panel,
-body:not(.tv-mode) .finalist-item,
-body:not(.tv-mode) .stat,
-body:not(.tv-mode) .score-row,
-body:not(.tv-mode) .empty {
+body:not(.tv-mode) :is(.tabs, .group, .slot, .ops-panel, .finalist-item, .stat, .score-row, .empty) {
   background: var(--c-bg) !important;
   background-image: none !important;
   color: var(--c-fg) !important;
@@ -4812,11 +4780,7 @@ body:not(.tv-mode) .dashboard-card {
   box-shadow: 0 10px 24px rgba(15, 23, 42, .07) !important;
 }
 
-body:not(.tv-mode) .stage-card,
-body:not(.tv-mode) .group,
-body:not(.tv-mode) .slot,
-body:not(.tv-mode) .tabs,
-body:not(.tv-mode) .toolbar {
+body:not(.tv-mode) :is(.stage-card, .group, .slot, .tabs, .toolbar) {
   box-shadow: 0 6px 16px rgba(15, 23, 42, .05) !important;
 }
 
@@ -4839,13 +4803,7 @@ body:not(.tv-mode) .db-stat strong {
   color: var(--c-fg) !important;
 }
 
-body:not(.tv-mode) .desc,
-body:not(.tv-mode) .hint,
-body:not(.tv-mode) .meta,
-body:not(.tv-mode) .maker,
-body:not(.tv-mode) .team,
-body:not(.tv-mode) .team-under-name,
-body:not(.tv-mode) .privacy-note {
+body:not(.tv-mode) :is(.desc, .hint, .meta, .maker, .team, .team-under-name, .privacy-note) {
   color: #4b5563 !important;
 }
 
@@ -4888,11 +4846,7 @@ body:not(.tv-mode) textarea::placeholder {
   color: #9ca3af;
 }
 
-body:not(.tv-mode) .pill,
-body:not(.tv-mode) .badge,
-body:not(.tv-mode) .round-badge,
-body:not(.tv-mode) .status-badge,
-body:not(.tv-mode) .slot-metric {
+body:not(.tv-mode) :is(.pill, .badge, .round-badge, .status-badge, .slot-metric) {
   background: var(--c-surface2) !important;
   color: #374151 !important;
   border-color: var(--c-line) !important;
@@ -4994,34 +4948,7 @@ body:not(.tv-mode) .admin-light-page {
   color: #0f172a !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 .wrap {
-  background: #f4f7fb !important;
-  color: #0f172a !important;
-}
-
-body:not(.tv-mode) .db-page.player-db-light-v96 .header,
-body:not(.tv-mode) .db-page.player-db-light-v96 .card,
-body:not(.tv-mode) .db-page.player-db-light-v96 .toolbar,
-body:not(.tv-mode) .db-page.player-db-light-v96 .selected-box,
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-wrap,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-stat,
-body:not(.tv-mode) .db-page.player-db-light-v96 .finalist-item {
-  background: var(--c-bg) !important;
-  background-image: none !important;
-  color: #0f172a !important;
-  border: 1px solid #dbe3ef !important;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, .07) !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 .card,
-body:not(.tv-mode) .operator-light-page-v95 .operator-page,
-body:not(.tv-mode) .operator-light-page-v95 .operator-page > summary,
-body:not(.tv-mode) .operator-light-page-v95 .operator-page-body,
-body:not(.tv-mode) .operator-light-page-v95 .toolbar,
-body:not(.tv-mode) .operator-light-page-v95 .round-card,
-body:not(.tv-mode) .operator-light-page-v95 .stage-card,
-body:not(.tv-mode) .operator-light-page-v95 .group,
-body:not(.tv-mode) .operator-light-page-v95 .slot {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.header, .card, .toolbar, .selected-box, .roster-table-wrap, .db-stat, .finalist-item) {
   background: var(--c-bg) !important;
   background-image: none !important;
   color: #0f172a !important;
@@ -5039,53 +4966,17 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-panel-title {
   border-color: #e5edf6 !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 .db-panel-title,
-body:not(.tv-mode) .operator-light-page-v95 .round-head {
-  color: #0f172a !important;
-  border-color: #e5edf6 !important;
-}
-
-body:not(.tv-mode) .db-page.player-db-light-v96 h1,
-body:not(.tv-mode) .db-page.player-db-light-v96 h2,
-body:not(.tv-mode) .db-page.player-db-light-v96 h3 {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(h1, h2, h3) {
   color: #0f172a !important;
   text-shadow: none;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 h1 {
-  color: #0f172a !important;
-  text-shadow: none !important;
-}
-
-body:not(.tv-mode) .db-page.player-db-light-v96 .desc,
-body:not(.tv-mode) .db-page.player-db-light-v96 .hint,
-body:not(.tv-mode) .db-page.player-db-light-v96 .meta,
-body:not(.tv-mode) .db-page.player-db-light-v96 .team {
-  color: #475569 !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 .desc,
-body:not(.tv-mode) .operator-light-page-v95 .hint,
-body:not(.tv-mode) .operator-light-page-v95 .meta,
-body:not(.tv-mode) .operator-light-page-v95 .team {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.desc, .hint, .meta, .team) {
   color: #475569 !important;
 }
 
 body:not(.tv-mode) .db-page.player-db-light-v96 .mini-input,
-body:not(.tv-mode) .db-page.player-db-light-v96 input,
-body:not(.tv-mode) .db-page.player-db-light-v96 select,
-body:not(.tv-mode) .db-page.player-db-light-v96 textarea {
-  background: var(--c-bg) !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(15,23,42,.04) !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 .mini-input,
-body:not(.tv-mode) .operator-light-page-v95 input,
-body:not(.tv-mode) .operator-light-page-v95 select,
-body:not(.tv-mode) .operator-light-page-v95 textarea {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(input, select, textarea) {
   background: var(--c-bg) !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
@@ -5101,15 +4992,6 @@ body:not(.tv-mode) .db-page.player-db-light-v96 textarea:focus {
   outline: none !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 .mini-input:focus,
-body:not(.tv-mode) .operator-light-page-v95 input:focus,
-body:not(.tv-mode) .operator-light-page-v95 select:focus,
-body:not(.tv-mode) .operator-light-page-v95 textarea:focus {
-  border-color: var(--c-brand) !important;
-  box-shadow: 0 0 0 3px rgba(216,77,137,.16) !important;
-  outline: none !important;
-}
-
 body:not(.tv-mode) .db-page.player-db-light-v96 .privacy-note {
   background: var(--c-surface2) !important;
   color: #334155 !important;
@@ -5119,26 +5001,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .privacy-note {
   line-height: 1.6 !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 .privacy-note {
-  background: var(--c-surface2) !important;
-  color: #334155 !important;
-  border: 1px solid #dbe3ef !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
-  line-height: 1.6 !important;
-}
-
-body:not(.tv-mode) .db-page.player-db-light-v96 .pill,
-body:not(.tv-mode) .db-page.player-db-light-v96 .badge {
-  background: #f1f5f9 !important;
-  color: #334155 !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: none !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 .pill,
-body:not(.tv-mode) .operator-light-page-v95 .badge,
-body:not(.tv-mode) .operator-light-page-v95 .round-badge {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.pill, .badge) {
   background: #f1f5f9 !important;
   color: #334155 !important;
   border: 1px solid #cbd5e1 !important;
@@ -5147,14 +5010,6 @@ body:not(.tv-mode) .operator-light-page-v95 .round-badge {
 
 body:not(.tv-mode) .db-page.player-db-light-v96 button,
 body:not(.tv-mode) .db-page.player-db-light-v96 .upload-button {
-  background: var(--c-bg) !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 3px 10px rgba(15,23,42,.05) !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 button,
-body:not(.tv-mode) .operator-light-page-v95 .upload-button {
   background: var(--c-bg) !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
@@ -5170,22 +5025,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 button.selected {
   box-shadow: 0 10px 22px rgba(216, 77, 137, .18) !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 button.primary,
-body:not(.tv-mode) .operator-light-page-v95 button.active,
-body:not(.tv-mode) .operator-light-page-v95 button.selected,
-body:not(.tv-mode) .operator-light-page-v95 .slot.selected {
-  background: var(--c-brand) !important;
-  color: var(--c-bg) !important;
-  border-color: var(--c-brand) !important;
-  box-shadow: 0 10px 22px rgba(216, 77, 137, .18) !important;
-}
-
 body:not(.tv-mode) .db-page.player-db-light-v96 button.ghost {
-  background: var(--c-surface2) !important;
-  color: #0f172a !important;
-}
-
-body:not(.tv-mode) .operator-light-page-v95 button.ghost {
   background: var(--c-surface2) !important;
   color: #0f172a !important;
 }
@@ -5196,14 +5036,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 button.danger {
   border-color: #fecdd3 !important;
 }
 
-body:not(.tv-mode) .operator-light-page-v95 button.danger {
-  background: #fff1f2 !important;
-  color: #be123c !important;
-  border-color: #fecdd3 !important;
-}
-
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table,
-body:not(.tv-mode) .db-page.player-db-light-v96 .admin-table {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table, .admin-table) {
   background: var(--c-bg) !important;
   color: #0f172a !important;
 }
@@ -5242,8 +5075,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .form-grid {
 }
 
 @media (max-width: 767px) {
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-grid,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .form-grid {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-grid, .form-grid) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     gap: 10px !important;
@@ -5254,18 +5086,13 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .form-grid {
     padding: 14px !important;
   }
 
-  body:not(.tv-mode) .db-page.player-db-light-v96 .toolbar,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-actions,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-buttons,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-filter-actions {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(.toolbar, .db-actions, .db-bulk-buttons, .db-filter-actions) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     width: 100% !important;
   }
 
-  body:not(.tv-mode) .db-page.player-db-light-v96 button,
-  body:not(.tv-mode) .db-page.player-db-light-v96 input,
-  body:not(.tv-mode) .db-page.player-db-light-v96 select {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(button, input, select) {
     width: 100% !important;
   }
 }
@@ -5446,8 +5273,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-toolbar {
 }
 
 @media (min-width: 901px) {
-  body:not(.tv-mode) .db-page.player-db-light-v96 .header,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .account-strip {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(.header, .account-strip) {
     flex: 0 0 auto !important;
     margin-bottom: 0 !important;
   }
@@ -5457,8 +5283,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-toolbar {
     overflow-x: hidden !important;
   }
 
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-roster-list-card-v98, .db-roster-list-card-v99) {
     display: grid !important;
     grid-template-rows: auto auto auto minmax(0, 1fr) !important;
     gap: 12px !important;
@@ -5598,10 +5423,7 @@ body:not(.tv-mode) .operator-page-body {
   gap: var(--space-10) !important;
 }
 
-body:not(.tv-mode) .stage-list,
-body:not(.tv-mode) .rank-list,
-body:not(.tv-mode) .venue-visit-list,
-body:not(.tv-mode) .snapshot-list {
+body:not(.tv-mode) :is(.stage-list, .rank-list, .venue-visit-list, .snapshot-list) {
   gap: var(--space-10) !important;
 }
 
@@ -5714,12 +5536,7 @@ body:not(.tv-mode) .scoreboard-list {
   gap: var(--space-8) !important;
 }
 
-body:not(.tv-mode) .stat,
-body:not(.tv-mode) .finalist-item,
-body:not(.tv-mode) .score-row,
-body:not(.tv-mode) .rank-row,
-body:not(.tv-mode) .venue-visit-row,
-body:not(.tv-mode) .snapshot-item {
+body:not(.tv-mode) :is(.stat, .finalist-item, .score-row, .rank-row, .venue-visit-row, .snapshot-item) {
   padding: 8px 10px !important;
   border-radius: var(--radius-12) !important;
   font-size: 12px !important;
@@ -5729,10 +5546,7 @@ body:not(.tv-mode) .db-stat {
   font-size: 12px !important;
 }
 
-body:not(.tv-mode) .badge,
-body:not(.tv-mode) .round-badge,
-body:not(.tv-mode) .pill,
-body:not(.tv-mode) .status-badge {
+body:not(.tv-mode) :is(.badge, .round-badge, .pill, .status-badge) {
   min-height: 24px !important;
   padding: 4px 8px !important;
   border-radius: 999px !important;
@@ -5845,10 +5659,7 @@ body:not(.tv-mode) .manual-body h2 {
     grid-column: 1 / -1 !important;
   }
 
-  body:not(.tv-mode) .groups,
-  body:not(.tv-mode) .form-grid,
-  body:not(.tv-mode) .stats,
-  body:not(.tv-mode) .finalist-grid {
+  body:not(.tv-mode) :is(.groups, .form-grid, .stats, .finalist-grid) {
     grid-template-columns: 1fr !important;
   }
 
@@ -6015,11 +5826,7 @@ body:not(.tv-mode) .credit-mark {
   max-height: 64px !important;
 }
 
-body:not(.tv-mode) .layout,
-body:not(.tv-mode) .groups,
-body:not(.tv-mode) .form-grid,
-body:not(.tv-mode) .stats,
-body:not(.tv-mode) .finalist-grid {
+body:not(.tv-mode) :is(.layout, .groups, .form-grid, .stats, .finalist-grid) {
   gap: var(--space-10) !important;
 }
 
@@ -6029,13 +5836,7 @@ body:not(.tv-mode) .dashboard-filter {
   gap: var(--space-10) !important;
 }
 
-body:not(.tv-mode) .card,
-body:not(.tv-mode) .round-card,
-body:not(.tv-mode) .stage-card,
-body:not(.tv-mode) .final-box,
-body:not(.tv-mode) .ops-panel,
-body:not(.tv-mode) .auth-card,
-body:not(.tv-mode) .live-card-v89 {
+body:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box, .ops-panel, .auth-card, .live-card-v89) {
   padding: var(--card-padding) !important;
   margin-bottom: var(--space-10) !important;
   border-radius: var(--radius-16) !important;
@@ -6150,11 +5951,7 @@ body:not(.tv-mode) input[type="number"] {
   width: 100% !important;
 }
 
-body:not(.tv-mode) .toolbar,
-body:not(.tv-mode) .section-toolbar,
-body:not(.tv-mode) .page-nav,
-body:not(.tv-mode) .auth-actions,
-body:not(.tv-mode) .btnrow {
+body:not(.tv-mode) :is(.toolbar, .section-toolbar, .page-nav, .auth-actions, .btnrow) {
   display: grid !important;
   gap: var(--space-6) !important;
   align-items: stretch !important;
@@ -6386,10 +6183,7 @@ body:not(.tv-mode) .player-info strong {
     overflow: visible !important;
   }
 
-  body:not(.tv-mode) .db-grid,
-  body:not(.tv-mode) .db-player-layout-v121,
-  body:not(.tv-mode) .dashboard-grid,
-  body:not(.tv-mode) .dashboard-filter {
+  body:not(.tv-mode) :is(.db-grid, .db-player-layout-v121, .dashboard-grid, .dashboard-filter) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     gap: 8px !important;
@@ -6506,13 +6300,7 @@ body:not(.tv-mode) .player-info strong {
     padding: 6px 6px 42px !important;
   }
 
-  body:not(.tv-mode) .card,
-  body:not(.tv-mode) .round-card,
-  body:not(.tv-mode) .stage-card,
-  body:not(.tv-mode) .final-box,
-  body:not(.tv-mode) .ops-panel,
-  body:not(.tv-mode) .auth-card,
-  body:not(.tv-mode) .live-card-v89 {
+  body:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box, .ops-panel, .auth-card, .live-card-v89) {
     border-radius: 14px !important;
   }
 
@@ -6524,15 +6312,7 @@ body:not(.tv-mode) .player-info strong {
     border-radius: 14px !important;
   }
 
-  body:not(.tv-mode) .toolbar,
-  body:not(.tv-mode) .section-toolbar,
-  body:not(.tv-mode) .page-nav,
-  body:not(.tv-mode) .btnrow,
-  body:not(.tv-mode) .point-buttons,
-  body:not(.tv-mode) .form-grid,
-  body:not(.tv-mode) .groups,
-  body:not(.tv-mode) .stats,
-  body:not(.tv-mode) .finalist-grid {
+  body:not(.tv-mode) :is(.toolbar, .section-toolbar, .page-nav, .btnrow, .point-buttons, .form-grid, .groups, .stats, .finalist-grid) {
     grid-template-columns: 1fr !important;
     gap: 6px !important;
   }
@@ -6804,11 +6584,7 @@ body.ui-mode-mobile:not(.tv-mode) #app {
   max-width: 100% !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) .form-grid,
-body.ui-mode-mobile:not(.tv-mode) .account-strip,
-body.ui-mode-mobile:not(.tv-mode) .page-nav,
-body.ui-mode-mobile:not(.tv-mode) .toolbar,
-body.ui-mode-mobile:not(.tv-mode) .section-toolbar {
+body.ui-mode-mobile:not(.tv-mode) :is(.form-grid, .account-strip, .page-nav, .toolbar, .section-toolbar) {
   display: grid !important;
   grid-template-columns: 1fr !important;
   width: 100% !important;
@@ -6863,9 +6639,7 @@ body.ui-mode-mobile:not(.tv-mode) .btnrow button {
   white-space: normal !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) input,
-body.ui-mode-mobile:not(.tv-mode) select,
-body.ui-mode-mobile:not(.tv-mode) textarea,
+body.ui-mode-mobile:not(.tv-mode) :is(input, select, textarea),
 body.ui-mode-mobile:not(.tv-mode) .mini-input {
   width: 100% !important;
   max-width: 100% !important;
@@ -6927,11 +6701,7 @@ body.ui-mode-mobile:not(.tv-mode) .round-head {
   backdrop-filter: none !important;
 }
 
-body.ui-mode-tv.tv-mode .wrap,
-body.ui-mode-tv.tv-mode .toolbar,
-body.ui-mode-tv.tv-mode .card,
-body.ui-mode-tv.tv-mode .roster-table,
-body.ui-mode-tv.tv-mode .admin-table {
+body.ui-mode-tv.tv-mode :is(.wrap, .toolbar, .card, .roster-table, .admin-table) {
   all: revert-layer;
 }
 
@@ -7162,8 +6932,7 @@ body.ui-mode-pc:not(.tv-mode) .roster-table-v121 {
   display: table !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .roster-table-v121 th,
-body.ui-mode-pc:not(.tv-mode) .roster-table-v121 td {
+body.ui-mode-pc:not(.tv-mode) .roster-table-v121 :is(th, td) {
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -7281,11 +7050,7 @@ body.ui-mode-mobile:not(.tv-mode) .live-lobby-shell-v212 {
   overflow-x: hidden !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) .layout,
-body.ui-mode-mobile:not(.tv-mode) .groups,
-body.ui-mode-mobile:not(.tv-mode) .finalist-grid,
-body.ui-mode-mobile:not(.tv-mode) .live-grid-v89,
-body.ui-mode-mobile:not(.tv-mode) .history-list-v89 {
+body.ui-mode-mobile:not(.tv-mode) :is(.layout, .groups, .finalist-grid, .live-grid-v89, .history-list-v89) {
   display: grid !important;
   grid-template-columns: 1fr !important;
   gap: 8px !important;
@@ -7311,10 +7076,7 @@ body.ui-mode-mobile:not(.tv-mode) .operator-page-body {
   max-width: 100% !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) .side-area,
-body.ui-mode-mobile:not(.tv-mode) .main-area,
-body.ui-mode-mobile:not(.tv-mode) .selected-box,
-body.ui-mode-mobile:not(.tv-mode) .round-head {
+body.ui-mode-mobile:not(.tv-mode) :is(.side-area, .main-area, .selected-box, .round-head) {
   position: static !important;
   top: auto !important;
   width: 100% !important;
@@ -7338,13 +7100,7 @@ body.ui-mode-mobile:not(.tv-mode) .credit-mark {
   position: static !important;
 }
 
-body.ui-mode-tv.tv-mode .db-grid,
-body.ui-mode-tv.tv-mode .roster-table,
-body.ui-mode-tv.tv-mode .admin-table,
-body.ui-mode-tv.tv-mode .account-strip,
-body.ui-mode-tv.tv-mode .toolbar,
-body.ui-mode-tv.tv-mode .btnrow,
-body.ui-mode-tv.tv-mode .match-mode-grid-v140 {
+body.ui-mode-tv.tv-mode :is(.db-grid, .roster-table, .admin-table, .account-strip, .toolbar, .btnrow, .match-mode-grid-v140) {
   display: revert !important;
   grid-template-columns: revert !important;
   width: revert !important;
@@ -7507,14 +7263,8 @@ body.ui-mode-mobile:not(.tv-mode) input[type="checkbox"] {
   margin: 0 !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .card,
-body.ui-mode-pc:not(.tv-mode) .round-card,
-body.ui-mode-pc:not(.tv-mode) .stage-card,
-body.ui-mode-pc:not(.tv-mode) .final-box,
-body.ui-mode-mobile:not(.tv-mode) .card,
-body.ui-mode-mobile:not(.tv-mode) .round-card,
-body.ui-mode-mobile:not(.tv-mode) .stage-card,
-body.ui-mode-mobile:not(.tv-mode) .final-box {
+body.ui-mode-pc:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box),
+body.ui-mode-mobile:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box) {
   background: var(--c-bg) !important;
   border: 1px solid var(--border-translucent) !important;
   box-shadow: var(--shadow-card-soft) !important;
@@ -7549,12 +7299,8 @@ body.ui-mode-mobile:not(.tv-mode) .meta {
   color: var(--ink-secondary) !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .pill,
-body.ui-mode-pc:not(.tv-mode) .badge,
-body.ui-mode-pc:not(.tv-mode) .round-badge,
-body.ui-mode-mobile:not(.tv-mode) .pill,
-body.ui-mode-mobile:not(.tv-mode) .badge,
-body.ui-mode-mobile:not(.tv-mode) .round-badge {
+body.ui-mode-pc:not(.tv-mode) :is(.pill, .badge, .round-badge),
+body.ui-mode-mobile:not(.tv-mode) :is(.pill, .badge, .round-badge) {
   background: #f8fafc !important;
   border: 1px solid var(--border-translucent) !important;
   color: #475569 !important;
@@ -7625,10 +7371,7 @@ body.ui-mode-pc:not(.tv-mode) .layout {
   gap: 12px !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .card,
-body.ui-mode-pc:not(.tv-mode) .round-card,
-body.ui-mode-pc:not(.tv-mode) .stage-card,
-body.ui-mode-pc:not(.tv-mode) .final-box {
+body.ui-mode-pc:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box) {
   padding: 10px !important;
   margin-bottom: 10px !important;
   border-radius: var(--radius-12) !important;
@@ -7682,10 +7425,7 @@ body.ui-mode-pc:not(.tv-mode) textarea {
   line-height: 1.38 !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .toolbar,
-body.ui-mode-pc:not(.tv-mode) .btnrow,
-body.ui-mode-pc:not(.tv-mode) .section-toolbar,
-body.ui-mode-pc:not(.tv-mode) .page-nav {
+body.ui-mode-pc:not(.tv-mode) :is(.toolbar, .btnrow, .section-toolbar, .page-nav) {
   gap: 6px !important;
 }
 
@@ -7927,8 +7667,7 @@ body.ui-mode-pc:not(.tv-mode) .roster-table-v121 tr {
   display: table-row !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .roster-table-v121 th,
-body.ui-mode-pc:not(.tv-mode) .roster-table-v121 td {
+body.ui-mode-pc:not(.tv-mode) .roster-table-v121 :is(th, td) {
   display: table-cell !important;
   padding: 4px 5px !important;
   height: 34px !important;
@@ -8079,10 +7818,7 @@ body.ui-mode-mobile:not(.tv-mode) .db-player-main-v99 {
   order: initial !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) .card,
-body.ui-mode-mobile:not(.tv-mode) .round-card,
-body.ui-mode-mobile:not(.tv-mode) .stage-card,
-body.ui-mode-mobile:not(.tv-mode) .final-box {
+body.ui-mode-mobile:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box) {
   padding: 8px !important;
   margin-bottom: 7px !important;
   border-radius: 12px !important;
@@ -8390,10 +8126,7 @@ body.ui-mode-mobile:not(.tv-mode) .db-roster-scroll-v99 {
 }
 
 body.ui-mode-mobile:not(.tv-mode) .roster-table-v121,
-body.ui-mode-mobile:not(.tv-mode) .roster-table-v121 thead,
-body.ui-mode-mobile:not(.tv-mode) .roster-table-v121 tbody,
-body.ui-mode-mobile:not(.tv-mode) .roster-table-v121 tr,
-body.ui-mode-mobile:not(.tv-mode) .roster-table-v121 td {
+body.ui-mode-mobile:not(.tv-mode) .roster-table-v121 :is(thead, tbody, tr, td) {
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
@@ -8537,9 +8270,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 > .header {
   display: none !important;
 }
 
-body:not(.tv-mode) .db-topline-v131 .account-strip,
-body:not(.tv-mode) .db-topline-v131 .page-nav,
-body:not(.tv-mode) .db-topline-v131 .toolbar {
+body:not(.tv-mode) .db-topline-v131 :is(.account-strip, .page-nav, .toolbar) {
   display: flex !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
@@ -8573,24 +8304,19 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-player-side-v99 {
   gap: 8px !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-quick-add-card-v96,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-register-card-v121,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-selected-card-v121 {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-quick-add-card-v96, .db-register-card-v121, .db-selected-card-v121) {
   width: 100% !important;
   margin: 0 !important;
   padding: 12px !important;
   border-radius: 16px !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-player-main-v99,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-player-main-v99, .db-roster-list-card-v98, .db-roster-list-card-v99) {
   min-width: 0 !important;
   width: 100% !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-roster-list-card-v98, .db-roster-list-card-v99) {
   padding: 12px !important;
   border-radius: 16px !important;
 }
@@ -8616,15 +8342,13 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .table-sort-btn {
   white-space: nowrap !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table,
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 {
+body:not(.tv-mode) .db-page.player-db-light-v96 :is(.roster-table, .roster-table-v121) {
   width: 100% !important;
   min-width: 0 !important;
   table-layout: fixed !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table th,
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table td {
+body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table :is(th, td) {
   padding: 5px 6px !important;
   height: 34px !important;
   font-size: 12px !important;
@@ -8782,26 +8506,25 @@ body:not(.tv-mode) .prep-topline-v116 span:first-child {
     gap: 8px !important;
   }
 
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-quick-add-card-v96,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-register-card-v121,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-selected-card-v121,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v98,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-roster-list-card-v99 {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(
+    .db-quick-add-card-v96,
+    .db-register-card-v121,
+    .db-selected-card-v121,
+    .db-roster-list-card-v98,
+    .db-roster-list-card-v99
+  ) {
     padding: 9px !important;
     border-radius: 12px !important;
     margin-bottom: 8px !important;
   }
 
-  body:not(.tv-mode).operator-light-page-v95 .card,
-  body:not(.tv-mode).operator-light-page-v95 .round-card,
-  body:not(.tv-mode).operator-light-page-v95 .stage-card {
+  body:not(.tv-mode).operator-light-page-v95 :is(.card, .round-card, .stage-card) {
     padding: 9px !important;
     border-radius: 12px !important;
     margin-bottom: 8px !important;
   }
 
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-register-form-v121,
-  body:not(.tv-mode) .db-page.player-db-light-v96 .db-selected-actions-v121 {
+  body:not(.tv-mode) .db-page.player-db-light-v96 :is(.db-register-form-v121, .db-selected-actions-v121) {
     gap: 5px !important;
   }
 
@@ -9386,14 +9109,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
 
   body.ui-mode-mobile:not(.tv-mode),
   body.ui-mode-mobile:not(.tv-mode) #app,
-  body.ui-mode-mobile:not(.tv-mode) .wrap,
-  body.ui-mode-mobile:not(.tv-mode) .layout,
-  body.ui-mode-mobile:not(.tv-mode) .main-area,
-  body.ui-mode-mobile:not(.tv-mode) .side-area,
-  body.ui-mode-mobile:not(.tv-mode) .card,
-  body.ui-mode-mobile:not(.tv-mode) .round-card,
-  body.ui-mode-mobile:not(.tv-mode) .stage-card,
-  body.ui-mode-mobile:not(.tv-mode) .toolbar {
+  body.ui-mode-mobile:not(.tv-mode) :is(.wrap, .layout, .main-area, .side-area, .card, .round-card, .stage-card, .toolbar) {
     max-width: 100% !important;
     min-width: 0 !important;
     overflow-x: hidden !important;
@@ -9405,9 +9121,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
     overflow-x: hidden !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .operator-control-pages,
-  body.ui-mode-mobile:not(.tv-mode) .operator-page,
-  body.ui-mode-mobile:not(.tv-mode) .operator-page-body {
+  body.ui-mode-mobile:not(.tv-mode) :is(.operator-control-pages, .operator-page, .operator-page-body) {
     max-width: 100% !important;
     min-width: 0 !important;
     overflow-x: hidden !important;
@@ -9432,11 +9146,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
     letter-spacing: -.025em !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) .hint,
-  body.ui-mode-mobile:not(.tv-mode) .meta,
-  body.ui-mode-mobile:not(.tv-mode) .pill,
-  body.ui-mode-mobile:not(.tv-mode) .badge,
-  body.ui-mode-mobile:not(.tv-mode) .auto-close-note-v135 {
+  body.ui-mode-mobile:not(.tv-mode) :is(.hint, .meta, .pill, .badge, .auto-close-note-v135) {
     font-size: 11px !important;
     line-height: 1.35 !important;
   }
@@ -9444,9 +9154,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
   body.ui-mode-mobile:not(.tv-mode) button,
   body.ui-mode-mobile:not(.tv-mode) .upload-button,
   body.ui-mode-mobile:not(.tv-mode) .mini-input,
-  body.ui-mode-mobile:not(.tv-mode) select,
-  body.ui-mode-mobile:not(.tv-mode) input,
-  body.ui-mode-mobile:not(.tv-mode) textarea {
+  body.ui-mode-mobile:not(.tv-mode) :is(select, input, textarea) {
     font-size: 11px !important;
     line-height: 1.2 !important;
   }
@@ -9511,9 +9219,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .db-bulk-buttons button {
 }
 
 body:not(.tv-mode) .slot.empty-lane,
-body:not(.tv-mode) .slot.empty-lane .slot-inner,
-body:not(.tv-mode) .slot.empty-lane .player-card-main,
-body:not(.tv-mode) .slot.empty-lane .player-card-main-empty {
+body:not(.tv-mode) .slot.empty-lane :is(.slot-inner, .player-card-main, .player-card-main-empty) {
   min-height: 72px !important;
 }
 
@@ -9787,8 +9493,7 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 {
   border-spacing: 0 4px !important;
 }
 
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 th,
-body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 td {
+body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table-v121 :is(th, td) {
   height: 38px !important;
   padding: 4px 5px !important;
   vertical-align: middle;
@@ -10032,13 +9737,11 @@ body:not(.tv-mode) .active-backup-panel-v135 > .hint {
   padding: 2px 0 !important;
 }
 
-body:not(.tv-mode) .active-backup-panel-v135 .snapshot-list,
-body:not(.tv-mode) .active-backup-panel-v135 .active-backup-list-v135 {
+body:not(.tv-mode) .active-backup-panel-v135 :is(.snapshot-list, .active-backup-list-v135) {
   margin: 0 !important;
 }
 
-body:not(.tv-mode) .active-backup-panel-v135 .snapshot-item,
-body:not(.tv-mode) .active-backup-panel-v135 .active-backup-item-v135 {
+body:not(.tv-mode) .active-backup-panel-v135 :is(.snapshot-item, .active-backup-item-v135) {
   min-height: 40px !important;
   align-items: center !important;
   padding: 6px 8px !important;
@@ -10567,8 +10270,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(label:not(.
   line-height: var(--type-line-meta) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) .eyebrow,
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) .maker {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) :is(.eyebrow, .maker) {
   font-size: var(--type-micro) !important;
   line-height: 1 !important;
 }
@@ -11007,8 +10709,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.rank-ro
   color: var(--workspace-accent-dark) !important;
 }
 
-html body.surface-player-management:not(.tv-mode) .db-grid,
-html body.surface-player-management:not(.tv-mode) .db-player-layout-v121 {
+html body.surface-player-management:not(.tv-mode) :is(.db-grid, .db-player-layout-v121) {
   gap: var(--workspace-gap) !important;
 }
 
@@ -11645,9 +11346,7 @@ html body.surface-operator:not(.tv-mode) .ui-workspace-v211.operator-workspace-v
 }
 
 @media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) .ui-action-label-v211,
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) .operator-tool-group-v211,
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) .operator-account-group-v211 {
+  html body.surface-operator.ui-mode-mobile:not(.tv-mode) :is(.ui-action-label-v211, .operator-tool-group-v211, .operator-account-group-v211) {
     display: none !important;
   }
 
@@ -11913,8 +11612,7 @@ html body.surface-operator:not(.tv-mode) .operator-titlebar-v132 {
   box-shadow: var(--shadow-panel) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .eyebrow,
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-header-kicker-v173 {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.eyebrow, .unified-header-kicker-v173) {
   color: var(--ink-strong) !important;
   letter-spacing: 0 !important;
   font-size: 11px !important;
@@ -11996,8 +11694,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-overview-item-v186 {
   box-shadow: none !important;
 }
 
-html body.surface-player-management:not(.tv-mode) .db-bulk-toolbar,
-html body.surface-player-management:not(.tv-mode) .db-bulk-buttons {
+html body.surface-player-management:not(.tv-mode) :is(.db-bulk-toolbar, .db-bulk-buttons) {
   gap: 7px !important;
 }
 

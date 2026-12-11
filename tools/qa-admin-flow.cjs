@@ -1,6 +1,7 @@
 "use strict";
 
-const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const assert = require("node:assert/strict");
+const { startServer, launchBrowser, readBuildMeta, installFirebaseStub } = require("./qa-browser.cjs");
 
 const port = Number(process.env.MINI4WD_QA_ADMIN_PORT || 4176);
 
@@ -133,22 +134,6 @@ const firebaseStub = `
 })();
 `;
 
-const xlsxStub = `window.XLSX = { utils: { book_new: () => ({}), aoa_to_sheet: rows => ({ rows }), book_append_sheet: () => {} }, writeFile: () => {} };`;
-
-async function installNetworkStubs(page) {
-  await page.route("**/*", route => {
-    const url = route.request().url();
-    if (/cdn\.jsdelivr\.net\/npm\/xlsx/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: xlsxStub });
-      return;
-    }
-    if (/gstatic\.com\/firebasejs/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: firebaseStub });
-      return;
-    }
-    route.continue();
-  });
-}
 
 async function inspectAdminRoute(page, meta, hash, expectedSurface, failures) {
   await page.goto(`http://127.0.0.1:${port}/index.html${hash}`, { waitUntil: "domcontentloaded", timeout: 25000 });
@@ -214,7 +199,6 @@ async function inspectAdminRoute(page, meta, hash, expectedSurface, failures) {
       hash: location.hash,
       surface: doc.getAttribute("data-ui-surface") || "",
       build: doc.getAttribute("data-build-version") || "",
-      release: doc.getAttribute("data-release-version") || "",
       bodyClass: body.className,
       appChildren: app ? app.children.length : 0,
       headerTop: headerRect ? Math.round(headerRect.top) : null,
@@ -244,7 +228,7 @@ async function inspectAdminRoute(page, meta, hash, expectedSurface, failures) {
       accountHeaders
     };
   });
-  if (String(info.build) !== String(meta.version) || String(info.release) !== String(meta.version)) failures.push(`${hash}: build/release mismatch ${info.build}/${info.release}`);
+  if (String(info.build) !== String(meta.version)) failures.push(`${hash}: build mismatch ${info.build}`);
   if (info.surface !== expectedSurface) failures.push(`${hash}: surface ${info.surface} !== ${expectedSurface}`);
   if (info.appChildren < 1) failures.push(`${hash}: empty app root`);
   if (Number.isFinite(info.headerTop) && info.headerTop > (info.innerWidth <= 760 ? 10 : 16)) failures.push(`${hash}: header top gap too large ${info.headerTop}px`);
@@ -395,7 +379,7 @@ async function runViewport(browser, meta, viewport) {
   const failures = [];
   const logs = [];
   const page = await browser.newPage({ viewport });
-  await installNetworkStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   page.on("console", msg => { if (msg.type() === "error") failures.push(`console error: ${msg.text()}`); });
   page.on("pageerror", error => failures.push(`pageerror: ${error.message}`));
   page.on("dialog", dialog => dialog.accept());
@@ -462,10 +446,55 @@ async function runViewport(browser, meta, viewport) {
   return { viewport, ok: failures.length === 0, failures, logs };
 }
 
+async function checkSpreadsheetLoading(browser) {
+  const page = await browser.newPage();
+  try {
+    await installFirebaseStub(page, firebaseStub);
+    let requests = 0;
+    await page.route("https://cdn.jsdelivr.net/npm/xlsx@*/**", route => {
+      if (++requests === 1) return route.abort();
+      return route.fulfill({ contentType: "application/javascript", body: `
+        window.savedBooks = [];
+        window.XLSX = {
+          utils: { book_new: () => ({}), aoa_to_sheet: rows => rows,
+            book_append_sheet() {}, sheet_to_json: sheet => sheet },
+          read: () => ({ SheetNames: ["선수"], Sheets: { 선수: [{ 닉네임: "Excel QA" }] } }),
+          writeFile: (_, name) => savedBooks.push(name)
+        };
+      ` });
+    });
+    await page.goto(`http://127.0.0.1:${port}/#view=db`);
+    const input = page.locator('input[type="file"][accept*=".xlsx"]');
+    await input.waitFor({ state: "attached" });
+    for (const [filename, delimiter] of [["test.csv", ","], ["test.tsv", "\t"]]) {
+      await input.setInputFiles({ name: filename, mimeType: "text/plain",
+        buffer: Buffer.from(["닉네임", "팀명", "메모", "활성"].join(delimiter) + "\r\n"
+          + [filename, '"QA' + delimiter + '팀"', '"첫 줄\n""둘째 줄"""', "N"].join(delimiter)) });
+      await page.waitForFunction(name => loadRoster().some(p => p.nickname === name), filename);
+      const racer = await page.evaluate(name => loadRoster().find(p => p.nickname === name), filename);
+      assert.equal(racer.team, "QA" + delimiter + "팀");
+      assert.equal(racer.memo, '첫 줄\n"둘째 줄"');
+      assert.equal(racer.active, false);
+    }
+    assert.equal(requests, 0, "Opening the roster and importing text should not load Excel");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "양식", exact: true }).click();
+    assert.equal((await download).suggestedFilename(), "mini4wd_player_upload_template.csv");
+    await page.evaluate(() => Promise.all([downloadRosterTemplate(), downloadRosterTemplate()]));
+    assert.deepEqual(await page.evaluate(() => window.savedBooks), Array(2).fill("mini4wd_player_upload_template.xlsx"));
+    await input.setInputFiles({ name: "roster.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("fixture") });
+    await page.waitForFunction(() => loadRoster().some(p => p.nickname === "Excel QA"));
+    assert.equal(requests, 2, "Concurrent retries and later imports should share the loaded library");
+  } finally {
+    await page.close();
+  }
+}
+
 async function main() {
   const meta = readBuildMeta();
   const server = await startServer(port);
   const browser = await launchBrowser();
+  await checkSpreadsheetLoading(browser);
   const viewports = [
     { width: 1365, height: 900 },
     { width: 390, height: 844 },

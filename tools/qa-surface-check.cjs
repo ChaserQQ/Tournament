@@ -1,21 +1,10 @@
 "use strict";
 
-const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const { startServer, launchBrowser, readBuildMeta, installFirebaseStub } = require("./qa-browser.cjs");
 const path = require("node:path");
 
 const port = Number(process.env.MINI4WD_QA_PORT || 4174);
 const firebaseProject = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "../.firebaserc"), "utf8")).projects.default;
-
-const xlsxStub = `
-window.XLSX = {
-  utils: {
-    book_new: () => ({}),
-    aoa_to_sheet: rows => ({ rows }),
-    book_append_sheet: () => {}
-  },
-  writeFile: () => {}
-};
-`;
 
 const firebaseStub = `
 (function(){
@@ -156,24 +145,6 @@ const firebaseStub = `
 })();
 `;
 
-async function installLocalRouteStubs(page) {
-  await page.route("**/*", route => {
-    const url = route.request().url();
-    if (/cdn\.jsdelivr\.net\/npm\/xlsx/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: xlsxStub });
-      return;
-    }
-    if (/gstatic\.com\/firebasejs/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: firebaseStub });
-      return;
-    }
-    if (url.startsWith(`http://127.0.0.1:${port}/`)) {
-      route.continue();
-      return;
-    }
-    route.abort("blockedbyclient");
-  });
-}
 
 function expectedFor(routeName) {
   if (routeName === "mobile-live-missing-id") return { surface: "live-lobby", liveCards: 0, totalSlots: 20, compactEmptySlots: 20, liveNav: true };
@@ -186,7 +157,7 @@ function expectedFor(routeName) {
 
 async function inspectRoute(browser, meta, route, viewport) {
   const page = await browser.newPage({ viewport });
-  await installLocalRouteStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   const errors = [];
   const warnings = [];
   const failedRequests = [];
@@ -264,7 +235,6 @@ async function inspectRoute(browser, meta, route, viewport) {
       hash: location.hash,
       surface: doc.getAttribute("data-ui-surface") || "",
       build: doc.getAttribute("data-build-version") || "",
-      release: doc.getAttribute("data-release-version") || "",
       bodyClass: body.className,
       firebaseConfigured: window.firebase?.apps.some(({ options }) =>
         options?.projectId === project && options.apiKey && options.authDomain && options.databaseURL?.startsWith("https://")),
@@ -302,7 +272,6 @@ async function inspectRoute(browser, meta, route, viewport) {
   if (failedRequests.length) failures.push(`failed requests: ${failedRequests.join(" | ")}`);
   if (expected.liveCards > 0 && !info.firebaseConfigured) failures.push("LIVE lobby did not initialize the configured Firebase project");
   if (String(info.build) !== String(meta.version)) failures.push(`build ${info.build} !== ${meta.version}`);
-  if (String(info.release) !== String(meta.version)) failures.push(`release ${info.release} !== ${meta.version}`);
   if (info.appChildren < 1) failures.push("empty app root");
   if (info.overflowX > 2) failures.push(`horizontal overflow ${info.overflowX}px`);
   if (info.offscreen.length) failures.push(`offscreen controls ${JSON.stringify(info.offscreen)}`);
@@ -336,7 +305,7 @@ async function inspectRoute(browser, meta, route, viewport) {
 
 async function inspectStaleFallback(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await installLocalRouteStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   const errors = [];
   page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
   page.on("pageerror", error => errors.push(`pageerror: ${error.message}`));
@@ -373,7 +342,7 @@ async function inspectRecoveryRoute(browser) {
   const viewport = { width: 320, height: 720 };
   const page = await browser.newPage({ viewport });
   try {
-    await installLocalRouteStubs(page);
+    await installFirebaseStub(page, firebaseStub);
     await page.goto(`http://127.0.0.1:${port}/index.html#view=tv&data=!`);
     const errorPage = page.locator(".recovery-page");
     await errorPage.waitFor();
@@ -391,7 +360,7 @@ async function inspectRecoveryRoute(browser) {
 
 async function inspectTvGroups(browser, viewport, laneCount) {
   const page = await browser.newPage({ viewport });
-  await installLocalRouteStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   await page.goto(`http://127.0.0.1:${port}/index.html#view=login`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("input[type='email']");
   await page.evaluate(lanes => {
@@ -473,8 +442,14 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     const heats = () => [...document.querySelectorAll(".live-heat")];
     const initial = heats().map(el => [el.querySelector("strong").textContent, el.open]);
     const metricSize = parseFloat(getComputedStyle(heats()[0].querySelector(".slot-metric.h2h")).fontSize);
-    document.documentElement.style.setProperty("--race-history-width", "76px");
-    const sharedTrack = getComputedStyle(heats()[0].querySelector(".player-info-with-h2h")).gridTemplateColumns.endsWith(" 76px");
+    const card = heats()[0].querySelector(".player-info-with-h2h");
+    const style = getComputedStyle(card);
+    const available = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const sharedTrack = [48, 76].every(width => {
+      document.documentElement.style.setProperty("--race-history-width", width + "px");
+      const track = parseFloat(style.gridTemplateColumns.split(" ").at(-1));
+      return Math.abs(track - Math.min(width, available * 0.44)) < 1;
+    });
     document.documentElement.style.removeProperty("--race-history-width");
     const fold = heats()[1].querySelector("summary");
     fold.focus();

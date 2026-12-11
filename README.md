@@ -40,4 +40,4 @@ npx.cmd firebase emulators:start --only hosting --project geeks-46794
 | 변경별 검사와 배포 | [저장소 작업 규칙](AGENTS.md) |
 | 현재 상태, 복구 시 주의점, 승인된 대기 작업 | [인수인계](AGENT_MEMORY.md) · [작업 큐](TASK_QUEUE.md) |
 
-`docs/*-v번호.md`는 당시 버전의 작업 기록이다. 두 공개 주소는 [공개 파일 목록](tools/build-hosting.cjs)으로 만든 산출물을 서비스한다.
+두 공개 주소는 [공개 파일 목록](tools/build-hosting.cjs)으로 만든 산출물을 서비스한다.

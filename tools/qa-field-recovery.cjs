@@ -122,7 +122,7 @@ async function run() {
     await page.waitForFunction(() => !startTournamentInFlightV278 && state.tournament.status === "draft");
     assert.ok(dialogs.some(message => message.includes("시작을 취소했습니다")), "a concurrent draft edit must cancel the start");
     await start.click();
-    await page.waitForFunction(() => state.tournament.status === "running" && !!state.qualifierRounds[0].stages.length);
+    await page.waitForFunction(() => !startTournamentInFlightV278 && state.tournament.status === "running" && !!state.qualifierRounds[0].stages.length);
     const raceId = await page.evaluate(async () => {
       const slots = parseParticipants().map((p, i) => ({ ...p, lane: i + 1 }));
       state.finalRace = { name: "최종 결승", groupSize: 3, group: { id: "qa-final", name: "FINAL", slots, advanceIds: [] } };
@@ -138,6 +138,17 @@ async function run() {
       await viewer.getByText("Alpha", { exact: true }).first().waitFor();
       return viewer;
     }));
+    const lastRaceChange = await page.evaluate(async id => {
+      const ref = firebase.database().ref("tournaments/" + id);
+      const before = (await ref.get()).val().state.updatedAt;
+      renderOperator();
+      flushStateBeforeUnloadV95("field-background-backup");
+      await forceLiveBroadcastSync("operator-render-field");
+      const after = (await ref.get()).val().state.updatedAt;
+      return { before, after, local: state.updatedAt };
+    }, raceId);
+    assert.equal(lastRaceChange.after, lastRaceChange.before, "a passive publish must preserve the last game change");
+    assert.equal(lastRaceChange.local, lastRaceChange.before, "a local backup must preserve the offline replay base");
     await page.evaluate(() => firebase.database().goOffline());
     await page.locator(".final-box .slot").filter({ hasText: "Alpha" }).locator('button[onclick^="toggleFinalWinner"]').click();
     await page.waitForFunction(() => {
@@ -158,10 +169,11 @@ async function run() {
       const winner = group.slots.find(slot => slot.id === group.advanceIds[0]);
       createAutoSnapshot("현재 저장");
       renderRecoveryError(new Error("local recovery drill"));
-      return { name: winner.name, recovery: document.querySelector(".recovery-page").innerText,
+      return { name: winner.name, updatedAt: (remote.state || remote).updatedAt, recovery: document.querySelector(".recovery-page").innerText,
         hasRestore: Boolean(document.querySelector("[data-restore]")) };
     }, raceId);
     assert.equal(saved.name, "Alpha");
+    assert.ok(saved.updatedAt > lastRaceChange.before, "the offline winner must advance the game timestamp");
     assert.ok(saved.hasRestore && !saved.recovery.includes("확인 기록 없음"));
     assert.match(saved.recovery, /MTM-\d+-OPEN-/);
     console.log("Registered three racers, rejected a concurrent draft edit, started the race, and recovered the offline final winner on two unauthenticated viewers.");

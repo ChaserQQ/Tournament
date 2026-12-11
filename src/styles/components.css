@@ -366,10 +366,7 @@ body.tv-mode .tv-point-leader span {
   letter-spacing: -.04em !important;
 }
 
-body[class*="surface-"]:not(.surface-tv-live) button,
-body[class*="surface-"]:not(.surface-tv-live) input,
-body[class*="surface-"]:not(.surface-tv-live) select,
-body[class*="surface-"]:not(.surface-tv-live) textarea {
+body[class*="surface-"]:not(.surface-tv-live) :is(button, input, select, textarea) {
   font-family: inherit !important;
 }
 
@@ -407,8 +404,7 @@ body.surface-operator.ui-mode-mobile:not(.tv-mode) .tabs {
   box-shadow: none !important;
 }
 
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .round-card,
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .final-box {
+body.surface-operator.ui-mode-mobile:not(.tv-mode) :is(.round-card, .final-box) {
   margin: 0 !important;
   padding: 15px !important;
   border: 1px solid var(--operator-border) !important;
@@ -476,8 +472,7 @@ body.surface-operator.ui-mode-pc:not(.tv-mode) .operator-page {
   box-shadow: none !important;
 }
 
-body.surface-operator.ui-mode-pc:not(.tv-mode) .stage-card,
-body.surface-operator.ui-mode-pc:not(.tv-mode) .group {
+body.surface-operator.ui-mode-pc:not(.tv-mode) :is(.stage-card, .group) {
   box-shadow: none !important;
 }
 
@@ -551,8 +546,7 @@ body.surface-operator.ui-mode-pc:not(.tv-mode) .layout {
   gap: 14px !important;
 }
 
-body.surface-operator.ui-mode-pc:not(.tv-mode) .main-area,
-body.surface-operator.ui-mode-pc:not(.tv-mode) .side-area {
+body.surface-operator.ui-mode-pc:not(.tv-mode) :is(.main-area, .side-area) {
   min-width: 0 !important;
 }
 
@@ -570,9 +564,7 @@ body.surface-operator.ui-mode-pc:not(.tv-mode) .operator-page {
   background: rgba(255, 255, 255, .98) !important;
 }
 
-body.surface-operator.ui-mode-pc:not(.tv-mode) .tabs,
-body.surface-operator.ui-mode-pc:not(.tv-mode) .round-card,
-body.surface-operator.ui-mode-pc:not(.tv-mode) .final-box {
+body.surface-operator.ui-mode-pc:not(.tv-mode) :is(.tabs, .round-card, .final-box) {
   border-color: rgba(31, 46, 70, .09) !important;
   box-shadow: var(--shadow-compact) !important;
 }
@@ -808,9 +800,7 @@ body.surface-print .print-group td {
   border-color: #eef2f7 !important;
 }
 
-body.surface-mobile-live .mobile-view .history-stage,
-body.surface-mobile-live .mobile-view .round-card,
-body.surface-mobile-live .mobile-view .final-box {
+body.surface-mobile-live .mobile-view :is(.history-stage, .round-card, .final-box) {
   box-shadow: var(--shadow-compact) !important;
 }
 
@@ -886,8 +876,7 @@ html body.surface-error:not(.tv-mode) .empty h2 {
     line-height: var(--type-line-tight) !important;
   }
 
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) .eyebrow,
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) .maker {
+  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titlebar-v132, .header) :is(.eyebrow, .maker) {
     font-size: 9px !important;
   }
 }
@@ -1160,8 +1149,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(
     white-space: nowrap !important;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .permission-flags,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .permission-flags-v204 {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) :is(.permission-flags, .permission-flags-v204) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     justify-items: stretch !important;
@@ -1291,8 +1279,7 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot {
   border-radius: 15px !important;
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-inner,
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-inner-name-first {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.slot-inner, .slot-inner-name-first) {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 6px !important;
@@ -1839,9 +1826,7 @@ html body.surface-mobile-live:not(.tv-mode) .history-stage summary {
     background: transparent !important;
   }
 
-  html body.surface-print:not(.tv-mode) .print-controls,
-  html body.surface-print:not(.tv-mode) .print-header,
-  html body.surface-print:not(.tv-mode) .print-summary {
+  html body.surface-print:not(.tv-mode) :is(.print-controls, .print-header, .print-summary) {
     border: 1px solid var(--panel-border) !important;
     border-radius: var(--radius-8) !important;
     background: var(--c-bg) !important;

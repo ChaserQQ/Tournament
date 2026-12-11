@@ -66,4 +66,15 @@ function launchBrowser() {
   return chromium.launch({ headless: true, executablePath: browserPath() });
 }
 
-module.exports = { startServer, launchBrowser, readBuildMeta };
+function installFirebaseStub(page, firebaseStub) {
+  return page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/")) {
+      return route.fulfill({ contentType: "application/javascript; charset=utf-8", body: firebaseStub });
+    }
+    if (url.hostname === "127.0.0.1") return route.continue();
+    return route.abort("blockedbyclient");
+  });
+}
+
+module.exports = { startServer, launchBrowser, readBuildMeta, installFirebaseStub };

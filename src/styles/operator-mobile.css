@@ -174,9 +174,11 @@
     margin: 0 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-nav-group-v224,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-tool-group-v224,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-account-group-v224 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(
+    .operator-nav-group-v224,
+    .operator-tool-group-v224,
+    .operator-account-group-v224
+  ) {
     display: none !important;
   }
 
@@ -200,9 +202,7 @@
     background: var(--operator-mobile-soft) !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 small,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 strong,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 span {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-current-v226 :is(small, strong, span) {
     min-width: 0 !important;
   }
 
@@ -239,8 +239,7 @@
     white-space: nowrap !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-next-v246,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-meta-v246 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-overview-next-v246, .operator-overview-meta-v246) {
     grid-column: 1 / -1 !important;
     overflow: hidden !important;
     color: var(--operator-mobile-muted) !important;
@@ -279,8 +278,7 @@
     line-height: 1 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-overview-controls-v246,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-feedback-v228 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-overview-controls-v246, .operator-feedback-v228) {
     grid-column: 1 / -1 !important;
     width: 100% !important;
     margin: 0 !important;
@@ -295,15 +293,13 @@
     background: transparent !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-main-v227,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-side-v227 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-main-v227, .operator-side-v227) {
     width: 100% !important;
     min-width: 0 !important;
     padding: 0 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-task-stack-v227,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-side-v227 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-task-stack-v227, .operator-side-v227) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     gap: var(--operator-mobile-gap) !important;
@@ -324,8 +320,7 @@
     gap: 0 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 span,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 small {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 :is(span, small) {
     overflow: hidden !important;
     max-width: 100% !important;
     text-overflow: ellipsis !important;
@@ -346,8 +341,7 @@
     height: var(--operator-mobile-button) !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-current-task-v227,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-current-task-v227, .operator-static-panel-v236) {
     padding: var(--operator-mobile-pad) !important;
     overflow: hidden !important;
   }
@@ -403,9 +397,7 @@
     gap: 6px !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 strong,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 span,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 small,
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-subhead-v230 :is(strong, span, small),
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) label {
     color: var(--operator-mobile-muted) !important;
     font-size: 12px !important;
@@ -413,17 +405,14 @@
     line-height: 1.2 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .prep-form-v115,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .form-grid {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.prep-form-v115, .form-grid) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     gap: var(--operator-mobile-gap) !important;
     width: 100% !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) input,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) select,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) textarea,
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(input, select, textarea),
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mini-input {
     width: 100% !important;
     min-height: var(--operator-mobile-field) !important;
@@ -519,11 +508,13 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow.four,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mode-row,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-tool-primary-row-v230,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-download-button-row-v243,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .point-buttons,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-controller-actions-v226 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(
+    .mode-row,
+    .operator-tool-primary-row-v230,
+    .operator-download-button-row-v243,
+    .point-buttons,
+    .operator-controller-actions-v226
+  ) {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
     gap: var(--operator-mobile-gap) !important;
@@ -553,8 +544,7 @@
     display: none !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .finalist-grid,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-tool-grid-v227 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.finalist-grid, .operator-tool-grid-v227) {
     display: grid !important;
     grid-template-columns: 1fr !important;
     gap: var(--operator-mobile-gap) !important;
@@ -562,9 +552,7 @@
     margin: 0 !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .finalist-item,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .ops-panel,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .empty {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.finalist-item, .ops-panel, .empty) {
     width: 100% !important;
     margin: 0 !important;
     padding: var(--operator-mobile-pad) !important;
@@ -596,8 +584,10 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
+    .operator-mobile-section-button-v233,
+    .operator-mobile-primary-v224
+  ) {
     border-width: 1px !important;
     background-image: none !important;
     background-origin: border-box !important;
@@ -668,8 +658,10 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
+    .operator-mobile-section-button-v233,
+    .operator-mobile-primary-v224
+  ) {
     box-sizing: border-box;
     display: grid !important;
     place-items: center !important;
@@ -711,8 +703,10 @@
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
+    .operator-mobile-section-button-v233,
+    .operator-mobile-primary-v224
+  ) {
     padding-inline: 4px !important;
     font-size: 11px !important;
   }

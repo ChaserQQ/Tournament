@@ -1,6 +1,6 @@
 "use strict";
 
-const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const { startServer, launchBrowser, readBuildMeta, installFirebaseStub } = require("./qa-browser.cjs");
 const { checkOperatorLeases } = require("./operator/lease.cjs");
 const { checkPublicRecords } = require("./operator/public-records.cjs");
 const { checkAutoClose } = require("./operator/auto-close.cjs");
@@ -198,22 +198,6 @@ const firebaseStub = `
 })();
 `;
 
-const xlsxStub = `window.XLSX = { utils: { book_new: () => ({}), aoa_to_sheet: rows => ({ rows }), book_append_sheet: () => {} }, writeFile: () => {} };`;
-
-async function installNetworkStubs(page) {
-  await page.route("**/*", route => {
-    const url = route.request().url();
-    if (/cdn\.jsdelivr\.net\/npm\/xlsx/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: xlsxStub });
-      return;
-    }
-    if (/gstatic\.com\/firebasejs/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: firebaseStub });
-      return;
-    }
-    route.continue();
-  });
-}
 
 async function assertNoUiBreakage(page, label, failures) {
   const info = await page.evaluate(() => {
@@ -890,7 +874,6 @@ async function assertNoUiBreakage(page, label, failures) {
       innerWidth: window.innerWidth,
       surface: doc.getAttribute("data-ui-surface") || "",
       build: doc.getAttribute("data-build-version") || "",
-      release: doc.getAttribute("data-release-version") || "",
       bodyClass: body.className,
       textSample: text.slice(0, 220),
       appChildren: app ? app.children.length : 0,
@@ -1194,7 +1177,7 @@ async function runViewport(browser, meta, viewport) {
   const failures = [];
   const logs = [];
   const page = await browser.newPage({ viewport });
-  await installNetworkStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   page.on("console", msg => {
     if (msg.type() === "error") failures.push(`console error: ${msg.text()}`);
   });
@@ -2501,8 +2484,8 @@ async function runViewport(browser, meta, viewport) {
     failures.push(`forced group leaked into non-first stage ${JSON.stringify(forcedGroupFirstStageV276)}`);
   }
 
-  if (String(logs[0].info.build) !== String(meta.version) || String(logs[0].info.release) !== String(meta.version)) {
-    failures.push(`build/release mismatch ${logs[0].info.build}/${logs[0].info.release} expected ${meta.version}`);
+  if (String(logs[0].info.build) !== String(meta.version)) {
+    failures.push(`build mismatch ${logs[0].info.build} expected ${meta.version}`);
   }
   await page.close();
   return { viewport, ok: failures.length === 0, failures, logs };

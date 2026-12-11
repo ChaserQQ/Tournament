@@ -1,23 +1,3 @@
-/* Extracted from index.html inline application script. Keep plain-script execution semantics. */
-    const LOGO_SRC = "page-logo.png";
-    const LOGO_FALLBACK_SRC = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160"><rect width="480" height="160" fill="none"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#eee9df" font-size="54" font-family="Arial, sans-serif" font-weight="900" letter-spacing="-2">GEEKS</text><text x="50%" y="74%" dominant-baseline="middle" text-anchor="middle" fill="#d84d89" font-size="18" font-family="Arial, sans-serif" font-weight="800">MINI4WD TOURNAMENT</text></svg>`);
-    const LOGO_CANDIDATES = [
-      LOGO_SRC,
-      "https://geeks-46794.web.app/page-logo.png"
-    ];
-
-    function handleLogoError(img) {
-      const currentIndex = Number(img.dataset.logoIndex || 0);
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < LOGO_CANDIDATES.length) {
-        img.dataset.logoIndex = String(nextIndex);
-        img.src = LOGO_CANDIDATES[nextIndex];
-        return;
-      }
-      img.onerror = null;
-      img.src = LOGO_FALLBACK_SRC;
-    }
-
     function logoMarkup(className) {
       return `<div class="${className} credit-mark"><span>made by GEEKS M.Y</span><small>Special Thanks to SOON.D</small></div>`;
     }

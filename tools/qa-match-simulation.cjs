@@ -1,6 +1,6 @@
 "use strict";
 
-const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const { startServer, launchBrowser, readBuildMeta, installFirebaseStub } = require("./qa-browser.cjs");
 const path = require("node:path");
 
 const port = Number(process.env.MINI4WD_QA_MATCH_PORT || 4179);
@@ -145,21 +145,8 @@ const firebaseStub = `
 })();
 `;
 
-const xlsxStub = `window.XLSX = { utils: { book_new: () => ({}), aoa_to_sheet: rows => ({ rows }), book_append_sheet: () => {} }, writeFile: () => {} };`;
-
-async function installNetworkStubs(page) {
-  await page.route("**/*", route => {
-    const url = route.request().url();
-    if (/cdn\.jsdelivr\.net\/npm\/xlsx/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: xlsxStub });
-      return;
-    }
-    if (/gstatic\.com\/firebasejs/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: firebaseStub });
-      return;
-    }
-    route.continue();
-  });
+function installNetworkStubs(page) {
+  return installFirebaseStub(page, firebaseStub);
 }
 
 async function runViewport(browser, viewport) {

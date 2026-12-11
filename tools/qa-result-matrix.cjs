@@ -1,6 +1,6 @@
 "use strict";
 
-const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const { startServer, launchBrowser, readBuildMeta, installFirebaseStub } = require("./qa-browser.cjs");
 
 const port = Number(process.env.MINI4WD_QA_RESULT_PORT || 4177);
 
@@ -111,22 +111,6 @@ const firebaseStub = `
 })();
 `;
 
-const xlsxStub = `window.XLSX = { utils: { book_new: () => ({}), aoa_to_sheet: rows => ({ rows }), book_append_sheet: () => {} }, writeFile: () => {} };`;
-
-async function installNetworkStubs(page) {
-  await page.route("**/*", route => {
-    const url = route.request().url();
-    if (/cdn\.jsdelivr\.net\/npm\/xlsx/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: xlsxStub });
-      return;
-    }
-    if (/gstatic\.com\/firebasejs/.test(url)) {
-      route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: firebaseStub });
-      return;
-    }
-    route.continue();
-  });
-}
 
 async function runMatrix(page, expectedVersion) {
   return page.evaluate(async version => {
@@ -672,7 +656,7 @@ async function main() {
   const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   const failures = [];
-  await installNetworkStubs(page);
+  await installFirebaseStub(page, firebaseStub);
   page.on("console", msg => {
     if (msg.type() === "error") failures.push(`console error: ${msg.text()}`);
   });
@@ -688,7 +672,7 @@ async function main() {
     ["mobile-live", { width: 390, height: 844 }, ".mobile-current .slot-metrics", "기록B 1승1패"]
   ]) {
     const viewer = await browser.newPage({ viewport });
-    await installNetworkStubs(viewer);
+    await installFirebaseStub(viewer, firebaseStub);
     await viewer.addInitScript(payload => { window.__qaPublishedBracket = payload; }, published);
     await viewer.goto("http://127.0.0.1:" + port + "/index.html#view=" + view + "&t=qa-h2h");
     if (!(await viewer.locator(selector).first().innerText()).includes(label)) failures.push(view + " fresh viewer lost published wins/losses");
