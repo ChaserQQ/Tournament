@@ -7,19 +7,20 @@
 - 별도 서버 렌더링 없이 동작하는 정적 토너먼트 운영 앱이다.
 - Firebase Authentication과 RTDB를 계정, 대회 상태, LIVE, 결과 기록에 사용한다.
 - 운영자, 선수 DB, 관리자, 대시보드, LIVE 로비, 모바일 LIVE, TV LIVE, 출력 화면을 제공한다.
-- 지원 경기 방식은 basic, points3, points5Tree, revival, crow, ggp이다.
+- [여섯 가지 경기 방식과 진출 규칙](docs/tournament-rules.md)을 운영 화면에서 선택한다.
 
 ## Source ownership
 
 - src/core/race-rules.js는 명시적으로 전달받은 참가자·설정·레인 이력으로 조와 레인을 추첨하고 경기 순서를 계산한다.
 - src/core/local-recovery.js는 기기 백업, 되돌리기 저장, 복구 시 데이터 정규화를 담당한다. 서버 운영권과 복구 확인은 운영 흐름에서 검증한다.
-- Firebase Hosting에는 tools/build-hosting.cjs에 명시한 공개 파일만 게시한다. 이전 주소에 기기 저장본이 있는 운영자는 해당 주소에서 경기를 마칠 수 있다.
+- `src/core/live-metrics.js`는 경기 기록의 승패·상대 식별·레인 승률을 계산한다. 앱은 기록을 읽고 캐시한 뒤 공개 ID로 집계값을 송출한다.
+- Firebase Hosting과 GitHub Pages는 `tools/build-hosting.cjs`가 만든 동일한 공개 파일 목록을 게시한다. 이전 주소에 기기 저장본이 있는 운영자는 해당 주소에서 경기를 마칠 수 있다.
 
 - src/app.js: 대회 상태, 경기 진행, Firebase 동기화, 화면 렌더링
 - src/core/build.js: 릴리스와 공개 자산 버전의 기준
 - `src/styles/`의 공통·화면별 CSS는 `tools/style-sources.cjs` 순서로 로드한다. 수정할 파일은 [UI 설계 기준](UI_REDESIGN_BRIEF.md#stylesheet-ownership)에서 확인한다.
 - database.rules.json: RTDB 쓰기와 공개 읽기 규칙
-- tools/: 정적 검증, 결과·대진·관리자·운영자·화면·규칙 QA
+- 브라우저 검사 서버와 브라우저 실행은 `tools/qa-browser.cjs`가 담당한다. 운영자 검사는 `tools/qa-operator-flow.cjs`에서 `tools/operator/`의 시나리오를 같은 세션으로 실행한다.
 
 ## Tournament safeguards
 

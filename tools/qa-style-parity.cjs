@@ -1,8 +1,8 @@
 "use strict";
 
 const { execFileSync } = require("node:child_process");
-const { chromium } = require("playwright");
-const { startServer, browserPath, installNetworkStubs } = require("./qa-match-simulation.cjs");
+const { startServer, launchBrowser } = require("./qa-browser.cjs");
+const { installNetworkStubs } = require("./qa-match-simulation.cjs");
 
 const screens = ["operator", "bracket", "viewer", "tv", "db", "dashboard", "admin", "lobby", "login"];
 const displays = [
@@ -103,7 +103,7 @@ async function run() {
   const origin = "http://127.0.0.1:" + server.address().port;
   let browser;
   try {
-    browser = await chromium.launch({ headless: true, executablePath: browserPath() || undefined });
+    browser = await launchBrowser();
     let comparisons = 0;
     let failures = 0;
     for (const [width, height, mode = "screen"] of displays) {

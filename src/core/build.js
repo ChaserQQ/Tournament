@@ -49,15 +49,16 @@
   ];
 
   const meta = Object.freeze({
-    version: 305,
-    label: "BUILD v305 SCREEN STYLES",
-    title: "MINI4WD TOURNAMENT MAKER - v305 SCREEN STYLES",
+    version: 306,
+    label: "BUILD v306 LIVE METRICS",
+    title: "MINI4WD TOURNAMENT MAKER - v306 LIVE METRICS",
     rulesChanged: false,
     assets: Object.freeze({
       config: 303,
-      build: 305,
+      build: 306,
       core: 303,
-      app: 304,
+      metrics: 306,
+      app: 306,
       css: 305,
       operatorMobileCss: 305,
       og: 51

@@ -1,5 +1,7 @@
 # UI Quality Pass v177
 
+> 과거 버전의 작업 기록이다. 현재 운영·개발 기준은 [프로젝트 안내](../README.md)에서 확인한다.
+
 ## Goal
 
 Improve admin mobile readability without changing Firebase data paths or tournament logic.

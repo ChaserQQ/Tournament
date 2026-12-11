@@ -2,7 +2,8 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { scripts } = require("./build-hosting.cjs");
+const { assets, scripts } = require("./build-hosting.cjs");
+const { startServer } = require("./qa-browser.cjs");
 const styles = require("./style-sources.cjs");
 const { verifyEntry, verifyScripts, verifyIndexes } = require("./verify-static.js");
 
@@ -11,6 +12,24 @@ const scriptTags = scripts.map(([file]) => '<script src="' + file + '?v=1"></scr
 const links = styles.map(([file]) => '<link href="' + file + '?v=1" rel="stylesheet">');
 const html = (tags = scriptTags, sheets = links) =>
   '<title>Fixture</title>' + sheets.join("\n") + '<div id="app"></div>' + tags.join("\n");
+
+test("the QA browser receives only the public application files", async t => {
+  const fs = require("node:fs/promises");
+  const path = require("node:path");
+  const server = await startServer();
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = "http://127.0.0.1:" + server.address().port + "/";
+  for (const file of ["", ...assets]) {
+    const response = await fetch(base + file + "?v=test");
+    assert.equal(response.status, 200, file);
+    const expected = await fs.readFile(path.join(__dirname, "..", file || "index.html"));
+    assert.ok(expected.equals(Buffer.from(await response.arrayBuffer())), file);
+  }
+  assert.equal((await fetch(base + "favicon.ico")).status, 204);
+  for (const file of ["AGENTS.md", "package.json", "tools/build-hosting.cjs"]) {
+    assert.equal((await fetch(base + file)).status, 404, file);
+  }
+});
 
 test("checks the HTML that browsers load, independent of attribute order and comments", () => {
   verifyEntry(html() + "<!-- 도움말 " + scriptTags.at(-1) + " -->", build);

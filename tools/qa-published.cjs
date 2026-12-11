@@ -42,6 +42,14 @@ async function main() {
     }
     console.log(base + " " + passed + "/" + files.size + " public files match " + sha.slice(0, 12));
     if (passed !== files.size) process.exitCode = 1;
+    const repositoryFiles = ["AGENTS.md", "package.json", "tools/build-hosting.cjs"];
+    for (const file of repositoryFiles) {
+      const url = new URL(file, base);
+      url.searchParams.set("verify", nonce);
+      const response = await fetch(url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(30000) });
+      if (response.status !== 404) throw Error(base + file + " — expected HTTP 404, got " + response.status);
+    }
+    console.log(base + " repository-only paths returned HTTP 404 (" + repositoryFiles.length + "/" + repositoryFiles.length + ")");
   }
 }
 

@@ -1,97 +1,10 @@
-const fs = require("fs");
-const http = require("http");
-const path = require("path");
-const vm = require("vm");
+"use strict";
 
-let playwright;
-try {
-  playwright = require("playwright");
-} catch (error) {
-  console.error("Playwright is required for QA surface checks.");
-  console.error("Install it locally or run with NODE_PATH pointing at a Playwright node_modules directory.");
-  console.error(error.message);
-  process.exit(2);
-}
+const { startServer, launchBrowser, readBuildMeta } = require("./qa-browser.cjs");
+const path = require("node:path");
 
-const root = path.resolve(__dirname, "..");
 const port = Number(process.env.MINI4WD_QA_PORT || 4174);
-const firebaseProject = JSON.parse(fs.readFileSync(path.join(root, ".firebaserc"), "utf8")).projects.default;
-
-function read(relativePath) {
-  return fs.readFileSync(path.join(root, relativePath), "utf8");
-}
-
-function readBuildMeta() {
-  const sandbox = { window: {}, console };
-  vm.runInNewContext(read("src/core/build.js"), sandbox, { filename: "src/core/build.js" });
-  return sandbox.window.MINI4WD_BUILD_META || {};
-}
-
-function contentType(filePath) {
-  const ext = path.extname(filePath).toLowerCase();
-  return {
-    ".html": "text/html; charset=utf-8",
-    ".js": "application/javascript; charset=utf-8",
-    ".css": "text/css; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".png": "image/png",
-    ".webp": "image/webp"
-  }[ext] || "application/octet-stream";
-}
-
-function startServer() {
-  const server = http.createServer((req, res) => {
-    try {
-      const url = new URL(req.url, `http://127.0.0.1:${port}`);
-      let pathname = decodeURIComponent(url.pathname || "/");
-      if (pathname === "/favicon.ico") {
-        res.writeHead(204, { "Cache-Control": "no-store" });
-        res.end();
-        return;
-      }
-      if (pathname === "/") pathname = "/index.html";
-      const filePath = path.resolve(root, `.${pathname}`);
-      const relativePath = path.relative(root, filePath);
-      if (relativePath === ".." || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
-        res.writeHead(403);
-        res.end("forbidden");
-        return;
-      }
-      fs.readFile(filePath, (error, data) => {
-        if (error) {
-          res.writeHead(404);
-          res.end("not found");
-          return;
-        }
-        res.writeHead(200, {
-          "Content-Type": contentType(filePath),
-          "Cache-Control": "no-store"
-        });
-        res.end(data);
-      });
-    } catch (error) {
-      res.writeHead(500);
-      res.end(String(error && error.message || error));
-    }
-  });
-
-  return new Promise(resolve => {
-    server.listen(port, "127.0.0.1", () => resolve(server));
-  });
-}
-
-function firstExisting(paths) {
-  return paths.find(item => item && fs.existsSync(item)) || "";
-}
-
-function browserPath() {
-  return process.env.MINI4WD_BROWSER_PATH || firstExisting([
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
-  ]);
-}
+const firebaseProject = JSON.parse(require("node:fs").readFileSync(path.join(__dirname, "../.firebaserc"), "utf8")).projects.default;
 
 const xlsxStub = `
 window.XLSX = {
@@ -653,11 +566,8 @@ async function inspectTvGroups(browser, viewport, laneCount) {
 
 async function main() {
   const meta = readBuildMeta();
-  const server = await startServer();
-  const executablePath = browserPath();
-  if (!executablePath) throw new Error("No Chrome or Edge executable was found. Set MINI4WD_BROWSER_PATH.");
-
-  const browser = await playwright.chromium.launch({ headless: true, executablePath });
+  const server = await startServer(port);
+  const browser = await launchBrowser();
   const routes = [
     { name: "login-root", hash: "" },
     { name: "login-explicit", hash: "#view=login" },

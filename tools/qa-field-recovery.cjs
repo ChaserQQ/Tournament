@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const { chromium } = require("playwright");
-const { startServer, port, browserPath } = require("./qa-match-simulation.cjs");
+const { startServer, launchBrowser } = require("./qa-browser.cjs");
+const port = Number(process.env.MINI4WD_QA_MATCH_PORT || 4179);
 
 const project = "demo-mtm-field";
 const namespace = project + "-default-rtdb";
@@ -71,10 +71,10 @@ async function run() {
   assert.match(process.env.FIREBASE_DATABASE_EMULATOR_HOST || "", /^(localhost|127\.0\.0\.1):9000$/);
   assert.match(process.env.FIREBASE_AUTH_EMULATOR_HOST || "", /^(localhost|127\.0\.0\.1):9099$/);
   await setupOfficial();
-  const server = await startServer();
+  const server = await startServer(port);
   let browser;
   try {
-    browser = await chromium.launch({ executablePath: browserPath(), headless: true });
+    browser = await launchBrowser();
     const official = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
     const audience = await browser.newContext();
     await Promise.all([useEmulators(official), useEmulators(audience)]);

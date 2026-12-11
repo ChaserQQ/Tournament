@@ -30,9 +30,9 @@
 5. 공개 앱 변경이면 빌드 메타데이터와 변경된 자산 버전을 맞춘다.
 6. 새로 생긴 영구 원칙이나 함정이 있으면 AGENT_MEMORY.md를 같은 릴리스 커밋에 포함한다.
 7. git diff --check와 최종 QA를 통과한 뒤 변경 파일만 커밋한다.
-8. 상용 앱은 검증한 커밋에서 `firebase deploy --only hosting --project geeks-46794`로 정적 파일을 게시한다. 같은 커밋을 main에 반영하고 Pages 배포를 확인한 뒤 `npm.cmd run qa:published`로 두 주소의 공개 파일을 HEAD와 대조한다. 문서·검사 도구만 변경해 공개 파일과 서비스 설정이 같으면 기존 Hosting 배포를 유지한다.
+8. 상용 앱은 검증한 커밋에서 `firebase deploy --only hosting --project geeks-46794`로 정적 파일을 게시한다. 같은 커밋을 main에 반영하고 Pages 배포를 확인한 뒤 `npm.cmd run qa:published`로 두 주소의 공개 파일을 HEAD와 대조하고 저장소 전용 경로가 404인지 확인한다. 문서·검사 도구만 변경해 공개 파일과 서비스 설정이 같으면 기존 Hosting 배포를 유지한다.
 
-배포 확인 번호를 기록하기 위한 사후 문서 커밋은 만들지 않는다. 정확한 커밋과 Pages 실행 번호는 필요할 때 GitHub에서 조회하고 최종 보고에만 남긴다. main 푸시 후 60초 안에 해당 HEAD의 Pages 실행이 생기지 않으면 설정을 확인한 뒤 수동 빌드를 한 번만 요청한다.
+배포 확인 번호를 기록하기 위한 사후 문서 커밋은 만들지 않는다. 정확한 커밋과 Pages 실행 번호는 필요할 때 GitHub에서 조회하고 최종 보고에만 남긴다. main 푸시 후 60초 안에 해당 HEAD의 Pages 실행이 생기지 않으면 설정을 확인한 뒤 `Publish Pages`의 수동 실행을 main에서 한 번만 요청한다.
 
 ## 빌드와 릴리스
 
@@ -102,6 +102,7 @@ Windows에서는 `npm.cmd run <명령>`으로 실행한다. 검사 구성과 실
 
 ## 문서 역할
 
+- README.md와 docs/tournament-rules.md는 설치·실행 방법과 현재 경기 운영 규칙을 안내한다.
 - AGENTS.md: 버전과 무관한 영구 작업 규칙
 - AGENT_MEMORY.md: 압축된 현재 상태, 최근 영구 변경, 함정과 후속 목표
 - UI_REDESIGN_BRIEF.md: 버전과 무관한 UI 설계 계약

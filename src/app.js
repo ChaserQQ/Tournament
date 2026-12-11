@@ -3211,23 +3211,13 @@ function setBroadcastStage(roundIndex, stageIndex) {
       usePublishedMetrics = publicView;
     }
 
-    function metricHistoryCutoff() {
-      const date = new Date(firebaseServerNowV279());
-      const day = date.getUTCDate();
-      // Clamp to the last valid day three calendar months earlier.
-      date.setUTCDate(1);
-      date.setUTCMonth(date.getUTCMonth() - 2, 0);
-      date.setUTCDate(Math.min(day, date.getUTCDate()));
-      return date;
-    }
-
     function loadOperatorMetricHistory() {
       if (!currentAuthUser || !canOperate() || isPublicViewerRoute() || metricHistory.request || Date.now() < metricHistory.refreshAfter) return;
       const db = initFirebase();
       if (!db) return;
       metricHistory.request = Promise.resolve().then(() => {
         const history = db.ref(PUBLIC_HISTORY_PATH).orderByChild("createdAt");
-        const cutoff = metricHistoryCutoff();
+        const cutoff = metricHistoryCutoff(firebaseServerNowV279());
         const now = new Date(firebaseServerNowV279());
         return Promise.all([
           history.startAt(cutoff.toISOString()).endAt(now.toISOString()).get(),
@@ -3254,80 +3244,6 @@ function setBroadcastStage(roundIndex, stageIndex) {
       }).finally(() => { metricHistory.request = null; });
     }
 
-    function metricIdentity(player) {
-      const ids = [player.sourcePlayerId, player.originalPlayerId, player.basePlayerId, player.playerId, player.id];
-      const names = [...new Set([player.name, player.nickname].filter(Boolean).map(name => String(name).trim()))];
-      const team = String(player.team || "").trim();
-      return {
-        ids: [...new Set(ids.filter(id => id != null && id !== "").map(id => "id:" + id))],
-        teamNames: team ? names.map(name => JSON.stringify([name, team])) : [],
-        names: names.map(name => "name:" + name),
-        team
-      };
-    }
-
-    function metricPlace(row, lowScoreWins) {
-      const result = String(row.결과 || "");
-      if (result === "포인트" || row.비고 === "points") {
-        if (row.점수 == null || row.점수 === "" || !Number.isFinite(Number(row.점수))) return null;
-        return (lowScoreWins ? 1 : -1) * Number(row.점수);
-      }
-      const rank = /^(?:GGP|9강|순위결정)\s*(\d+)위/.exec(result);
-      if (rank) return Number(rank[1]);
-      if (result === "진출" || isCountableWinResultV192(result)) return 0;
-      return ["탈락", "결승참가"].includes(result) ? Infinity : null;
-    }
-
-    function archivedMetricHeats(record) {
-      const lowScoreWins = isLowScorePointRecordV188(record);
-      const heats = new Map();
-      for (const row of record.rows) {
-        if (!row || row.결과 === "빈 레인") continue;
-        const key = JSON.stringify([row.차수, row.단계, row.조]);
-        if (!heats.has(key)) heats.set(key, []);
-        const identity = metricIdentity({ id: row.선수ID || row.playerId, name: row.선수명, nickname: row.닉네임, team: row.팀명 });
-        heats.get(key).push({ identity, place: metricPlace(row, lowScoreWins) });
-      }
-      return [...heats.values()].filter(heat => heat.every(entry => entry.place != null));
-    }
-
-    function completedMetricHeat(group, type, mode, rankedRoundFinal) {
-      if (type.startsWith("ggp") && !group.ggpResultConfirmed) return [];
-      const players = (group.slots || []).filter(player => player && !player.isEmptyLane);
-      const order = new Map((group.advanceIds || []).map((id, i) => [String(id), i + 1]));
-      if (type === "points") {
-        if (!players.every(player => group.points?.[player.id] != null && group.points[player.id] !== "" && Number.isFinite(Number(group.points[player.id])))) return [];
-      } else if (!order.size || (type === "pointTieBreak" && !players.every(player => order.has(String(player.id))))) return [];
-      return players.map(player => {
-        const rank = order.get(String(player.id));
-        let place = rank == null ? Infinity : 0;
-        if (rank && (type === "pointTieBreak" || type === "ggpRoundFinal" || rankedRoundFinal)) place = rank;
-        if (type === "points") place = (mode === "points5Tree" ? 1 : -1) * Number(group.points[player.id]);
-        return { identity: metricIdentity(player), place, lane: Number(player.lane) };
-      });
-    }
-
-    function findMetricEntrant(heat, identity) {
-      for (const field of ["ids", "teamNames", "names"]) {
-        if (!identity[field].length) continue;
-        const candidates = heat.filter(entry =>
-          (field !== "names" || !identity.team || !entry.identity.team || identity.team === entry.identity.team)
-          && entry.identity[field].some(key => identity[field].includes(key)));
-        if (candidates.length) return candidates.length === 1 ? candidates[0] : null;
-      }
-      return null;
-    }
-
-    function indexMetricHeat(index, heat) {
-      if (heat.length < 2 || !heat.some(entry => Number.isFinite(entry.place))) return;
-      for (const { identity } of heat) {
-        for (const key of [...identity.ids, ...identity.teamNames, ...identity.names]) {
-          if (!index.has(key)) index.set(key, new Set());
-          index.get(key).add(heat);
-        }
-      }
-    }
-
     let archivedMetricIndex;
     function getArchivedMetricIndex(bracket) {
       const cloud = metricHistory.records;
@@ -3335,20 +3251,12 @@ function setBroadcastStage(roundIndex, stageIndex) {
       let local = null;
       try { local = localStorage.getItem(LOCAL_RESULT_LOGS_KEY); } catch (_) {}
       const activeIds = [bracket.tournament?.liveId, bracket.tournament?.recordId, bracket.tournament?.id].filter(Boolean);
-      const cutoff = metricHistoryCutoff();
+      const cutoff = metricHistoryCutoff(firebaseServerNowV279());
       const key = JSON.stringify([currentAuthUser?.uid, activeIds, cutoff.toISOString().slice(0, 10)]);
       if (archivedMetricIndex?.key === key && archivedMetricIndex.cloud === cloud &&
           archivedMetricIndex.local === local && archivedMetricIndex.dashboard === dashboard) return archivedMetricIndex.index;
-      const index = new Map();
-      const seen = new Set(activeIds);
       const records = [...loadLocalResultLogs(), ...(dashboard || []), ...cloud];
-      for (const record of records) {
-        if (!Array.isArray(record?.rows) || !record.rows.length || getResultRecordDateMs(record) < cutoff.getTime()) continue;
-        const ids = [record.id, record.sourceTournamentId].filter(Boolean);
-        if (ids.some(id => seen.has(id))) continue;
-        ids.forEach(id => seen.add(id));
-        archivedMetricHeats(record).forEach(heat => indexMetricHeat(index, heat));
-      }
+      const index = indexArchivedMetrics(records, activeIds, cutoff);
       archivedMetricIndex = { key, local, cloud, dashboard, index };
       return index;
     }
@@ -3356,25 +3264,7 @@ function setBroadcastStage(roundIndex, stageIndex) {
     function getMetricCacheV122() {
       if (metricCacheV122) return metricCacheV122;
       const bracket = metricBracket || state;
-      const currentIndex = new Map();
-      const laneStats = new Map();
-      const mode = normalizeMatchMode(bracket.settings?.matchMode);
-      for (const stage of getAllTournamentStagesForMetrics(bracket)) {
-        for (const group of stage.groups || []) {
-          if (!group) continue;
-          const heat = completedMetricHeat(group, stage.type || "normal", mode, mode === "crow" && stage.name === "라운드 결승");
-          indexMetricHeat(currentIndex, heat);
-          const best = Math.min(...heat.map(entry => entry.place));
-          for (const entry of heat) {
-            if (!entry.lane) continue;
-            const stat = laneStats.get(entry.lane) || { matches: 0, wins: 0 };
-            stat.matches += 1;
-            if (Number.isFinite(best) && entry.place === best && (stage.type !== "points" || mode === "points5Tree" || best < 0)) stat.wins += 1;
-            laneStats.set(entry.lane, stat);
-          }
-        }
-      }
-      const laneRateMap = new Map([...laneStats].map(([lane, stat]) => [lane, Math.round(stat.wins / stat.matches * 100) + "%"]));
+      const { currentIndex, laneRateMap } = indexCurrentMetrics(getAllTournamentStagesForMetrics(bracket), normalizeMatchMode(bracket.settings?.matchMode));
       const indexes = usePublishedMetrics ? [currentIndex] : [currentIndex, getArchivedMetricIndex(bracket)];
       metricCacheV122 = { indexes, laneRateMap, h2h: new Map() };
       return metricCacheV122;
@@ -3616,59 +3506,12 @@ function setBroadcastStage(roundIndex, stageIndex) {
       return stages;
     }
 
-    function getResultRecordDateMs(record = {}) {
-      const raw = record.endedAtISO || record.startedAtISO || record.createdAt || record.updatedAt || "";
-      const ms = raw ? new Date(raw).getTime() : 0;
-      return Number.isFinite(ms) ? ms : 0;
-    }
-
-    function isCountableWinResultV192(result) {
-      const text = String(result || "");
-      return isRankWinnerResultV188(text) || ["결승진출", "최종결승진출", "최종우승"].includes(text);
-    }
-
     function getRecentHeadToHeadStats(player, currentGroup) {
       if (!player || player.isEmptyLane || !currentGroup) return [];
       const opponents = (currentGroup.slots || []).filter(slot => slot && !slot.isEmptyLane && !samePlayerIdV280(slot.id, player.id));
+      if (!opponents.length) return [];
       const published = usePublishedMetrics && Array.isArray(player.h2hMetrics) ? player.h2hMetrics : null;
-      const identity = metricIdentity(player);
-      return opponents.map(opponent => {
-        const name = String(opponent.name || "상대").trim();
-        let wins = 0;
-        let losses = 0;
-        if (published) {
-          const byName = published.filter(item => item && !item.opponentId && String(item.name || "").trim() === name);
-          const item = published.find(row => row?.opponentId && samePlayerIdV280(row.opponentId, opponent.id))
-            || (byName.length === 1 ? byName[0] : null);
-          wins = Number(item?.wins || 0);
-          losses = Number(item?.losses ?? Math.max(0, Number(item?.matches || 0) - wins));
-        } else {
-          const cache = getMetricCacheV122();
-          const other = metricIdentity(opponent);
-          const key = JSON.stringify([identity, other]);
-          if (!cache.h2h.has(key)) {
-            const heats = new Set();
-            for (const alias of [...identity.ids, ...identity.teamNames, ...identity.names]) {
-              for (const index of cache.indexes) {
-                for (const heat of index.get(alias) || []) heats.add(heat);
-              }
-            }
-            for (const heat of heats) {
-              const mine = findMetricEntrant(heat, identity);
-              const theirs = findMetricEntrant(heat, other);
-              if (!mine || !theirs) continue;
-              if (mine.place < theirs.place) wins++;
-              if (mine.place > theirs.place) losses++;
-            }
-            cache.h2h.set(key, { wins, losses });
-          } else {
-            ({ wins, losses } = cache.h2h.get(key));
-          }
-        }
-        const matches = wins + losses;
-        const rate = matches ? Math.round(wins / matches * 100) : null;
-        return { opponent, name, matches, wins, losses, rate, rateText: matches ? rate + "%" : "-" };
-      });
+      return summarizeHeadToHead(player, opponents, published, published ? null : getMetricCacheV122());
     }
 
     function getTodayLaneWinRate(lane) {
@@ -7316,33 +7159,10 @@ function exportTournamentCsv() {
       return row.선수ID || playerIdentityKey(row.실명 || row.선수명, row.연락처 || "") || `${row.선수명}|${row.팀명 || ""}`;
     }
 
-    function isRankWinnerResultV188(result) {
-      const text = String(result || "");
-      return /^GGP\s*1위/.test(text) || /^9강\s*1위$/.test(text) || /^순위결정\s*1위$/.test(text);
-    }
-
     function isDashboardAdvanceResult(result, row = {}, lowScoreWins = false) {
       void row;
       void lowScoreWins;
       return isCountableWinResultV192(result);
-    }
-
-    function isLegacyLowScorePointRecordV189(record = {}) {
-      const rows = Array.isArray(record.rows) ? record.rows : [];
-      const mode = normalizeMatchMode(record.mode || record.matchMode || "");
-      if (mode === "points5Tree") return true;
-      const text = [
-        record.경기방식,
-        record.modeLabel,
-        record.matchModeLabel,
-        ...rows.flatMap(row => [row?.경기방식, row?.비고, row?.단계])
-      ].filter(Boolean).map(value => String(value)).join(" ");
-      if (/points5Tree|포인트전\s*5회|5회\s*포인트|low-score-tree|pointTieBreak|pointLadder|트리타기/.test(text)) return true;
-      return rows.some(row => /포인트\s*5차전/.test(String(row?.단계 || "")));
-    }
-
-    function isLowScorePointRecordV188(record = {}) {
-      return isLegacyLowScorePointRecordV189(record);
     }
 
     function getDashboardPointWinnerKeys(record = {}) {

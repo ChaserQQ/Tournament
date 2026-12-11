@@ -1,5 +1,7 @@
 # Legacy Patch Cleanup v179
 
+> 과거 버전의 작업 기록이다. 현재 운영·개발 기준은 [프로젝트 안내](../README.md)에서 확인한다.
+
 ## Scope
 
 - Removed runtime-only self-audit hooks that were useful during older patch delivery but no longer drive product behavior:

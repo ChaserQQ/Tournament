@@ -10,6 +10,7 @@ const scripts = [
   ["src/core/build.js", "build"],
   ["src/core/race-rules.js", "core"],
   ["src/core/local-recovery.js", "core"],
+  ["src/core/live-metrics.js", "metrics"],
   ["src/app.js", "app"]
 ];
 const assets = [
