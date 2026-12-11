@@ -66,6 +66,30 @@ async function useEmulators(context) {
   });
 }
 
+async function checkVenueRequest(browser) {
+  const context = await browser.newContext();
+  try {
+    await useEmulators(context);
+    const page = await context.newPage();
+    await page.goto(appUrl + "/#view=login");
+    await page.getByRole("button", { name: "경기장 계정 신청" }).click();
+    await page.getByLabel("이메일").fill("pending-field@example.test");
+    await page.getByLabel("비밀번호").fill(password);
+    await page.getByLabel("경기장명").fill("신청 경기장");
+    await page.getByRole("button", { name: "승인 신청" }).click();
+    await page.getByRole("heading", { name: "승인 대기" }).waitFor();
+    const profile = await page.evaluate(async () => {
+      const uid = firebase.auth().currentUser.uid;
+      return (await firebase.database().ref("userProfiles/" + uid).get()).val();
+    });
+    assert.equal(profile.venueName, "신청 경기장");
+    assert.equal(profile.approved, false);
+    assert.equal(profile.role, "pending");
+  } finally {
+    await context.close();
+  }
+}
+
 async function run() {
   assert.equal(process.env.GCLOUD_PROJECT, project);
   assert.match(process.env.FIREBASE_DATABASE_EMULATOR_HOST || "", /^(localhost|127\.0\.0\.1):9000$/);
@@ -75,6 +99,7 @@ async function run() {
   let browser;
   try {
     browser = await launchBrowser();
+    await checkVenueRequest(browser);
     const official = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
     const audience = await browser.newContext();
     await Promise.all([useEmulators(official), useEmulators(audience)]);
@@ -90,15 +115,34 @@ async function run() {
     await page.getByLabel("비밀번호", { exact: true }).fill(password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
     await page.waitForSelector(".operator-overview-v226");
+    assert.equal(await page.evaluate(() => parseParticipants().length), 0);
+    await page.getByLabel("대회명").fill("빈 명단 확인");
+    await page.getByRole("button", { name: "대회 시작", exact: true }).filter({ visible: true }).first().click();
+    assert.match(await page.locator("#error").innerText(), /참가자/);
+    assert.equal(await page.evaluate(() => state.tournament.status), "draft");
     await page.locator('button[onclick="openDbPage()"]:visible').first().click();
     for (const racer of ["Alpha", "Bravo", "Charlie"]) {
-      await page.getByLabel("닉네임").fill(racer);
+      await page.getByLabel("닉네임", { exact: true }).fill(racer);
       await page.getByRole("button", { name: "선수 추가", exact: true }).click();
       await page.locator('td[data-label="닉네임"] input[value="' + racer + '"]').waitFor({ state: "attached" });
     }
     const checkboxes = page.locator("input[data-roster-select]");
     assert.equal(await checkboxes.count(), 3);
-    for (let i = 0; i < 3; i++) await checkboxes.nth(i).check();
+    await page.getByRole("button", { name: "선수 검색", exact: true }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "dbRosterSearch");
+    await page.getByRole("checkbox", { name: "Alpha 참가 선택" }).check();
+    await page.getByRole("checkbox", { name: "Bravo 참가 선택" }).check();
+    assert.equal(await page.locator("#selectedCount").textContent(), "2");
+    assert.equal(await page.locator("#dbHeaderSelected").textContent(), "2명");
+    assert.equal(await page.locator("#dbFilteredSelected").textContent(), "표시 3명 · 이 중 선택 2명");
+    assert.ok(await page.locator("[data-select-visible]").first().evaluate(input => input.indeterminate));
+    const search = page.getByRole("textbox", { name: "선수 명단 검색" });
+    await search.fill("Bravo");
+    assert.equal(await page.locator("#dbHeaderSelected").textContent(), "2명");
+    assert.equal(await page.locator("#dbFilteredSelected").textContent(), "표시 1명 · 이 중 선택 1명");
+    assert.ok(await page.locator("[data-select-visible]").first().isChecked());
+    await search.fill("");
+    await page.getByRole("checkbox", { name: "Charlie 참가 선택" }).check();
     await page.getByRole("button", { name: "선택 선수로 대진 생성 준비" }).click();
     const raceName = page.getByLabel("대회명", { exact: false });
     const start = page.getByRole("button", { name: "대회 시작", exact: true }).filter({ visible: true }).first();
@@ -123,6 +167,16 @@ async function run() {
     assert.ok(dialogs.some(message => message.includes("시작을 취소했습니다")), "a concurrent draft edit must cancel the start");
     await start.click();
     await page.waitForFunction(() => !startTournamentInFlightV278 && state.tournament.status === "running" && !!state.qualifierRounds[0].stages.length);
+    const lockedRoster = () => page.evaluate(() => [state.tournament.liveId, state.tournament.lockedParticipants, state.qualifierRounds[0].stages[0].groups]);
+    const beforeAdjust = await lockedRoster();
+    await page.locator('button[onclick="openDbPage()"]:visible').first().click();
+    await page.getByRole("button", { name: "선택 해제", exact: true }).first().click();
+    await page.getByRole("checkbox", { name: "Bravo 참가 선택" }).check();
+    await page.evaluate(() => localStorage.setItem(PENDING_PARTICIPANTS_KEY, "이전 명단"));
+    await page.getByRole("button", { name: "진행 중 참가자 조정" }).click();
+    await page.waitForFunction(() => document.activeElement.id === "emergencyAddName");
+    assert.deepEqual(await lockedRoster(), beforeAdjust);
+    assert.equal(await page.evaluate(() => localStorage.getItem(PENDING_PARTICIPANTS_KEY)), null);
     const raceId = await page.evaluate(async () => {
       const slots = parseParticipants().map((p, i) => ({ ...p, lane: i + 1 }));
       state.finalRace = { name: "최종 결승", groupSize: 3, group: { id: "qa-final", name: "FINAL", slots, advanceIds: [] } };

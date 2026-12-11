@@ -1354,6 +1354,7 @@ async function runViewport(browser, meta, viewport) {
   await checkStartRecoveryAndHistory(page, logs, failures);
 
   await page.evaluate(() => {
+    state.inputText = Array.from({ length: 20 }, (_, index) => `연습${index + 1}/QA`).join("\n");
     window.setTournamentField("name", "QA Operator Rehearsal");
     window.setTournamentField("venue", "QA Venue");
     window.setMatchMode("points5Tree");

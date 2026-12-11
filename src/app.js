@@ -31,7 +31,7 @@
       const control = event.target?.closest?.("[data-app-action]");
       if (!control || !app.contains(control)) return;
       if (control.dataset.appAction === "delete-admin-tournament-record") {
-        deleteAdminTournamentRecord(control.dataset.recordId || "", control.dataset.venueId || "");
+        deleteAdminTournamentRecord(control.dataset.recordId || "", control.dataset.venueId || "", control.dataset.recordName || "");
         return;
       }
       if (control.dataset.appAction === "open-live-viewer") {
@@ -43,7 +43,7 @@
 
     function makeInitialState(laneCount) {
       return {
-        inputText: SAMPLE_TEXT,
+        inputText: "",
         settings: {
           laneCount,
           matchMode: "basic",
@@ -317,6 +317,7 @@
     }
 
     function validateStart(players, stageName = "예선") {
+      if (!players.length && !parseParticipants().length) return "선수 명단에서 참가자를 선택한 뒤 대회를 시작하세요.";
       if (isGgpMode()) {
         const error = validateGgpSeeds();
         if (error) return error;
@@ -2604,11 +2605,10 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
     function renderEmergencyAdjustPanel() {
-      const isRunning = state.tournament?.status === "running";
       const players = getAllStagePlayers();
       const withdrawn = getWithdrawnPlayerIdSet();
       const options = players.map(player => `<option value="${escapeAttr(player.id)}">${escapeHtml(player.name)}${player.team ? " / " + escapeHtml(player.team) : ""}${withdrawn.has(String(player.id)) ? " · 제외됨" : ""}</option>`).join("");
-      return `<section class="card emergency-adjust-card-v99"><h2>참가자 조정</h2><div class="emergency-adjust-grid-v99"><div><label>추가 선수명</label><input class="mini-input" id="emergencyAddName" placeholder="현장 추가 선수" /></div><div><label for="emergencyAddTeam">팀명</label><input class="mini-input" id="emergencyAddTeam" placeholder="선택" /></div></div><button class="primary" style="width:100%; margin-top:8px;" onclick="emergencyAddParticipant()">경기 명단에 추가</button><div style="margin-top:12px;"><label>제외 선수</label><select class="mini-input" id="emergencyWithdrawPlayer"><option value="">선수 선택</option>${options}</select></div><button class="danger" style="width:100%; margin-top:8px;" onclick="emergencyWithdrawParticipant()">이후 경기에서 제외</button>${withdrawn.size ? `<p class="hint" style="margin-top:8px;">제외 처리: ${Array.from(withdrawn).length}명</p>` : ""}</section>`;
+      return `<section class="card emergency-adjust-card-v99"><h2>참가자 조정</h2><div class="emergency-adjust-grid-v99"><div><label for="emergencyAddName">추가 선수명</label><input class="mini-input" id="emergencyAddName" placeholder="현장 추가 선수" /></div><div><label for="emergencyAddTeam">팀명</label><input class="mini-input" id="emergencyAddTeam" placeholder="선택" /></div></div><button class="primary" style="width:100%; margin-top:8px;" onclick="emergencyAddParticipant()">경기 명단에 추가</button><div style="margin-top:12px;"><label for="emergencyWithdrawPlayer">제외 선수</label><select class="mini-input" id="emergencyWithdrawPlayer"><option value="">선수 선택</option>${options}</select></div><button class="danger" style="width:100%; margin-top:8px;" onclick="emergencyWithdrawParticipant()">이후 경기에서 제외</button>${withdrawn.size ? `<p class="hint" style="margin-top:8px;">제외 처리: ${Array.from(withdrawn).length}명</p>` : ""}</section>`;
     }
 
     const pageClassBySurface = {
@@ -2674,6 +2674,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
     function renderOperator() {
+      const focusedChoice = document.activeElement?.dataset.raceChoice;
       operatorLease.startPresence();
       activeTournamentRecovery.checkAutoClose();
       activeTournamentRecovery.schedulePendingRecovery(250);
@@ -2736,6 +2737,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
           ${renderOperatorMobileDockV226(activeRound, activeRoundIndex)}
         </div>
       `;
+      if (focusedChoice) app.querySelector(`[data-race-choice="${CSS.escape(focusedChoice)}"]`)?.focus({ preventScroll: true });
       bindForcedGroupCountInputs(app);
       scheduleOperatorRenderLiveSyncV269("operator-render-v269");
     }
@@ -2787,11 +2789,12 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         <div class="operator-overview-current-v226">
           <small>${escapeHtml(statusLabel(state.tournament?.status || "draft"))}</small>
           <strong>${escapeHtml(stageLabel)}</strong>
+          ${!participantCount && state.tournament.status === "draft" ? '<span>선수 명단에서 참가자를 선택하세요.</span>' : ""}
           ${currentStage ? `<span class="operator-overview-next-v246">${escapeHtml(compact ? `${currentGroupValue} · 참가 ${participantCount}명 · 라운드 확정 ${finalizedCount}/${state.qualifierRounds.length}` : nextGroupText || "현재 조 대기")}</span><b class="operator-overview-progress-v246">${escapeHtml(progressLabel)}</b>` : ""}
           <span class="operator-overview-meta-v246"><span data-tournament-field="name" data-empty="대회명 미입력">${escapeHtml(tournamentName)}</span> · <span data-tournament-field="venue" data-empty="경기장 미입력">${escapeHtml(venueName)}</span> · <span data-tournament-field="raceClass">${escapeHtml(raceClass)}</span></span>
         </div>
         ${compact ? "" : `<div class="operator-overview-stat-v226"><small>참가자</small><strong>${participantCount}</strong></div>
-        <div class="operator-overview-stat-v226"><small>현재 조</small><strong>${escapeHtml(currentGroupValue)}</strong></div>
+        <div class="operator-overview-stat-v226"><small>현재 조</small>${currentStage && !state.finalRace && progress.nextIndex >= 0 && state.tournament.status === "running" ? `<button type="button" class="ghost" onclick="focusCurrentHeat()" aria-label="${escapeAttr(currentGroupValue)}로 이동">${escapeHtml(currentGroupValue)}로 이동</button>` : `<strong>${escapeHtml(currentGroupValue)}</strong>`}</div>
         <div class="operator-overview-stat-v226"><small>진출 확정</small><strong>${finalizedCount}/${state.qualifierRounds.length}</strong></div>`}
         ${renderOperatorControlConsoleV226(round, roundIndex, isMobileOperatorView)}
         <div class="error operator-feedback-v228" id="error"></div>
@@ -3029,6 +3032,18 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `<div class="operator-final-area-v227">${renderFinalRace()}</div>`;
     }
 
+    function focusCurrentHeat() {
+      const group = state.finalRace
+        ? app.querySelector('.final-box [data-final-current="true"]')
+        : app.querySelector('.current-stage [data-operator-group-state="current"]');
+      if (!group) return;
+      for (let parent = group; parent; parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS") parent.open = true;
+      }
+      group.scrollIntoView({ block: "start" });
+      group.querySelector("button:not(:disabled), input:not(:disabled)")?.focus({ preventScroll: true });
+    }
+
     function getOperatorPrimaryActionV224(round, roundIndex) {
       const currentStageIndex = round?.stages?.length ? round.stages.length - 1 : -1;
       const currentStage = currentStageIndex >= 0 ? round.stages[currentStageIndex] : null;
@@ -3036,8 +3051,11 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         return { label: "대회 시작", onClick: "startTournament()", className: "primary operator-mobile-primary-v224" };
       }
       if (isGgpMode() && state.tournament.status === "running") {
+        const unfinished = state.finalRace
+          ? getFinalGroups().some(group => !group.ggpResultConfirmed)
+          : currentStage && !isRoundCompleteV275(round) && getOperatorStageProgressV225(currentStage).nextIndex >= 0;
+        if (unfinished) return { label: "결과 입력", onClick: "focusCurrentHeat()", className: "primary operator-mobile-primary-v224" };
         if (state.finalRace?.type === "ggpSemiFinal") return { label: "결승 생성", onClick: "createGgpFinalFromSemi()", className: "primary operator-mobile-primary-v224" };
-        if (state.finalRace?.type === "ggpFinal" && !isTournamentFinalResultReady()) return { label: "결과 확정", onClick: `confirmGgpGroup(-1,0,'${state.finalRace.group.id}')`, className: "primary operator-mobile-primary-v224" };
         if (!state.finalRace && state.qualifierRounds.every(isRoundCompleteV275)) return { label: "최종 준결 생성", onClick: "createFinalRace()", className: "primary operator-mobile-primary-v224" };
       }
       if (state.finalRace && state.tournament.status === "running" && isTournamentFinalResultReady()) {
@@ -3096,18 +3114,18 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function openUsageManual() {
       closeUsageManual();
 
-      const modal = document.createElement("div");
+      const modal = document.createElement("dialog");
       modal.className = "manual-modal";
+      modal.setAttribute("aria-label", "사용 안내");
       modal.id = "usageManualModal";
       modal.innerHTML = `
-        <div class="manual-backdrop" onclick="closeUsageManual()"></div>
-        <section class="manual-panel" role="dialog" aria-modal="true" aria-label="안내">
+        <section class="manual-panel">
           <header class="manual-head">
             <div>
               <strong>MINI4WD TOURNAMENT MAKER</strong>
               <span>안내</span>
             </div>
-            <button onclick="closeUsageManual()">닫기</button>
+            <button type="button" autofocus onclick="closeUsageManual()">닫기</button>
           </header>
 
           <div class="manual-body">
@@ -3168,12 +3186,15 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         </section>
       `;
 
+      modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
+      modal.addEventListener("close", () => modal.remove(), { once: true });
       document.body.appendChild(modal);
+      modal.showModal();
     }
 
     function closeUsageManual() {
       const existing = document.getElementById("usageManualModal");
-      if (existing) existing.remove();
+      if (existing?.open) existing.close();
     }
 
 
@@ -3643,7 +3664,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       if (stage?.type === "pointTieBreak") {
         const order = (group.advanceIds || []).findIndex(id => samePlayerIdV280(id, player.id));
         return `
-          <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-pressed="${selected}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
+          <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-pressed="${selected}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
             <div class="slot-inner slot-inner-name-first">
               <div class="player-card-main player-card-main-active point-tree-player-v150">
                 <div class="player-info player-info-name-first-card">
@@ -3664,7 +3685,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
             <div class="slot-inner final-slot-actions round-final-slot-actions">
               ${renderPlayerCardMain(player, group)}
               <div class="final-card-actions round-final-card-actions">
-                <button class="${selected ? "primary" : "ghost"}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">${selected ? (isGgpMode() ? `${group.advanceIds.indexOf(player.id) + 1}위 해제` : "선택 해제") : (isCrowMode() || isGgpMode()) ? "순위 선택" : "진출 선택"}</button>
+                <button class="${selected ? "primary" : "ghost"}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">${selected ? (isGgpMode() ? `${group.advanceIds.indexOf(player.id) + 1}위 해제` : "선택 해제") : (isCrowMode() || isGgpMode()) ? "순위 선택" : "진출 선택"}</button>
                 ${renderStageLaneTools(stage, group, player, roundIndex, stageIndex)}
               </div>
             </div>
@@ -3673,7 +3694,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       }
 
       return `
-        <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-pressed="${selected}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
+        <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-pressed="${selected}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
           <div class="slot-inner slot-inner-name-first">
             ${renderPlayerCardMain(player, group)}
           </div>
@@ -4538,8 +4559,7 @@ function avoidanceLabel(level) {
       resetMetricCacheV122(payload, true);
       const target = getBroadcastTarget(payload);
       const groups = target?.groups || [];
-      const complete = groups.map(group => group.liveComplete ?? groupHasResult(group, { type: target.stageType },
-        (group.slots || []).filter(p => p && !p.isEmptyLane)));
+      const complete = groups.map(group => liveGroupComplete(group, target.stageType));
       const next = complete.indexOf(false);
       const done = complete.filter(Boolean).length;
       const stageKey = target?.stage?.id || (target?.isFinal ? payload.finalRace?.id : null) ||
@@ -4601,43 +4621,22 @@ function avoidanceLabel(level) {
       `;
     }
 
-function getTvWindowGroups(target) {
-      const groups = target?.groups || [];
-      if (!groups.length) return { groups: [], mode: "empty", startIndex: 0, currentIndex: 0, pageCount: 1 };
+    function liveGroupComplete(group, stageType) {
+      return group.liveComplete ?? groupHasResult(group, { type: stageType },
+        (group.slots || []).filter(player => player && !player.isEmptyLane));
+    }
 
-      const pageSize = tvGroupsPerPage;
-      const groupHasProgress = group => {
-        if ((group.advanceIds || []).length > 0) return true;
-        if (group.ggpResultConfirmed && (group.slots || []).some(p => p && !p.isEmptyLane)) return true;
-        if (target?.stageType === "points") {
-          return Object.values(group.points || {}).some(value => value !== "" && value != null && Number(value) >= 0);
-        }
-        return false;
-      };
-      const lastProgressIndex = groups.reduce((last, group, index) => groupHasProgress(group) ? index : last, -1);
-      const pageCount = Math.max(1, Math.ceil(groups.length / pageSize));
-
-      if (lastProgressIndex < 0) {
-        tvPage = Math.max(0, Math.min(tvPage || 0, pageCount - 1));
-        const startIndex = tvPage * pageSize;
-        return {
-          groups: groups.slice(startIndex, startIndex + pageSize),
-          mode: "pending",
-          startIndex,
-          currentIndex: startIndex,
-          pageCount
-        };
-      }
-
-      let startIndex = lastProgressIndex;
-      if (startIndex + pageSize > groups.length) startIndex = Math.max(0, groups.length - pageSize);
-      return {
-        groups: groups.slice(startIndex, startIndex + pageSize),
-        mode: "focus",
-        startIndex,
-        currentIndex: Math.min(lastProgressIndex + 1, groups.length - 1),
-        pageCount
-      };
+    function getTvWindowGroups(target) {
+      const groups = target.groups;
+      const completed = groups.map(group => liveGroupComplete(group, target.stageType));
+      const currentIndex = completed.indexOf(false);
+      const pageCount = Math.max(1, Math.ceil(groups.length / tvGroupsPerPage));
+      tvPage = Math.max(0, Math.min(tvPage || 0, pageCount - 1));
+      const lastStart = Math.max(0, groups.length - tvGroupsPerPage);
+      const startIndex = completed.some(Boolean)
+        ? Math.min(lastStart, currentIndex < 0 ? lastStart : Math.max(0, currentIndex - 1))
+        : tvPage * tvGroupsPerPage;
+      return { groups: groups.slice(startIndex, startIndex + tvGroupsPerPage), startIndex, currentIndex, completed };
     }
 
     function getTv90NameClass(name) {
@@ -4750,7 +4749,11 @@ function renderTvStage() {
             ${logoMarkup("tv90-logo")}
           </header>
           ${singleFinal ? renderTvFinalBoard(currentGroups[0], target.stageType, laneCount) : `<main class="tv90-grid">
-            ${currentGroups.map(group => renderTvGroup(group, target.stageType, target.pointTotalsMap, laneCount)).join("")}
+            ${currentGroups.map((group, offset) => {
+              const index = windowInfo.startIndex + offset;
+              const status = windowInfo.completed[index] ? "complete" : index === windowInfo.currentIndex ? "current" : "pending";
+              return renderTvGroup(group, target.stageType, target.pointTotalsMap, laneCount, status);
+            }).join("")}
           </main>`}
           ${renderTvPointLeaders(target)}
           <footer class="tv90-foot"><span>${escapeHtml(laneCount)} LANE · ${escapeHtml((target.groups || []).length)} GROUPS · LIVE 자동 송출</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></footer>
@@ -4785,7 +4788,7 @@ function renderTvStage() {
         }).join("")}</ol></main>`;
     }
 
-    function renderTvGroup(group, stageType = "normal", pointTotalsMap = {}, laneCountOverride = null) {
+    function renderTvGroup(group, stageType, pointTotalsMap, laneCountOverride, status) {
       const laneCount = Number(laneCountOverride || group?.laneCount || state?.settings?.groupSize || 3) || 3;
       if (group?.isPlaceholder) {
         return `
@@ -4797,10 +4800,10 @@ function renderTvStage() {
       const slots = tvLaneSlots(group, laneCount);
       const activeCount = slots.filter(slot => slot && !slot.isEmptyLane).length;
       return `
-        <article class="tv90-group tv90-group-${escapeAttr(stageType || "stage")}" data-lanes="${laneCount}">
+        <article class="tv90-group tv90-group-${escapeAttr(stageType || "stage")}" data-heat-status="${status}" data-lanes="${laneCount}">
           <div class="tv90-group-head">
             <div class="tv90-group-title" title="${escapeAttr(group?.name || "")}">${escapeHtml(group?.name || "경기")}</div>
-            <span class="tv90-badge">${activeCount}명 경기</span>
+            <span class="tv90-badge">${operatorGroupStateLabelV285(status)} · ${activeCount}명 경기</span>
           </div>
           ${slots.map(player => renderTv90Lane(player, group, stageType, pointTotalsMap)).join("")}
         </article>`;
@@ -5186,7 +5189,9 @@ function openPrintView() {
       const printable = getCurrentStageForPrint(payload);
       const meta = payload.tournament || {};
       const settings = payload.settings || {};
-      const groups = printable?.groups || [];
+      const groups = (printable?.groups || []).filter(Boolean).map(group => ({
+        ...group, slots: (group.slots || []).filter(Boolean)
+      }));
       const actualCount = groups.reduce((sum, group) => sum + group.slots.filter(slot => !slot.isEmptyLane).length, 0);
       const densityClass = groups.length >= 36 ? "print-ultra" : groups.length >= 24 ? "print-compact" : groups.length >= 12 ? "print-medium" : "print-wide";
 
@@ -5262,6 +5267,7 @@ function parseBooleanCell(value, defaultValue = false) {
     const ACTIVE_REGISTRY_START_GRACE_MS_V278 = 30000;
     let firebaseAuth = null;
     let firebaseAuthReadyPromise = null;
+    let activeAuthForm = null;
     let currentAuthUser = null;
     let currentUserProfile = null;
     let dbVenueIdDraft = localStorage.getItem(DB_VENUE_KEY) || "";
@@ -5361,6 +5367,8 @@ function parseBooleanCell(value, defaultValue = false) {
         firebaseAuth = firebase.auth();
         let initialResolved = false;
         firebaseAuth.onAuthStateChanged(async user => {
+          // The submitting form loads or creates this profile before opening its next screen.
+          if (initialResolved && activeAuthForm && user) return;
           currentAuthUser = user;
           currentUserProfile = user ? await loadUserProfile(user) : null;
           if (!initialResolved) {
@@ -5518,7 +5526,7 @@ function parseBooleanCell(value, defaultValue = false) {
     function renderUnifiedHeaderMetaV173(items = []) {
       const rows = items.filter(item => item && (item.value || item.value === 0));
       if (!rows.length) return "";
-      return `<dl class="workspace-facts">${rows.map(item => `<div><dt>${escapeHtml(item.label || "")}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}</dl>`;
+      return `<dl class="workspace-facts">${rows.map(item => `<div><dt>${escapeHtml(item.label || "")}</dt><dd${item.id ? ` id="${escapeAttr(item.id)}"` : ""}>${escapeHtml(item.value)}</dd></div>`).join("")}</dl>`;
     }
 
     function renderUnifiedHeaderActionsV173(actions = []) {
@@ -5600,6 +5608,7 @@ function parseBooleanCell(value, defaultValue = false) {
         ${renderUiActionGroupV211("", [
           { label: "뒤로", onClick: "goBack()" },
           { label: "홈", onClick: "goHome()" },
+          { label: "선수 검색", onClick: "document.getElementById('dbRosterSearch').focus()" },
           { label: "새로고침", onClick: "renderDbPage()" },
           { label: "대시보드", onClick: "openDashboardPage()" },
           isAdminUser() ? { label: "관리자", onClick: "openAdminPage()" } : null
@@ -5625,58 +5634,97 @@ function parseBooleanCell(value, defaultValue = false) {
           <h1>경기 라이브</h1><p>경기장별 대진과 결과를 실시간으로 확인하세요.</p>
           <a class="entry-live-link" href="#view=live-lobby">라이브 보기</a>
         </section>
-        <form class="auth-card entry-form" onsubmit="event.preventDefault(); loginWithEmailPassword()">
-          <h2>운영자 로그인</h2>${message ? `<p class="hint" role="status">${escapeHtml(message)}</p>` : ""}
+        <form class="auth-card entry-form" onsubmit="event.preventDefault(); this.dataset.signup ? requestVenueAccount(this) : loginWithEmailPassword(this)">
+          <h2>운영자 로그인</h2><p class="hint" role="status" id="authFeedback">${escapeHtml(message)}</p>
           <label for="loginEmail">이메일</label><input class="mini-input" id="loginEmail" type="email" autocomplete="username" required />
           <label for="loginPassword">비밀번호</label><input class="mini-input" id="loginPassword" type="password" autocomplete="current-password" required />
+          <div id="venueRequestField" hidden><label for="requestVenue">경기장명</label><input class="mini-input" id="requestVenue" name="venue" autocomplete="organization" disabled /></div>
           <div class="auth-actions"><button class="primary" type="submit">로그인</button>
-            <button type="button" class="ghost" onclick="requestVenueAccount()">경기장 계정 신청</button></div>
+            <button type="button" class="ghost" onclick="toggleVenueRequestForm(this.form)">경기장 계정 신청</button></div>
           <p class="privacy-note">새 경기장 계정은 관리자 승인 후 사용할 수 있습니다.</p>
         </form>
         ${renderPageNav()}
       </main>`;
     }
 
-    async function loginWithEmailPassword() {
-      const email = document.getElementById("loginEmail")?.value.trim();
-      const password = document.getElementById("loginPassword")?.value;
-      if (!email || !password) return alert("이메일과 비밀번호를 입력하세요.");
-      const loginButton = document.querySelector('.auth-actions .primary');
-      if (loginButton?.disabled) return;
-      const originalText = loginButton ? loginButton.textContent : "";
+    async function loginWithEmailPassword(form) {
+      if (activeAuthForm || !form.reportValidity()) return;
+      activeAuthForm = form;
+      const submit = form.querySelector("[type=submit]");
+      const toggle = form.querySelector("[type=button]");
+      const feedback = form.querySelector("#authFeedback");
+      submit.disabled = toggle.disabled = true;
+      submit.textContent = "로그인 중";
+      feedback.textContent = "";
       try {
-        if (loginButton) { loginButton.disabled = true; loginButton.textContent = "로그인 중"; }
         await initAuthState();
-        const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
+        const credential = await firebaseAuth.signInWithEmailAndPassword(form.querySelector("#loginEmail").value.trim(), form.querySelector("#loginPassword").value);
         currentAuthUser = credential.user || firebaseAuth.currentUser;
         currentUserProfile = currentAuthUser ? await loadUserProfile(currentAuthUser) : null;
-        firebaseAuthReadyPromise = null;
-        location.hash = "";
-        await bootV33();
+        if (form.isConnected) {
+          if (location.hash) location.hash = "";
+          else await bootV33();
+        }
       } catch (error) {
-        alert(`로그인 실패: ${error.message || error}`);
-        if (loginButton) { loginButton.disabled = false; loginButton.textContent = originalText || "로그인"; }
+        feedback.textContent = `로그인 실패: ${error.message || error}`;
+      } finally {
+        activeAuthForm = null;
+        submit.disabled = toggle.disabled = false;
+        submit.textContent = "로그인";
       }
     }
 
+    function toggleVenueRequestForm(form) {
+      const signup = !form.dataset.signup;
+      if (signup) form.dataset.signup = "true";
+      else delete form.dataset.signup;
+      const field = form.querySelector("#requestVenue");
+      field.parentElement.hidden = !signup;
+      field.disabled = !signup;
+      field.required = signup;
+      form.querySelector("#loginPassword").autocomplete = signup ? "new-password" : "current-password";
+      form.querySelector("h2").textContent = signup ? "경기장 계정 신청" : "운영자 로그인";
+      form.querySelector("[type=submit]").textContent = signup ? "승인 신청" : "로그인";
+      form.querySelector("[type=button]").textContent = signup ? "로그인으로 돌아가기" : "경기장 계정 신청";
+      form.querySelector("#authFeedback").textContent = "";
+      (signup ? field : form.querySelector("#loginEmail")).focus();
+    }
 
-    async function requestVenueAccount() {
-      const email = document.getElementById("loginEmail")?.value.trim();
-      const password = document.getElementById("loginPassword")?.value;
-      const venueName = prompt("신청할 경기장명을 입력하세요.");
-      if (!email || !password || !venueName) return alert("이메일, 비밀번호, 경기장명이 필요합니다.");
+    async function requestVenueAccount(form) {
+      const email = form.querySelector("#loginEmail").value.trim();
+      const password = form.querySelector("#loginPassword").value;
+      const field = form.querySelector("#requestVenue");
+      const venueName = field.value.trim();
+      if (!venueName) field.value = "";
+      if (!form.reportValidity() || !form.dataset.signup) return;
+      const submit = form.querySelector("[type=submit]");
+      if (activeAuthForm) return;
+      activeAuthForm = form;
+      const cancel = form.querySelector("[type=button]");
+      submit.disabled = cancel.disabled = true;
+      submit.textContent = "신청 중";
+      const feedback = form.querySelector("#authFeedback");
+      feedback.textContent = "";
       try {
         await initAuthState();
-        const credential = await firebaseAuth.createUserWithEmailAndPassword(email, password);
-        const user = credential.user;
-        const profile = { uid: user.uid, email, role: "pending", venueId: normalizeKey(venueName), venueName, approved: false, requestedAt: new Date().toISOString() };
         const db = initFirebase();
-        if (db) await db.ref(`${USER_PROFILE_PATH}/${user.uid}`).set(profile);
+        if (!db || !firebaseAuth) throw new Error("연결 상태를 확인하고 다시 신청하세요.");
+        let user = firebaseAuth.currentUser;
+        if (!form.dataset.requestUid || form.dataset.requestUid !== user?.uid || user.email !== email) {
+          ({ user } = await firebaseAuth.createUserWithEmailAndPassword(email, password));
+          form.dataset.requestUid = user.uid;
+        }
+        const profile = { uid: user.uid, email, role: "pending", venueId: normalizeKey(venueName), venueName, approved: false, requestedAt: new Date().toISOString() };
+        await db.ref(`${USER_PROFILE_PATH}/${user.uid}`).set(profile);
         currentAuthUser = user;
         currentUserProfile = profile;
-        renderPendingPage();
+        if (form.isConnected) renderPendingPage();
       } catch (error) {
-        alert(`계정 신청 실패: ${error.message || error}`);
+        feedback.textContent = `계정 신청 실패: ${error.message || error}`;
+      } finally {
+        activeAuthForm = null;
+        submit.disabled = cancel.disabled = false;
+        submit.textContent = "승인 신청";
       }
     }
 
@@ -5855,16 +5903,16 @@ function parseBooleanCell(value, defaultValue = false) {
               <td data-label="클래스">${escapeHtml(record.raceClass || "-")}</td>
               <td data-label="저장 시각">${escapeHtml(formatRecordDateV144(record))}</td>
               <td data-label="기록행" class="admin-number-cell-v177">${rowCount}</td>
-              <td data-label="관리" class="admin-action-cell-v177"><button type="button" class="danger" data-app-action="delete-admin-tournament-record" data-record-id="${escapeAttr(record.id)}" data-venue-id="${escapeAttr(record.venueId || "")}">삭제</button></td>
+              <td data-label="관리" class="admin-action-cell-v177"><button type="button" class="danger" data-app-action="delete-admin-tournament-record" data-record-name="${escapeAttr(record.tournamentName || "(이름 없음)")}" data-record-id="${escapeAttr(record.id)}" data-venue-id="${escapeAttr(record.venueId || "")}">삭제</button></td>
             </tr>`;
           }).join("")
         : `<tr class="admin-empty-row-v177"><td colspan="6" data-label="대회">저장된 경기 기록이 없습니다.</td></tr>`;
       app.innerHTML = `<div class="db-page admin-light-page admin-list-page-v177 admin-command-page-v186 app-shell-v212 admin-shell-v212">${renderUnifiedPageHeaderV173({ className: "admin-titlebar-v177", kicker: "ADMIN", title: "대회 기록 관리", description: "전 경기장의 저장된 대회 기록을 조회하고 정리합니다.", stats: [{ label: "대회 기록", value: `${list.length}건` }, { label: "경기장", value: `${venueCount}곳` }, { label: "클래스", value: `${classCount}개` }, { label: "기록행", value: `${rowTotal}행` }] })}${renderAdminUnifiedToolbarV145("matches")}<main class="ui-workspace-v212 admin-workspace-v212">${overviewHtml}<section class="card ui-panel-v212 admin-list-card-v186"><div class="admin-list-head-v186"><div><h2>대회 기록 리스트</h2><p class="meta">기록행 수와 저장 시각을 기준으로 기록을 정리합니다.</p></div><span class="pill">${list.length}건</span></div><div class="roster-table-wrap admin-table-wrap-v177"><table class="admin-table admin-table-v186"><thead><tr><th>대회</th><th>경기장</th><th>클래스</th><th>저장 시각</th><th style="text-align:right;">기록행</th><th>관리</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="privacy-note admin-list-note-v177">삭제 시 관리자 보관 기록(privateResultLogs), 공개 기록(publicHistory), 로컬 기록에서 함께 제거됩니다. 되돌릴 수 없습니다.</p></section></main><div class="admin-build-mark">${escapeHtml(MINI4WD_BUILD.label)}</div></div>`;
     }
 
-    async function deleteAdminTournamentRecord(id, venueId) {
+    async function deleteAdminTournamentRecord(id, venueId, name) {
       if (!isAdminUser() || !id) return false;
-      if (!confirm("이 경기 기록을 삭제할까요?\n관리자 보관·공개·로컬 기록에서 모두 제거되며 되돌릴 수 없습니다.")) return false;
+      if (!confirm(`‘${name || id}’ 경기 기록을 삭제할까요?\n관리자 보관·공개·로컬 기록에서 모두 제거되며 되돌릴 수 없습니다.`)) return false;
       const db = initFirebase();
       if (!db || !currentAuthUser) {
         alert("서버 연결을 확인할 수 없어 기록을 삭제하지 않았습니다. 연결 후 다시 시도하세요.");
@@ -6154,7 +6202,18 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function updateSelectedPreview() {
       const roster = loadRoster();
-      const selected = roster.filter(player => dbSelectedIds.has(rosterRecordKey(player)));
+      const selected = roster.filter(player => player.active && dbSelectedIds.has(rosterRecordKey(player)));
+      const rows = app.querySelectorAll("[data-roster-select]");
+      const visible = [...rows].filter(input => !input.disabled);
+      const visibleCount = visible.filter(input => input.checked).length;
+      const headerCount = document.getElementById("dbHeaderSelected");
+      if (headerCount) headerCount.textContent = `${selected.length}명`;
+      const filteredCount = document.getElementById("dbFilteredSelected");
+      if (filteredCount) filteredCount.textContent = `표시 ${rows.length}명 · 이 중 선택 ${visibleCount}명`;
+      app.querySelectorAll("[data-select-visible]").forEach(input => {
+        input.checked = visible.length > 0 && visibleCount === visible.length;
+        input.indeterminate = visibleCount > 0 && visibleCount < visible.length;
+      });
       const el = document.getElementById("selectedPreview");
       const count = document.getElementById("selectedCount");
       if (count) count.textContent = selected.length;
@@ -6163,16 +6222,25 @@ function parseBooleanCell(value, defaultValue = false) {
       el.innerHTML = selected.map(player => `<div class="finalist-item selected-nickname-v145"><b>${escapeHtml(player.nickname || player.name || player.realName)}</b></div>`).join("");
     }
 
+    function canPrepareRoster() {
+      return state.tournament?.status === "draft" && !startTournamentInFlightV278 &&
+        !state.tournament.finishSyncPending && !state.tournament.autoClosePublishPending;
+    }
+
     function applySelectedPlayersToTournament() {
+      if (!canPrepareRoster()) {
+        if (state.tournament?.status === "running") location.hash = "view=operator&section=participants";
+        return;
+      }
       const roster = loadRoster();
       const selected = roster.filter(player => player.active && dbSelectedIds.has(rosterRecordKey(player)));
       if (!selected.length) return alert("참가자를 선택하세요.");
       const text = selected.map(player => `${player.nickname || player.name || player.realName}/${player.team || ""}`).join("\n");
-      safeSetItem(PENDING_PARTICIPANTS_KEY, text);
       safeSetItem(RECENT_PARTICIPANTS_KEY, JSON.stringify(selected.map(rosterRecordKey)));
       state.inputText = text;
-      if (state.tournament?.status === "running") state.tournament.lockedParticipants = text;
       if (isVenueUser()) state.tournament.venue = currentVenueName();
+      localStorage.removeItem(PENDING_PARTICIPANTS_KEY);
+      persistCurrentState();
       saveLiveState();
       if (location.hash) location.hash = "";
       else renderOperator();
@@ -6277,7 +6345,7 @@ function parseBooleanCell(value, defaultValue = false) {
         const selected = id === selectedId ? "selected" : "";
         return `<option value="${escapeAttr(id + "||" + name)}" ${selected}>${escapeHtml(name)}</option>`;
       }).join("");
-      return `<select class="mini-input roster-venue-select-v121" onchange="updateRosterVenue('${escapeAttr(key)}', this.value)">${options}</select>`;
+      return `<select aria-label="${escapeAttr(player.nickname || player.realName || key)} 경기장" class="mini-input roster-venue-select-v121" onchange="updateRosterVenue('${escapeAttr(key)}', this.value)">${options}</select>`;
     }
 
     function updateRosterVenue(key, packedValue) {
@@ -6331,9 +6399,6 @@ function parseBooleanCell(value, defaultValue = false) {
       const roster = loadRoster();
       const teams = Array.from(new Set(roster.map(player => player.team).filter(Boolean))).sort();
       const filtered = getDbFilteredRoster(roster);
-      const visibleSelectedCount = filtered.filter(player => dbSelectedIds.has(rosterRecordKey(player))).length;
-      const visibleActiveCount = filtered.filter(player => player.active).length;
-      const allVisibleSelected = visibleActiveCount > 0 && filtered.filter(player => player.active).every(player => dbSelectedIds.has(rosterRecordKey(player)));
       const activeCount = roster.filter(player => player.active).length;
       const favoriteCount = roster.filter(player => player.favorite).length;
       const missingContactCount = roster.filter(player => contactStatusOf(player) === "missing").length;
@@ -6350,7 +6415,7 @@ function parseBooleanCell(value, defaultValue = false) {
               { label: "경기장", value: fixedVenueName || "-" },
               { label: "전체 선수", value: `${roster.length}명` },
               { label: "표시", value: `${filtered.length}명` },
-              { label: "선택", value: `${visibleSelectedCount}명` }
+              { label: "전체 선택", value: "0명", id: "dbHeaderSelected" }
             ]
           })}
           ${renderDbCommandBarV212(fixedVenueName)}
@@ -6369,15 +6434,15 @@ function parseBooleanCell(value, defaultValue = false) {
               <button class="primary db-primary-action-v121" onclick="addRosterPlayer()">선수 추가</button>
             </section>
 
-            <section class="card ui-panel-v212 selected-box db-selected-card-v121"><div class="db-panel-title"><h2>참가자 선택</h2><span class="pill"><span id="selectedCount">0</span>명 선택</span></div><div class="db-actions db-selected-actions-v121" style="margin-bottom:10px;"><button class="ghost" onclick="selectRecentPlayers()">최근 참가자</button><button class="ghost" onclick="selectFavoritePlayers()">즐겨찾기</button><button class="ghost" onclick="clearSelectedPlayers()">선택 해제</button></div><div id="selectedPreview" class="finalist-grid selected-preview-v145"></div><button class="primary db-primary-action-v121" onclick="applySelectedPlayersToTournament()">선택 선수로 대진 생성 준비</button></section>
-          </aside><main class="db-player-main-v99"><section class="card ui-panel-v212 db-roster-list-card-v98 db-roster-list-card-v99"><div class="db-panel-title"><div><h2>선수 명부</h2><div class="meta">총 ${roster.length}명 · 표시 ${filtered.length}명</div></div><div class="db-actions db-filter-actions"><input class="mini-input" aria-label="선수 명단 검색" placeholder="검색(이름/팀/경기장)" value="${escapeHtml(dbSearchText)}" oninput="setDbSearch(this.value)"  /><select aria-label="팀 필터" onchange="setDbTeamFilter(this.value)" ><option value="전체">전체 팀</option>${teams.map(team => `<option value="${escapeHtml(team)}" ${team === dbTeamFilter ? "selected" : ""}>${escapeHtml(team)}</option>`).join("")}</select><select aria-label="선수 상태 필터" onchange="setDbStatusFilter(this.value)" >${["전체", "활성", "비활성", "즐겨찾기", "연락처 있음", "연락처 없음"].map(value => `<option value="${value}" ${value === dbStatusFilter ? "selected" : ""}>${value}</option>`).join("")}</select></div></div><div class="db-stat-grid"><div class="db-stat"><small>전체 선수</small><strong>${roster.length}</strong></div><div class="db-stat"><small>활성 선수</small><strong>${activeCount}</strong></div><div class="db-stat"><small>즐겨찾기</small><strong>${favoriteCount}</strong></div><div class="db-stat"><small>연락처 미등록</small><strong>${missingContactCount}</strong></div></div><div class="db-bulk-toolbar"><div><label class="db-checkline"><input type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /> 일괄 선택</label><span class="hint db-bulk-count-v130">${filtered.length}명 · 선택 ${visibleSelectedCount}명</span></div><div class="db-bulk-buttons"><button class="ghost" onclick="selectVisiblePlayers()">전체 선택</button><button class="ghost" onclick="deselectVisiblePlayers()">선택 해제</button><button class="ghost" onclick="selectAllActivePlayers()">활성 선수만 선택</button>${dbSortButton("realName", "실명")}${dbSortButton("nickname", "닉네임")}${dbSortButton("team", "팀명")}${isAdminUser() ? dbSortButton("venue", "경기장") : ""}${dbSortButton("createdAt", "등록일")}</div></div><div class="roster-table-wrap db-roster-scroll-v99"><table class="roster-table roster-table-v121 ${isAdminUser() ? "roster-table-admin-v203" : "roster-table-venue-v203"}"><thead><tr><th><input aria-label="표시된 활성 선수 일괄 선택" type="checkbox" ${allVisibleSelected ? "checked" : ""} onchange="toggleVisibleSelectAll(this.checked)" /></th><th>★</th>${isAdminUser() ? `<th><button class="ghost table-sort-btn" onclick="setDbSort('venue')">경기장${dbSortField === "venue" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th>` : ""}<th><button class="ghost table-sort-btn" onclick="setDbSort('realName')">실명${dbSortField === "realName" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('nickname')">닉네임${dbSortField === "nickname" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('team')">팀명${dbSortField === "team" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th>연락처</th><th>메모</th><th>상태&관리</th></tr></thead><tbody>${filtered.map(player => renderRosterRow(player)).join("") || `<tr><td colspan="${rosterColspan}" data-label="항목"><div class="db-empty">${roster.length ? "조건에 맞는 선수가 없습니다." : "등록된 선수가 없습니다."}</div></td></tr>`}</tbody></table></div></section></main></div></div>`;
+            <section class="card ui-panel-v212 selected-box db-selected-card-v121"><div class="db-panel-title"><h2>참가자 선택</h2><span class="pill"><span id="selectedCount">0</span>명 선택</span></div><div class="db-actions db-selected-actions-v121" style="margin-bottom:10px;"><button class="ghost" onclick="selectRecentPlayers()">최근 참가자</button><button class="ghost" onclick="selectFavoritePlayers()">즐겨찾기</button><button class="ghost" onclick="clearSelectedPlayers()">선택 해제</button></div><div id="selectedPreview" class="finalist-grid selected-preview-v145"></div><button class="primary db-primary-action-v121" onclick="applySelectedPlayersToTournament()" ${!canPrepareRoster() && state.tournament?.status !== "running" ? "disabled" : ""}>${canPrepareRoster() ? "선택 선수로 대진 생성 준비" : state.tournament?.status === "running" ? "진행 중 참가자 조정" : "새 대회 준비 후 선택 가능"}</button></section>
+          </aside><main class="db-player-main-v99"><section class="card ui-panel-v212 db-roster-list-card-v98 db-roster-list-card-v99"><div class="db-panel-title"><div><h2>선수 명부</h2><div class="meta">총 ${roster.length}명 · 표시 ${filtered.length}명</div></div><div class="db-actions db-filter-actions"><input class="mini-input" id="dbRosterSearch" aria-label="선수 명단 검색" placeholder="검색(이름/팀/경기장)" value="${escapeHtml(dbSearchText)}" oninput="setDbSearch(this.value)"  /><select aria-label="팀 필터" onchange="setDbTeamFilter(this.value)" ><option value="전체">전체 팀</option>${teams.map(team => `<option value="${escapeHtml(team)}" ${team === dbTeamFilter ? "selected" : ""}>${escapeHtml(team)}</option>`).join("")}</select><select aria-label="선수 상태 필터" onchange="setDbStatusFilter(this.value)" >${["전체", "활성", "비활성", "즐겨찾기", "연락처 있음", "연락처 없음"].map(value => `<option value="${value}" ${value === dbStatusFilter ? "selected" : ""}>${value}</option>`).join("")}</select></div></div><div class="db-stat-grid"><div class="db-stat"><small>전체 선수</small><strong>${roster.length}</strong></div><div class="db-stat"><small>활성 선수</small><strong>${activeCount}</strong></div><div class="db-stat"><small>즐겨찾기</small><strong>${favoriteCount}</strong></div><div class="db-stat"><small>연락처 미등록</small><strong>${missingContactCount}</strong></div></div><div class="db-bulk-toolbar"><div><label class="db-checkline"><input type="checkbox" data-select-visible onchange="toggleVisibleSelectAll(this.checked)" /> 일괄 선택</label><span class="hint db-bulk-count-v130" id="dbFilteredSelected"></span></div><div class="db-bulk-buttons"><button class="ghost" onclick="selectVisiblePlayers()">전체 선택</button><button class="ghost" onclick="deselectVisiblePlayers()">선택 해제</button><button class="ghost" onclick="selectAllActivePlayers()">활성 선수만 선택</button>${dbSortButton("realName", "실명")}${dbSortButton("nickname", "닉네임")}${dbSortButton("team", "팀명")}${isAdminUser() ? dbSortButton("venue", "경기장") : ""}${dbSortButton("createdAt", "등록일")}</div></div><div class="roster-table-wrap db-roster-scroll-v99"><table class="roster-table roster-table-v121 ${isAdminUser() ? "roster-table-admin-v203" : "roster-table-venue-v203"}"><thead><tr><th><input aria-label="표시된 활성 선수 일괄 선택" type="checkbox" data-select-visible onchange="toggleVisibleSelectAll(this.checked)" /></th><th>★</th>${isAdminUser() ? `<th><button class="ghost table-sort-btn" onclick="setDbSort('venue')">경기장${dbSortField === "venue" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th>` : ""}<th><button class="ghost table-sort-btn" onclick="setDbSort('realName')">실명${dbSortField === "realName" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('nickname')">닉네임${dbSortField === "nickname" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th><button class="ghost table-sort-btn" onclick="setDbSort('team')">팀명${dbSortField === "team" ? (dbSortDir === "asc" ? " ▲" : " ▼") : ""}</button></th><th>연락처</th><th>메모</th><th>상태&관리</th></tr></thead><tbody>${filtered.map(player => renderRosterRow(player)).join("") || `<tr><td colspan="${rosterColspan}" data-label="항목"><div class="db-empty">${roster.length ? "조건에 맞는 선수가 없습니다." : "등록된 선수가 없습니다."}</div></td></tr>`}</tbody></table></div></section></main></div></div>`;
       if (update !== "page" && app.querySelector(".db-roster-list-card-v99")) {
         const template = document.createElement("template");
         template.innerHTML = markup;
         const regions = [".db-titlebar-v132", ".db-roster-list-card-v99 .meta", ".db-bulk-toolbar", ".roster-table"];
         if (update === "cloud") regions.push("#dbTeamDatalist", ".db-filter-actions select", ".db-stat-grid");
         replaceFilterResults(template.content, regions);
-        if (update === "cloud") updateSelectedPreview();
+        updateSelectedPreview();
         return;
       }
       app.innerHTML = markup;
@@ -6433,9 +6498,10 @@ function parseBooleanCell(value, defaultValue = false) {
 
     function renderRosterRow(player) {
       const key = rosterRecordKey(player);
+      const playerLabel = escapeAttr(player.nickname || player.realName || player.name || key);
       const activeAction = player.active ? "active" : "inactive";
       const venueCell = isAdminUser() ? `<td data-label="경기장">${venueSelectMarkupForRoster(player, key)}</td>` : "";
-      return `<tr><td data-label="참가"><input type="checkbox" data-roster-select value="${escapeAttr(key)}" ${dbSelectedIds.has(key) ? "checked" : ""} ${player.active ? "" : "disabled"} onchange="toggleDbSelected('${escapeAttr(key)}', this.checked)" /></td><td data-label="즐겨찾기"><button class="ghost roster-star-btn-v121" onclick="toggleRosterField('${escapeAttr(key)}', 'favorite')">${player.favorite ? "★" : "☆"}</button></td>${venueCell}<td data-label="실명"><input class="mini-input" placeholder="입력" value="${escapeHtml(player.realName || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'realName', this.value)" /></td><td data-label="닉네임"><input class="mini-input" placeholder="입력" value="${escapeHtml(player.nickname || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'nickname', this.value)" /></td><td data-label="팀명"><input class="mini-input" placeholder="입력" value="${escapeHtml(player.team || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'team', this.value)" /></td><td data-label="연락처"><input class="mini-input" placeholder="입력" value="${escapeHtml(player.contact || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'contact', this.value)" /></td><td data-label="메모"><input class="mini-input" placeholder="입력" value="${escapeHtml(player.memo || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'memo', this.value)" /></td><td data-label="상태&관리"><select class="mini-input roster-action-select-v121 ${player.active ? "active" : "inactive"}" onchange="handleRosterAction('${escapeAttr(key)}', this.value)"><option value="active" ${activeAction === "active" ? "selected" : ""}>활성</option><option value="inactive" ${activeAction === "inactive" ? "selected" : ""}>비활성</option><option value="delete">삭제</option></select></td></tr>`;
+      return `<tr><td data-label="참가"><input type="checkbox" data-roster-select aria-label="${playerLabel} 참가 선택" value="${escapeAttr(key)}" ${player.active && dbSelectedIds.has(key) ? "checked" : ""} ${player.active ? "" : "disabled"} onchange="toggleDbSelected('${escapeAttr(key)}', this.checked)" /></td><td data-label="즐겨찾기"><button class="ghost roster-star-btn-v121" aria-label="${playerLabel} 즐겨찾기" aria-pressed="${!!player.favorite}" onclick="toggleRosterField('${escapeAttr(key)}', 'favorite')">${player.favorite ? "★" : "☆"}</button></td>${venueCell}<td data-label="실명"><input class="mini-input" aria-label="${playerLabel} 실명" placeholder="입력" value="${escapeHtml(player.realName || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'realName', this.value)" /></td><td data-label="닉네임"><input class="mini-input" aria-label="${playerLabel} 닉네임" placeholder="입력" value="${escapeHtml(player.nickname || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'nickname', this.value)" /></td><td data-label="팀명"><input class="mini-input" aria-label="${playerLabel} 팀명" placeholder="입력" value="${escapeHtml(player.team || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'team', this.value)" /></td><td data-label="연락처"><input class="mini-input" aria-label="${playerLabel} 연락처" placeholder="입력" value="${escapeHtml(player.contact || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'contact', this.value)" /></td><td data-label="메모"><input class="mini-input" aria-label="${playerLabel} 메모" placeholder="입력" value="${escapeHtml(player.memo || "")}" onchange="updateRosterInline('${escapeAttr(key)}', 'memo', this.value)" /></td><td data-label="상태&관리"><select aria-label="${playerLabel} 상태 및 관리" class="mini-input roster-action-select-v121 ${player.active ? "active" : "inactive"}" onchange="handleRosterAction('${escapeAttr(key)}', this.value)"><option value="active" ${activeAction === "active" ? "selected" : ""}>활성</option><option value="inactive" ${activeAction === "inactive" ? "selected" : ""}>비활성</option><option value="delete">삭제</option></select></td></tr>`;
     }
 
     function getCurrentTournamentId() {
@@ -7295,7 +7361,9 @@ function exportTournamentCsv() {
         dashboardFilter.from = localDateInputValue(from);
         dashboardFilter.to = localDateInputValue(today);
       }
-      renderDashboardWithRecords(window.__dashboardRecords || []);
+      document.getElementById("dashboardFrom").value = dashboardFilter.from;
+      document.getElementById("dashboardTo").value = dashboardFilter.to;
+      renderDashboardWithRecords(window.__dashboardRecords || [], true);
     }
 
     function dashboardVenueOptions(records = []) {
@@ -7382,8 +7450,11 @@ function exportTournamentCsv() {
       const classStats = summarizeClasses(filtered);
       const stats = analyzeRecords(filtered);
       const venueVisits = analyzePlayerVenueVisits(filtered);
+      const venue = venueOptions.find(option => option.id === dashboardFilter.venue)?.name || dashboardFilter.venue;
+      const filterSummary = [dashboardFilter.from && `${dashboardFilter.from}부터`, dashboardFilter.to && `${dashboardFilter.to}까지`,
+        venue !== "전체" && venue, dashboardFilter.raceClass !== "전체" && dashboardFilter.raceClass, dashboardFilter.keyword].filter(Boolean).join(" · ") || "전체";
       const template = document.createElement("template");
-      template.innerHTML = `<div class="db-page dashboard-page-v132 app-shell-v212 dashboard-shell-v212">${renderUnifiedPageHeaderV173({ className: "dashboard-titlebar-v132", kicker: "기록 분석", title: "대시보드" })}${currentAuthUser ? accountBadge() : renderPageNav()}<section class="card ui-panel-v212 dashboard-filter-panel-v212"><div class="dashboard-filter"><div><label for="dashboardFrom">시작일</label><input id="dashboardFrom" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.from)}" onchange="dashboardFilter.from=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardTo">종료일</label><input id="dashboardTo" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.to)}" onchange="dashboardFilter.to=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardVenue">경기장</label><select id="dashboardVenue" class="mini-input" onchange="dashboardFilter.venue=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 경기장</option>${venueOptions.map(v => `<option value="${escapeHtml(v.id)}" ${dashboardFilter.venue===v.id || dashboardFilter.venue===v.name || (v.aliases || []).includes(dashboardFilter.venue) || normalizeKey(dashboardFilter.venue)===v.id ? "selected" : ""}>${escapeHtml(v.name)}</option>`).join("")}</select></div><div><label for="dashboardClass">클래스</label><select id="dashboardClass" class="mini-input" onchange="dashboardFilter.raceClass=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 클래스</option>${classes.map(c => `<option value="${escapeHtml(c)}" ${dashboardFilter.raceClass===c?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div><div><label for="dashboardSearch">검색</label><input id="dashboardSearch" class="mini-input" placeholder="대회명/경기장/클래스" value="${escapeHtml(dashboardFilter.keyword)}" oninput="dashboardFilter.keyword=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div></div><div class="dashboard-period-row"><button class="ghost" onclick="setDashboardPeriod('all')">전체 기간</button><button class="ghost" onclick="setDashboardPeriod('month')">이번달</button><button class="ghost" onclick="setDashboardPeriod('30d')">최근 30일</button></div><div class="db-stat-grid" style="margin-top:12px;"><div class="db-stat"><small>대회 기록</small><strong>${filtered.length}</strong></div><div class="db-stat"><small>경기장</small><strong>${new Set(filtered.map(r=>r.venueName||r.venueId)).size}</strong></div><div class="db-stat"><small>선수</small><strong>${stats.players.length}</strong></div></div></section><div class="dashboard-grid ui-workspace-v212 dashboard-workspace-v212"><section class="dashboard-card ui-panel-v212"><h3>클래스별 기록</h3><div class="class-chip-wrap">${classStats.map(item => `<div class="class-chip"><span>${escapeHtml(item.raceClass)}</span><b>${item.count}회</b></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>선수별 경기장 방문</h3>${renderVenueVisitList(venueVisits)}</section><section class="dashboard-card ui-panel-v212"><h3>최다승 선수</h3>${rankList(stats.mostWins, "wins", "승")}</section><section class="dashboard-card ui-panel-v212"><h3>대회 우승 순위</h3>${rankList(stats.mostChampions, "championships", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>패배 횟수</h3>${rankList(stats.mostLosses, "losses", "패")}</section><section class="dashboard-card ui-panel-v212"><h3>참가 횟수 랭킹</h3>${rankList(stats.mostParticipants, "matches", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>포인트전 누적</h3>${rankList(stats.mostPoints, "points", "P")}</section><section class="dashboard-card ui-panel-v212"><h3>선수별 주 사용 레인</h3><div class="rank-list">${stats.oneLane.slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)} · ${p.mainLane}LANE</span><strong>${Math.round(p.laneRate*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>레인별 승률</h3><div class="rank-list">${stats.laneStats.map(l=>`<div class="rank-row"><b>${l.lane}</b><span class="rank-name">${l.matches}경기</span><strong>${l.matches ? Math.round(l.wins/l.matches*100) : 0}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>결승 진출률</h3><div class="rank-list">${stats.players.filter(p=>p.matches).sort((a,b)=>(b.finals/b.matches)-(a.finals/a.matches)).slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)}</span><strong>${Math.round(p.finals/p.matches*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section></div></div>`;
+      template.innerHTML = `<div class="db-page dashboard-page-v132 app-shell-v212 dashboard-shell-v212">${renderUnifiedPageHeaderV173({ className: "dashboard-titlebar-v132", kicker: "기록 분석", title: "대시보드" })}${currentAuthUser ? accountBadge() : renderPageNav()}<section class="card ui-panel-v212 dashboard-filter-panel-v212"><details class="dashboard-filter-options" ${(app.querySelector(".dashboard-filter-options")?.open ?? !mobileLayout.matches) ? "open" : ""}><summary>기록 필터 <span id="dashboardFilterSummary">${escapeHtml(filterSummary)}</span></summary><div class="dashboard-filter"><div><label for="dashboardFrom">시작일</label><input id="dashboardFrom" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.from)}" onchange="dashboardFilter.from=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardTo">종료일</label><input id="dashboardTo" class="mini-input" type="date" value="${escapeHtml(dashboardFilter.to)}" onchange="dashboardFilter.to=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div><div><label for="dashboardVenue">경기장</label><select id="dashboardVenue" class="mini-input" onchange="dashboardFilter.venue=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 경기장</option>${venueOptions.map(v => `<option value="${escapeHtml(v.id)}" ${dashboardFilter.venue===v.id || dashboardFilter.venue===v.name || (v.aliases || []).includes(dashboardFilter.venue) || normalizeKey(dashboardFilter.venue)===v.id ? "selected" : ""}>${escapeHtml(v.name)}</option>`).join("")}</select></div><div><label for="dashboardClass">클래스</label><select id="dashboardClass" class="mini-input" onchange="dashboardFilter.raceClass=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)"><option value="전체">전체 클래스</option>${classes.map(c => `<option value="${escapeHtml(c)}" ${dashboardFilter.raceClass===c?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div><div><label for="dashboardSearch">검색</label><input id="dashboardSearch" class="mini-input" placeholder="대회명/경기장/클래스" value="${escapeHtml(dashboardFilter.keyword)}" oninput="dashboardFilter.keyword=this.value; renderDashboardWithRecords(window.__dashboardRecords||[], true)" /></div></div><div class="dashboard-period-row"><button class="ghost" onclick="setDashboardPeriod('all')">전체 기간</button><button class="ghost" onclick="setDashboardPeriod('month')">이번달</button><button class="ghost" onclick="setDashboardPeriod('30d')">최근 30일</button></div></details><div class="db-stat-grid" style="margin-top:12px;"><div class="db-stat"><small>대회 기록</small><strong>${filtered.length}</strong></div><div class="db-stat"><small>경기장</small><strong>${new Set(filtered.map(r=>r.venueName||r.venueId)).size}</strong></div><div class="db-stat"><small>선수</small><strong>${stats.players.length}</strong></div></div></section><div class="dashboard-grid ui-workspace-v212 dashboard-workspace-v212"><section class="dashboard-card ui-panel-v212"><h3>클래스별 기록</h3><div class="class-chip-wrap">${classStats.map(item => `<div class="class-chip"><span>${escapeHtml(item.raceClass)}</span><b>${item.count}회</b></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>최다승 선수</h3>${rankList(stats.mostWins, "wins", "승")}</section><section class="dashboard-card ui-panel-v212"><h3>선수별 경기장 방문</h3>${renderVenueVisitList(venueVisits)}</section><section class="dashboard-card ui-panel-v212"><h3>대회 우승 순위</h3>${rankList(stats.mostChampions, "championships", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>패배 횟수</h3>${rankList(stats.mostLosses, "losses", "패")}</section><section class="dashboard-card ui-panel-v212"><h3>참가 횟수 랭킹</h3>${rankList(stats.mostParticipants, "matches", "회")}</section><section class="dashboard-card ui-panel-v212"><h3>포인트전 누적</h3>${rankList(stats.mostPoints, "points", "P")}</section><section class="dashboard-card ui-panel-v212"><h3>선수별 주 사용 레인</h3><div class="rank-list">${stats.oneLane.slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)} · ${p.mainLane}LANE</span><strong>${Math.round(p.laneRate*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>레인별 승률</h3><div class="rank-list">${stats.laneStats.map(l=>`<div class="rank-row"><b>${l.lane}</b><span class="rank-name">${l.matches}경기</span><strong>${l.matches ? Math.round(l.wins/l.matches*100) : 0}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section><section class="dashboard-card ui-panel-v212"><h3>결승 진출률</h3><div class="rank-list">${stats.players.filter(p=>p.matches).sort((a,b)=>(b.finals/b.matches)-(a.finals/a.matches)).slice(0,10).map((p,i)=>`<div class="rank-row"><b>${i+1}</b><span class="rank-name">${escapeHtml(p.name)}</span><strong>${Math.round(p.finals/p.matches*100)}%</strong></div>`).join("") || `<div class="hint">데이터 없음</div>`}</div></section></div></div>`;
       const dashboardGrid = template.content.querySelector(".dashboard-page-v132 > .dashboard-grid");
       const classSummary = dashboardGrid?.querySelector(":scope > .dashboard-card:first-child");
       if (dashboardGrid && classSummary) {
@@ -7391,7 +7462,7 @@ function exportTournamentCsv() {
         dashboardGrid.before(classSummary);
       }
       if (filterOnly && app.querySelector(".dashboard-page-v132")) {
-        replaceFilterResults(template.content, [".dashboard-titlebar-v132", ".db-stat-grid", ".dashboard-class-summary-v146", ".dashboard-grid"]);
+        replaceFilterResults(template.content, ["#dashboardFilterSummary", ".db-stat-grid", ".dashboard-class-summary-v146", ".dashboard-grid"]);
       } else {
         app.replaceChildren(template.content);
       }
@@ -7490,7 +7561,7 @@ function flattenPrivateResultLogs(raw = {}) {
       setUiSurfaceV149("error");
       let backup = null;
       let confirmedAt = 0;
-      if (!isPublicViewerRoute() && currentAuthUser && canOperate() && state?.tournament?.liveId) {
+      if (!sharedLink && !isPublicViewerRoute() && currentAuthUser && canOperate() && state?.tournament?.liveId) {
         const race = state.tournament;
         confirmedAt = window.getConfirmedRaceSaveTime?.(state) || 0;
         const candidate = loadSnapshotMap()[`${currentVenueId()}::${race.liveId}`];
@@ -7499,13 +7570,13 @@ function flattenPrivateResultLogs(raw = {}) {
       app.innerHTML = `<main class="recovery-page" aria-labelledby="recovery-title">
         <h1 id="recovery-title">${sharedLink ? "공유 대진을 열 수 없습니다" : "경기 화면을 다시 열어주세요"}</h1>
         <p>${sharedLink ? "경기장 LIVE에서 현재 송출 중인 대진을 확인할 수 있습니다." : "다시 열어 현재 경기 상태를 불러오세요."}</p>
-        ${!isPublicViewerRoute() && currentAuthUser && canOperate() ? `<dl class="workspace-facts"><div><dt>마지막 서버 저장</dt><dd>${confirmedAt ? escapeHtml(formatSnapshotTime(confirmedAt)) : "확인 기록 없음"}</dd></div>
+        ${!sharedLink && !isPublicViewerRoute() && currentAuthUser && canOperate() ? `<dl class="workspace-facts"><div><dt>마지막 서버 저장</dt><dd>${confirmedAt ? escapeHtml(formatSnapshotTime(confirmedAt)) : "확인 기록 없음"}</dd></div>
           <div><dt>이 기기 백업</dt><dd>${backup ? escapeHtml(formatSnapshotTime(backup.createdAt)) : "확인 기록 없음"}</dd></div></dl>` : ""}
-        <div class="recovery-actions"><button type="button" class="primary" data-retry>다시 열기</button>
+        <div class="recovery-actions">${sharedLink ? '<a class="entry-live-link" href="#view=live-lobby">경기장 LIVE로 이동</a>' : '<button type="button" class="primary" data-retry>다시 열기</button>'}
         ${backup ? '<button type="button" class="ghost" data-restore>이 기기 백업으로 복구</button>' : ""}
-        <a href="#view=live-lobby">경기장 LIVE</a></div>
+        ${sharedLink ? "" : '<a href="#view=live-lobby">경기장 LIVE</a>'}</div>
         <p>문의 번호 <code>${code}</code></p></main>`;
-      app.querySelector("[data-retry]").addEventListener("click", () => location.reload());
+      app.querySelector("[data-retry]")?.addEventListener("click", () => location.reload());
       if (backup) app.querySelector("[data-restore]").addEventListener("click", () => restoreSnapshot(backup.id));
     }
 
@@ -7576,8 +7647,14 @@ function flattenPrivateResultLogs(raw = {}) {
         if (view === "db") { renderDbPage(); return; }
         if (view === "print") { renderPrintView(); return; }
         const pending = localStorage.getItem(PENDING_PARTICIPANTS_KEY);
-        if (pending) { state.inputText = pending; localStorage.removeItem(PENDING_PARTICIPANTS_KEY); }
+        if (pending !== null) {
+          if (canPrepareRoster()) state.inputText = pending;
+          localStorage.removeItem(PENDING_PARTICIPANTS_KEY);
+        }
         renderOperator();
+        if (params.get("section") === "participants") {
+          document.getElementById("emergencyAddName")?.focus();
+        }
       } catch (error) {
         renderRecoveryError(error);
       }
@@ -8200,8 +8277,8 @@ function normalizePlayerForFinal(player, extra = {}) {
       return `<div class="final-lane-tools round-final-lane-tools" role="group" aria-label="${escapeAttr(player.name)} 레인 지정"><span class="hint lane-picker-label">레인 지정</span>${Array.from({ length: maxLane }, (_, i) => i + 1).map(lane => `<button class="${Number(player.lane) === lane ? "primary" : "ghost"}" aria-label="${lane}레인 지정" aria-pressed="${Number(player.lane) === lane}" ${isGgpMode() && group.ggpResultConfirmed ? "disabled" : ""} onclick="forceFinalLane('${escapeAttr(group.id)}','${escapeAttr(player.id)}',${lane})">${lane}</button>`).join("")}</div>`;
     }
 
-    function renderFinalGroup(group, finalRaceType) {
-      return `<article class="group"><div class="group-title"><strong>${escapeHtml(group.name || "FINAL")}</strong><span class="badge">${group.slots.filter(p => !p.isEmptyLane).length}명</span></div>${(group.slots || []).map(player => {
+    function renderFinalGroup(group, finalRaceType, current) {
+      return `<article class="group" data-final-current="${current}"><div class="group-title"><strong>${escapeHtml(group.name || "FINAL")}</strong><span class="badge">${group.slots.filter(p => !p.isEmptyLane).length}명</span></div>${(group.slots || []).map(player => {
         if (player.isEmptyLane) {
           return `
             <div class="slot empty-lane">
@@ -8217,7 +8294,7 @@ function normalizePlayerForFinal(player, extra = {}) {
             <div class="slot-inner final-slot-actions">
               ${renderPlayerCardMain(player, group)}
               <div class="final-card-actions">
-                <button class="${selected ? "primary" : "ghost"}" onclick="toggleFinalWinner('${escapeAttr(player.id)}','${escapeAttr(group.id)}')">${selected ? "선택 해제" : ["crowSemi", "ggpSemiFinal"].includes(finalRaceType) ? "결승 진출" : "우승 선택"}</button>
+                <button class="${selected ? "primary" : "ghost"}" data-race-choice="${escapeAttr(JSON.stringify(["final", group.id, player.id]))}" aria-pressed="${selected}" onclick="toggleFinalWinner('${escapeAttr(player.id)}','${escapeAttr(group.id)}')">${selected ? "선택 해제" : ["crowSemi", "ggpSemiFinal"].includes(finalRaceType) ? "결승 진출" : "우승 선택"}</button>
                 ${isGgpMode() && finalRaceType === "ggpSemiFinal" ? "" : renderFinalLaneTools(group, player)}
               </div>
             </div>
@@ -8232,12 +8309,13 @@ function normalizePlayerForFinal(player, extra = {}) {
       }
       const groups = getFinalGroups();
       const winners = getFinalWinners();
+      const current = groups.find(group => !groupHasResult(group, state.finalRace));
       const isBroadcast = state.broadcast.mode === "final";
       const isCrowSemi = ["crowSemi", "ggpSemiFinal"].includes(state.finalRace.type);
       const finishAction = !isCrowSemi && state.tournament.status === "running" && isTournamentFinalResultReady()
         ? `<div class="final-complete-actions-v142"><div class="final-complete-copy-v142"><strong>최종 결승 종료</strong><span>결과를 저장하고 새 대회 준비 상태로 전환합니다.</span></div><button class="primary" onclick="finishTournament()">대회 종료</button></div>`
         : "";
-      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 송출중</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${renderHeatOrderButton(-1, 0)}<div class="groups" style="grid-template-columns:${groups.length > 1 ? "repeat(3,minmax(0,1fr))" : "1fr"};">${groups.map(group => renderFinalGroup(group, state.finalRace.type)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
+      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 송출중</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${renderHeatOrderButton(-1, 0)}<div class="groups" style="grid-template-columns:${groups.length > 1 ? "repeat(3,minmax(0,1fr))" : "1fr"};">${groups.map(group => renderFinalGroup(group, state.finalRace.type, group === current)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
     }
 
     function getBroadcastTarget(payload) {

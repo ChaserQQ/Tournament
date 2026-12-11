@@ -2505,7 +2505,8 @@ html body.surface-admin-matches:not(.tv-mode) .admin-record-row-v186 td {
 html body.surface-admin-matches:not(.tv-mode) .admin-record-main-v186 strong {
   display: block !important;
   max-width: 100% !important;
-  white-space: nowrap !important;
+  overflow-wrap: anywhere;
+  white-space: inherit !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
@@ -2729,21 +2730,44 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     box-shadow: none !important;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 {
     display: table !important;
     width: 100% !important;
     border-collapse: collapse !important;
     border-spacing: 0 !important;
     table-layout: fixed !important;
-  }
-
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 {
     min-width: 0 !important;
   }
 
   html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 {
-    min-width: 840px !important;
+    display: block !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead { display: none !important; }
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tbody { display: grid !important; gap: 10px; }
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tr {
+    display: grid !important;
+    min-width: 0;
+    gap: 6px;
+    padding: 10px !important;
+    border: 1px solid var(--workspace-border) !important;
+  }
+
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td {
+    display: grid !important;
+    grid-template-columns: 5em minmax(0, 1fr);
+    align-items: center;
+    height: auto !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td::before {
+    display: block !important;
+    content: attr(data-label);
+    font-weight: 700;
   }
 
   html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th:nth-child(1) {
@@ -2758,20 +2782,17 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     width: 40% !important;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 thead {
     display: table-header-group !important;
   }
 
   html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 tbody,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tbody,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tbody {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tbody {
     display: table-row-group !important;
   }
 
   html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 tr,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tr,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tr {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 tr {
     display: table-row !important;
     width: auto !important;
     padding: 0 !important;
@@ -2788,8 +2809,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
   html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(
     th,
     td
-  ),
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(th, td) {
+  ) {
     display: table-cell !important;
     width: auto !important;
     border: 0 !important;
@@ -2804,8 +2824,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
   html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(
     th,
     td
-  ),
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(th, td) {
+  ) {
     height: 30px !important;
     min-height: 30px !important;
     padding: 3px 5px !important;
@@ -2813,8 +2832,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
   }
 
   html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 th,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 th {
     position: sticky !important;
     top: 0 !important;
     z-index: 2 !important;
@@ -2826,15 +2844,13 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
   }
 
   html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 td::before,
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td::before,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td::before {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 td::before {
     display: none !important;
     content: none;
   }
 
   html body.surface-player-management.ui-mode-mobile.ui-page-db:not(.tv-mode) .db-page.player-db-light-v96 table.roster-table.roster-table-v121 :where(input, select, button, .mini-input),
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :where(input, select, button, .mini-input),
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :where(input, select, button, .mini-input) {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :where(input, select, button, .mini-input) {
     height: 28px !important;
     min-height: 28px !important;
     padding: 0 6px !important;
@@ -2850,8 +2866,7 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
     margin-inline: auto !important;
   }
 
-  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-account-main-v205 strong,
-  html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-record-main-v186 strong {
+  html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-account-main-v205 strong {
     display: block !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -2867,17 +2882,9 @@ html body.surface-admin-matches:not(.tv-mode) .admin-action-cell-v177 {
   }
 
   html body.surface-admin-matches.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-action-cell-v177 button {
-    min-height: 26px !important;
-    height: 26px !important;
-    width: 100% !important;
-    max-width: none !important;
-    padding: 0 5px !important;
-    border-radius: 6px !important;
-    font-size: 10px !important;
-    line-height: 1 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
+    min-height: 44px !important;
+    justify-self: end;
+    padding-inline: 14px !important;
   }
 
   html body.surface-admin-accounts.ui-mode-mobile.ui-page-admin:not(.tv-mode) .admin-light-page table.admin-table.admin-table-v186 :is(

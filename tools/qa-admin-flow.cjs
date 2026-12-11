@@ -210,6 +210,10 @@ async function inspectAdminRoute(page, meta, hash, expectedSurface, failures) {
       overviewItems: document.querySelectorAll(".admin-overview-item-v186").length,
       accountRows: document.querySelectorAll(".admin-account-row-v186").length,
       recordRows: document.querySelectorAll(".admin-record-row-v186").length,
+      recordActionsFit: [...document.querySelectorAll(".admin-record-row-v186 button")].every(button => {
+        const rect = button.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= window.innerWidth && rect.height >= 40;
+      }),
       tableDisplay: table ? getComputedStyle(table).display : "",
       tableWrapScrollable: tableWrap ? tableWrap.scrollWidth > tableWrap.clientWidth + 2 : false,
       maxRowHeight: rowHeights.length ? Math.max(...rowHeights) : 0,
@@ -249,9 +253,9 @@ async function inspectAdminRoute(page, meta, hash, expectedSurface, failures) {
   if (expectedSurface === "admin-accounts" && info.innerWidth <= 760 && info.toolbarWidth && info.toolbarButtonsWidth < info.toolbarWidth - 16) failures.push(`${hash}: admin toolbar buttons do not fill the mobile toolbar ${info.toolbarButtonsWidth}/${info.toolbarWidth}`);
   if (expectedSurface === "admin-matches" && info.recordRows < 3) failures.push(`${hash}: record rows too few ${info.recordRows}`);
   if (expectedSurface === "admin-matches" && (info.recordSubtexts || info.recordSourceBadges)) failures.push(`${hash}: redundant record source copy remains ${JSON.stringify({ recordSubtexts: info.recordSubtexts, recordSourceBadges: info.recordSourceBadges })}`);
-  if (info.innerWidth <= 760 && info.tableDisplay !== "table") failures.push(`${hash}: admin mobile list should stay as compact table, got ${info.tableDisplay}`);
-  if (expectedSurface === "admin-matches" && info.innerWidth <= 760 && !info.tableWrapScrollable) failures.push(`${hash}: admin match table wrapper is not horizontally scrollable`);
-  if (info.innerWidth <= 760 && info.maxRowHeight > (expectedSurface === "admin-accounts" ? 76 : 52)) failures.push(`${hash}: admin mobile row too tall ${info.maxRowHeight}px`);
+  if (expectedSurface === "admin-accounts" && info.innerWidth <= 760 && info.tableDisplay !== "table") failures.push(`${hash}: admin mobile list should stay as compact table, got ${info.tableDisplay}`);
+  if (expectedSurface === "admin-matches" && info.innerWidth <= 760 && (info.tableWrapScrollable || !info.recordActionsFit)) failures.push(`${hash}: record cards must fit the viewport with a visible delete action`);
+  if (expectedSurface === "admin-accounts" && info.innerWidth <= 760 && info.maxRowHeight > 76) failures.push(`${hash}: admin mobile row too tall ${info.maxRowHeight}px`);
   if (info.actionButtons < 1) failures.push(`${hash}: missing admin action buttons`);
   return info;
 }
@@ -396,6 +400,11 @@ async function runViewport(browser, meta, viewport) {
     window.__dashboardRecords = [{ id: "qa-search", tournamentName: "race", venueName: "QA", raceClass: "오픈", rows: [] }];
     renderDashboardWithRecords(window.__dashboardRecords);
   });
+  if (viewport.width <= 760) {
+    const options = page.locator(".dashboard-filter-options");
+    if (await options.getAttribute("open") !== null) failures.push("mobile dashboard filters should initially be compact");
+    await options.locator("summary").click();
+  }
   const recordSearch = page.getByPlaceholder("대회명/경기장/클래스");
   await recordSearch.pressSequentially("rae");
   await recordSearch.press("ArrowLeft");

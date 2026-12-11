@@ -261,13 +261,27 @@ async function inspectRoute(browser, meta, route, viewport) {
     };
   }, firebaseProject);
 
+  const failures = [];
   if (route.name === "login-explicit") {
+    await page.getByRole("button", { name: "경기장 계정 신청" }).click();
+    const form = page.locator(".entry-form");
+    await form.getByRole("button", { name: "승인 신청" }).click();
+    if (!await form.getByLabel("경기장명").isVisible() || !await form.locator("#loginEmail").evaluate(el => el === document.activeElement && el.validity.valueMissing)) {
+      failures.push("signup must identify the first missing field in the same form");
+    }
+    await form.getByLabel("이메일").fill("qa@example.test");
+    await form.getByLabel("비밀번호").fill("qa-form-test");
+    await form.getByLabel("경기장명").fill("테스트");
+    await page.evaluate(() => { firebaseAuth.createUserWithEmailAndPassword = async () => { throw new Error("QA 연결 실패"); }; });
+    await form.getByRole("button", { name: "승인 신청" }).click();
+    await form.getByRole("status").filter({ hasText: "QA 연결 실패" }).waitFor();
+    if (await form.getByLabel("경기장명").inputValue() !== "테스트") failures.push("failed request erased the venue");
+    await form.getByRole("button", { name: "로그인으로 돌아가기" }).click();
+    if (await form.getByLabel("이메일").inputValue() !== "qa@example.test" || await form.getByLabel("경기장명").isVisible()) failures.push("login mode lost its fields");
     await page.getByRole("link", { name: "라이브 보기" }).click();
     await page.waitForSelector(".live-lobby-header-v89", { timeout: 8000 });
   }
   await page.close();
-
-  const failures = [];
   if (errors.length) failures.push(`console errors: ${errors.join(" | ")}`);
   if (failedRequests.length) failures.push(`failed requests: ${failedRequests.join(" | ")}`);
   if (expected.liveCards > 0 && !info.firebaseConfigured) failures.push("LIVE lobby did not initialize the configured Firebase project");
@@ -349,8 +363,8 @@ async function inspectRecoveryRoute(browser) {
     const text = await errorPage.innerText();
     const failures = [];
     if (!/MTM-\d+-LINK-/.test(text) || text.includes("백업") || text.includes("서버 저장")) failures.push("public recovery leaked operator state or omitted the incident code");
-    await errorPage.getByRole("button", { name: "다시 열기" }).click();
-    await errorPage.getByRole("link", { name: "경기장 LIVE" }).click();
+    if (await errorPage.locator("[data-retry], [data-restore]").count()) failures.push("malformed links must lead directly to the lobby");
+    await errorPage.getByRole("link", { name: "경기장 LIVE로 이동" }).click();
     await page.waitForSelector(".live-lobby-header-v89");
     return { route: "broken-shared-link-recovery", viewport, ok: !failures.length, failures };
   } finally {
@@ -405,10 +419,12 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     tvPage = 1;
     renderTvSnapshot(payload);
     const secondPage = titles();
+    groups.slice(0, 8).forEach(group => { group.liveComplete = true; });
     groups[8].advanceIds = [groups[8].slots[0].id];
     renderTvSnapshot(payload);
     const lastWindow = titles();
     const selected = document.querySelectorAll(".tv90-lane.is-selected").length;
+    groups.forEach(group => { delete group.liveComplete; });
     payload.qualifierRounds[0].stages[0].groups = groups.slice(0, 2);
     tvPage = 0;
     renderTvSnapshot(payload);
@@ -438,6 +454,14 @@ async function inspectTvGroups(browser, viewport, laneCount) {
     current.advanceIds = [current.slots[0].id];
     const pending = { ...current, id: "pending", name: "8조", advanceIds: [] };
     stage.groups.push(pending);
+    const tvStates = () => [...document.querySelectorAll("[data-heat-status]")].map(card => card.dataset.heatStatus).join();
+    renderTvSnapshot(payload);
+    const beforeConfirmation = tvStates();
+    current.ggpResultConfirmed = true;
+    renderTvSnapshot(payload);
+    const afterConfirmation = tvStates();
+    if (beforeConfirmation !== "complete,current,pending" || afterConfirmation !== "complete,complete,current") throw new Error("TV lost the current heat after a provisional or confirmed GGP result");
+    current.ggpResultConfirmed = false;
     renderMobileSnapshot(payload);
     const heats = () => [...document.querySelectorAll(".live-heat")];
     const initial = heats().map(el => [el.querySelector("strong").textContent, el.open]);

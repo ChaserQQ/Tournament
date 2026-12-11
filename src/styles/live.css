@@ -1351,3 +1351,10 @@ html body.surface-mobile-live:not(.tv-mode) .history-group-line span {
     grid-template-columns: 1fr !important;
   }
 }
+
+.tv90-group[data-heat-status="current"] {
+  --heat-label-bg: #9d174d;
+  --heat-label-fg: white;
+  outline: 3px solid #9d174d;
+  outline-offset: -3px;
+}

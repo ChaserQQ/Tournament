@@ -1555,7 +1555,7 @@ html body.surface-player-management.ui-mode-pc.ui-page-db:not(.tv-mode) .roster-
   margin: 18px 0;
 }
 
-.recovery-actions a {
+.recovery-actions a:not(.entry-live-link) {
   color: #861342;
   text-decoration: underline;
 }
@@ -2157,4 +2157,38 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operat
 
 .ggp-group-result button {
   min-height: 40px;
+}
+
+#authFeedback:empty {
+  display: none;
+}
+
+#venueRequestField input {
+  width: 100%;
+}
+
+.dashboard-filter-options > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 700;
+}
+
+#dashboardFilterSummary {
+  margin-inline-start: 6px;
+  font-size: .88em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 600px) {
+  .print-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .print-header strong {
+    white-space: normal;
+  }
 }

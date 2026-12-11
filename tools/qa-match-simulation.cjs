@@ -949,6 +949,50 @@ async function runGgpUi(browser, viewport) {
     await startTournamentAsync();
     if (state.tournament.status !== "running") throw new Error("GGP UI tournament did not start");
   });
+  const guide = page.getByRole("button", { name: "안내 열기" });
+  await guide.click();
+  const dialog = page.getByRole("dialog", { name: "사용 안내" });
+  await dialog.waitFor();
+  for (const key of ["Tab", "Shift+Tab"]) {
+    await page.keyboard.press(key);
+    if (await page.evaluate(() => document.querySelector("#app").contains(document.activeElement))) failures.push("manual keyboard focus escaped to the operator");
+  }
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  if (!await guide.evaluate(button => document.activeElement === button)) failures.push("manual did not return focus to its opener");
+  const input = page.getByRole("button", { name: "결과 입력", exact: true }).filter({ visible: true }).first();
+  await input.click();
+  const current = page.locator('.current-stage [data-operator-group-state="current"]');
+  const choice = current.locator("[data-race-choice]").first();
+  if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("result entry did not focus the current heat");
+  await choice.focus();
+  await page.keyboard.press("Space");
+  if (!await choice.evaluate(el => el === document.activeElement && el.getAttribute("aria-pressed") === "true")) failures.push("keyboard selection lost its place");
+  await page.keyboard.press("Tab");
+  if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("Tab did not continue within the heat");
+  await choice.press("Enter");
+  if (viewport.width > 760) {
+    await page.locator('.operator-overview-stat-v226 button[onclick="focusCurrentHeat()"]').click();
+    if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("overview did not reach current heat");
+  }
+  if (viewport.width <= 390) {
+    await page.evaluate(() => {
+      persistCurrentState();
+      renderPrintView();
+      document.querySelector(".print-header h1").textContent = "전국 클럽 정기 레이스 최종전";
+      document.querySelector(".print-header strong").textContent = "다섯 번째 라운드 최종 준결승 · 참가자 대진표";
+    });
+    const printFits = await page.locator(".print-header").evaluate(header => [...header.querySelectorAll("h1, strong")].every(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].every(rect => rect.left >= 0 && rect.right <= innerWidth);
+    }));
+    if (!printFits) failures.push("print preview clipped a tournament or stage title");
+    await page.emulateMedia({ media: "print" });
+    if (await page.locator(".print-controls").isVisible()) failures.push("printed sheet contains screen controls");
+    await page.emulateMedia({ media: "screen" });
+    await page.evaluate(() => renderOperator());
+  }
   const initialHeats = await page.evaluate(() => {
     const groups = state.qualifierRounds[0].stages[0].groups;
     const locked = groups[1];

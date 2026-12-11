@@ -26,6 +26,7 @@ ChaserQQ/Tournament의 배포 브랜치는 `main`이다. [상용 앱](https://ge
 
 ## Known traps
 
+- 명부에서 선택한 참가자와 이전 버전의 임시 명단은 준비 중인 초안에서만 적용한다. 진행 중 변경은 참가자 조정을 거친다.
 - 운영 화면을 다시 그리거나 기기 백업을 쓸 때 마지막 경기 변경 시각을 유지한다. `saveLiveState`의 기기 저장은 지연되므로 복구 검사는 실제 저장이 끝날 때까지 기다린다.
 - Firebase의 `.info/serverTimeOffset`은 리스너로 읽는다. 기존 서버 값을 읽은 직후에도 transaction의 첫 로컬 호출에는 `null`이 올 수 있다. 확인한 값으로 첫 후보를 만들고 `applyLocally: false`로 서버 재실행 시 대회·예약·fence를 다시 비교한다.
 - 승인 운영자는 연결 부재 시 운영권을 얻을 수 없다. 예약 확정이 실패하면 자신이 만든 pending token만 조건부로 정리한다. 기기에만 진행 중 대회가 남았으면 서버 active pointer를 확인하고 스냅샷을 보존한 뒤 초안으로 전환한다.
