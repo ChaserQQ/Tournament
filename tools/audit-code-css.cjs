@@ -5,6 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const postcss = require("postcss");
 const selectorParser = require("postcss-selector-parser");
+const { scripts } = require("./build-hosting.cjs");
 const styleSources = require("./style-sources.cjs");
 
 function auditStyles(sheets, runtime, surfaces) {
@@ -94,9 +95,7 @@ function auditStyles(sheets, runtime, surfaces) {
 function main() {
   const root = path.resolve(__dirname, "..");
   const read = file => fs.readFileSync(path.join(root, file), "utf8");
-  const index = read("index.html");
-  const core = fs.readdirSync(path.join(root, "src/core")).filter(file => file.endsWith(".js"));
-  const runtime = [index, read("src/app.js"), ...core.map(file => read("src/core/" + file))].join("\n");
+  const runtime = [read("index.html"), ...scripts.map(([file]) => read(file))].join("\n");
   const context = { window: {} };
   vm.runInNewContext(read("src/core/build.js"), context);
   const build = context.window.MINI4WD_BUILD_META;

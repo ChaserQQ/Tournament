@@ -1,6 +1,6 @@
 # Implementation Overview
 
-이 문서는 현재 구현의 구조와 주요 안전장치를 설명한다. 최신 빌드 번호와 배포 상태는 src/core/build.js, Git, Firebase Hosting과 AGENT_MEMORY.md에서 확인한다.
+이 문서는 현재 구현의 구조와 주요 안전장치를 설명한다. 릴리스 버전은 [빌드 메타데이터](src/core/build.js)에서, 공개 파일과 커밋의 일치 여부는 `npm.cmd run qa:published`로 확인한다.
 
 ## Product shape
 

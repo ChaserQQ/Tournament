@@ -6,6 +6,7 @@ const { assets, scripts } = require("./build-hosting.cjs");
 const { startServer } = require("./qa-browser.cjs");
 const styles = require("./style-sources.cjs");
 const { verifyEntry, verifyScripts, verifyIndexes } = require("./verify-static.js");
+const { verifyProjectFiles } = require("./verify-repository.cjs");
 
 const build = { title: "Fixture", assets: Object.fromEntries([...scripts, ...styles].map(([, key]) => [key, 1])) };
 const scriptTags = scripts.map(([file]) => '<script src="' + file + '?v=1"></script>');
@@ -51,12 +52,47 @@ test("checks classic script execution order as well as tag order", () => {
 test("helper names and old UI copy can be reused in independent scopes", () => {
   verifyScripts([
     ["first.js", "function first() { function format() {} } // 도움말 function first() {}"],
-    ["second.js", "function second() { function format() {} }"]
+    ["second.js", "function second() { function format() {} } first(); second();"]
   ]);
   verifyScripts([["strict.js", '"use strict";'], ["classic.js", "with ({}) {}"]]);
   assert.throws(() => verifyScripts([["a.js", "function run() {}"], ["b.js", "function run() {}"]]), /Duplicate function run/);
   assert.throws(() => verifyScripts([["a.js", "function outer() { function run() {} function run() {} }"]]), /Duplicate function run/);
   assert.throws(() => verifyScripts([["a.js", "const item = 1"], ["b.js", "const item = 2"]]), SyntaxError);
+});
+
+test("runtime references include inline handlers, callbacks, dispatch names and explicit exports", () => {
+  const handlers = verifyEntry(html() + '<button onclick="openRace()">Open</button><!-- onclick="retired()" -->', build);
+  const sources = [
+    ["core.js", "function openRace() { schedule(drawRace); } function drawRace() {} function shareRace() {}"],
+    ["app.js", "function renderHeat() {} function updateHeat() {} window.share = shareRace; window['renderHeat'](); document.body.innerHTML = `<button onclick=\"updateHeat()\">`;"]
+  ];
+  verifyScripts(sources, handlers);
+  assert.throws(() => verifyScripts([...sources, ["old.js", "function retired() { helper(); } function helper() { retired(); } // helper()"]], handlers),
+    error => error.message.includes("old.js:1 retired") && error.message.includes("old.js:1 helper"));
+});
+
+test("current guides are reachable from the README and production sources belong to the manifest", () => {
+  const contents = new Map([
+    ["README.md", "See [guide][guide].\n\n[guide]: docs/guide.md#start\n\n`[example](unused.md)`"],
+    ["docs/guide.md", "[rules](rules.md) · [source](../src/app.js)"],
+    ["docs/rules.md", "[guide](guide.md)"],
+    ["src/app.js", ""]
+  ]);
+  const verify = () => verifyProjectFiles(new Set(contents.keys()), ["src/app.js"], file => contents.get(file));
+  assert.deepEqual(verify(), []);
+  for (const file of ["setup-v1.md", "setup-v2.md"]) {
+    contents.set("docs/" + file, "Guide");
+    contents.set("docs/guide.md", contents.get("docs/guide.md") + " [guide](" + file + ")");
+  }
+  assert.deepEqual(verify(), [["docs/setup-v1.md", "docs/setup-v2.md"]]);
+  contents.set("docs/past.md", "[see also](past.md)");
+  contents.set("src/old/helper.js", "");
+  contents.set("src/old/theme.css", "");
+  contents.set("docs/rules.md", "[moved](missing.md)");
+  assert.throws(verify, error => [
+    "docs/past.md cannot be reached", "src/old/helper.js is outside", "src/old/theme.css is outside",
+    "docs/rules.md links to missing missing.md"
+  ].every(message => error.message.includes(message)));
 });
 
 test("checks indexes on the paths queried by the app", () => {

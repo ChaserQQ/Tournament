@@ -1766,14 +1766,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       syncOperatorLiveStateV269("createNextStage-v280");
       requestAnimationFrame(() => document.getElementById("currentStageTop")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
-function setBroadcastStage(roundIndex, stageIndex) {
-      if (state?.tournament?.status === "running" && !canModifyTournamentAction("LIVE 경기 전환")) return;
-      state.broadcast = { mode: "stage", roundIndex, stageIndex };
-      activeRoundIndex = roundIndex;
-      renderOperator();
-      syncOperatorLiveStateV269("setBroadcastStage");
-    }
-
     function toggleAdvance(roundIndex, stageIndex, groupId, playerId) {
       if (!canModifyTournamentAction("진출자 변경")) return;
       const stage = state.qualifierRounds[roundIndex]?.stages[stageIndex];
@@ -12489,7 +12481,7 @@ function stopLiveLobbyRealtimeV50() {
 
       function isBackgroundLiveSyncReasonV270(reason = "") {
         const text = String(reason || "");
-        return /operator-render|operator-fallback|createPointNextStage|setBroadcastStage|activateNextRoundAfterFinalist|goToNextRoundAfterFinalist|confirmRoundFinalist|createFinalRace|createCrowSemiFinal|createCrowFinalFromSemi|toggleFinalWinner|live-button-open-v267|viewer-open-v267|queued|v269|v270|v271|v272/.test(text);
+        return /operator-render|operator-fallback|createPointNextStage|activateNextRoundAfterFinalist|goToNextRoundAfterFinalist|confirmRoundFinalist|createFinalRace|createCrowSemiFinal|createCrowFinalFromSemi|toggleFinalWinner|live-button-open-v267|viewer-open-v267|queued|v269|v270|v271|v272/.test(text);
       }
 
       function canPublishLiveNowV270() {
