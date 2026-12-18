@@ -8,6 +8,7 @@
     let firebaseServerTimeOffsetRefreshV279 = null;
     let state = makeInitialState(3);
     let activeRoundIndex = 0;
+    const lastEnteredHeat = new WeakMap();
     let tvState = null;
     let tvPage = 0;
     const tvGroupsPerPage = 4;
@@ -30,6 +31,10 @@
     function handleAppDelegatedClick(event) {
       const control = event.target?.closest?.("[data-app-action]");
       if (!control || !app.contains(control)) return;
+      if (control.dataset.appAction === "correct-heat") {
+        openHeatCorrection(control);
+        return;
+      }
       if (control.dataset.appAction === "delete-admin-tournament-record") {
         deleteAdminTournamentRecord(control.dataset.recordId || "", control.dataset.venueId || "", control.dataset.recordName || "");
         return;
@@ -1188,7 +1193,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       saveLiveState();
       if (groupHasCompletePointScoresV280(group)) {
         const hadFocus = controls?.contains(document.activeElement);
-        renderOperator();
+        renderHeatResult(stage, group);
         if (hadFocus) {
           const selected = document.getElementById(controlsId)?.querySelector('[aria-pressed="true"]');
           const next = app.querySelector('.current-stage [data-operator-group-state="current"] .point-buttons button');
@@ -1205,7 +1210,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       }
       const orderButton = document.getElementById(`heat-order-${roundIndex}-${stageIndex}`);
       if (orderButton && movableHeatPositions(stage).length < 2) orderButton.remove();
-      refreshOperatorUndoFloatV266();
+      refreshOperatorUndo();
     }
 
     function selectPointFinalistsByCutoff(totals, limit, ascending = false) {
@@ -1794,7 +1799,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       activeRoundIndex = roundIndex;
       logTournamentAction("진출자 변경", `${stage.name || "현재 단계"} / ${group.name || "조"} / ${player.name || player.id}: ${wasSelected ? "해제" : "선택"}`);
       saveLiveState();
-      renderOperator();
+      renderHeatResult(stage, group);
     }
 
     function setLaneCount(laneCount) {
@@ -2721,7 +2726,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
               ${renderOperatorToolsPanelV224()}
             </aside>
           </div>
-          ${renderOperatorUndoFloatV266(isMobileOperatorView)}
           ${renderOperatorMobileDockV226(activeRound, activeRoundIndex)}
         </div>
       `;
@@ -2737,6 +2741,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         const control = app.querySelector(`[data-race-choice="${CSS.escape(focusedChoice)}"]`);
         control?.focus({ preventScroll: true });
       }
+      refreshOperatorUndo();
       bindForcedGroupCountInputs(app);
       scheduleOperatorRenderLiveSyncV269("operator-render-v269");
     }
@@ -2834,19 +2839,29 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return "";
     }
 
+    function heatResultText(group, stage) {
+      if (stage.type === "points") {
+        return getActiveGroupPlayersV280(group).map(player => `${player.name} ${group.points[player.id]}P`).join(" · ");
+      }
+      return getSelectedGroupPlayersV280(group).map(player => player.name).join(" · ") || "선택 없음";
+    }
+
     function renderHeatTitle(group, stage, stateName) {
       const participants = (group?.slots || []).filter(slot => slot && !slot.isEmptyLane);
-      let summary = "";
-      if (stateName === "pending") summary = participants.map(player => player.name).join(" · ");
-      if (stateName === "complete") {
-        if (stage.type === "points") {
-          summary = participants.map(player => `${player.name} ${group.points?.[player.id] != null ? group.points[player.id] + "P" : "—"}`).join(" · ");
-        } else {
-          const selected = (group.advanceIds || []).map(id => participants.find(player => samePlayerIdV280(player.id, id))?.name).filter(Boolean);
-          summary = selected.length ? `선택 · ${selected.join(" · ")}` : "선택 없음";
-        }
+      const title = `<div class="operator-group-title-copy-v285"><strong>${escapeHtml(group?.name || "조")}</strong>${stateName ? `<span class="operator-group-status-v285">${operatorGroupStateLabelV285(stateName)}</span>` : ""}</div>`;
+      if (stateName === "pending" || stateName === "complete") {
+        const summary = stateName === "pending" ? participants.map(player => player.name).join(" · ") : heatResultText(group, stage);
+        return `${title}<span class="heat-roster">${escapeHtml(summary)}</span>`;
       }
-      return `<div class="operator-group-title-copy-v285"><strong>${escapeHtml(group?.name || "조")}</strong>${stateName ? `<span class="operator-group-status-v285">${operatorGroupStateLabelV285(stateName)}</span>` : ""}</div>${summary ? `<span class="heat-roster">${escapeHtml(summary)}</span>` : `<span class="badge">${participants.length}명 경기</span>`}`;
+      let label = `${participants.length}명 경기`;
+      if (stateName === "current") {
+        if (stage.type === "points") label = "선수별 점수 선택";
+        else if (stage.type === "pointTieBreak") label = "낮은 순위부터 선택";
+        else if (isGgpMode()) label = "선택 후 결과 확정";
+        else if (isCrowMode() && isManualLaneStage(stage)) label = "순위대로 선택";
+        else label = "진출자 선택";
+      }
+      return `${title}<span class="badge">${label}</span>`;
     }
 
     function requiredHeatSelections(stage, mode, final, activePlayers = getActiveGroupPlayersV280) {
@@ -2979,15 +2994,21 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `<div class="operator-final-area-v227">${renderFinalRace()}</div>`;
     }
 
-    function focusCurrentHeat() {
-      const group = state.finalRace
+    function currentHeatElement() {
+      return state.finalRace
         ? app.querySelector('.final-box [data-final-current="true"]')
         : app.querySelector('.current-stage [data-operator-group-state="current"]');
+    }
+
+    function focusCurrentHeat() {
+      const group = currentHeatElement();
       if (!group) return;
       for (let parent = group; parent; parent = parent.parentElement) {
         if (parent.tagName === "DETAILS") parent.open = true;
       }
-      group.scrollIntoView({ block: "start" });
+      const receipt = app.querySelector(".recent-heat");
+      const target = receipt && group.getBoundingClientRect().top - receipt.getBoundingClientRect().top < 100 ? receipt : group;
+      target.scrollIntoView({ block: "start" });
       const unscored = [...group.querySelectorAll(".point-buttons")].find(row => !row.querySelector('[aria-pressed="true"]'));
       const control = unscored?.querySelector("button:not(:disabled)") || group.querySelector("[data-race-choice]:not(:disabled)") || group.querySelector("button:not(:disabled)");
       control?.focus({ preventScroll: true });
@@ -3120,7 +3141,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
               <li><b>라이브</b>: 경기장별 송출 화면으로 이동합니다.</li>
               <li><b>대진표</b>: 현재 경기의 출력용 대진표를 엽니다.</li>
               <li><b>엑셀 다운로드</b>: 대진표 화면에서 출력용 대진표를 엑셀 파일로 저장합니다.</li>
-              <li><b>결과 정정</b>은 한 단계 되돌리기에서 직전 입력을 확인한 뒤 진행하세요.</li>
+              <li>선수를 누르면 입력한 결과와 다음 조가 표시됩니다. <b>결과 정정</b>에서 진출자를 교체하거나 점수를 바꾸세요. 여러 명의 순위를 정정할 때는 해당 조를 열어 선택과 확정을 확인하세요.</li>
               <li>조 순서 변경으로 이미 추첨한 조를 옮길 수 있습니다. 라운드를 다시 편성하려면 <b>기타 → 대진 관리 → 재추첨</b>을 사용하세요.</li>
               <li><b>기록 저장</b>에서 결과표와 전체 기록을 내려받을 수 있습니다.</li>
             </ul>
@@ -3364,6 +3385,142 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       `;
     }
 
+    function renderHeatResult(stage, group) {
+      const current = currentHeatElement();
+      const wasCurrent = current && (stage === state.finalRace
+        ? getFinalGroups(stage)[Number(current.dataset.finalIndex)] === group
+        : stage.groups?.[Number(current.dataset.operatorGroupIndex)] === group);
+      lastEnteredHeat.set(stage, group);
+      renderOperator();
+      if (wasCurrent) revealNextHeat();
+    }
+
+    function revealNextHeat() {
+      const receipt = app.querySelector(".recent-heat");
+      if (!receipt) return;
+      const next = currentHeatElement();
+      const top = receipt.getBoundingClientRect().top;
+      const bottom = (next || receipt).getBoundingClientRect().bottom;
+      const limit = app.querySelector(".operator-mobile-dock-v233")?.getBoundingClientRect().top || innerHeight;
+      const offset = Math.min(top - 8, Math.max(0, bottom - limit + 8));
+      if (offset) window.scrollBy({ top: offset, behavior: "instant" });
+    }
+
+    function renderRecentHeat(stage, roundIndex, stageIndex) {
+      const group = lastEnteredHeat.get(stage);
+      if (!group || heatOrderStage(roundIndex, stageIndex) !== stage || !getActiveGroupPlayersV280(group).length) return "";
+      const final = roundIndex === -1;
+      const index = (final ? getFinalGroups(stage) : stage.groups).indexOf(group);
+      const required = requiredHeatSelections(stage, state.settings.matchMode, final);
+      if (index < 0 || !groupHasResult(group, stage, undefined, required)) return "";
+      const text = `${group.name} · ${heatResultText(group, stage)}`;
+      return `<div class="recent-heat">
+        <span role="status" title="${escapeAttr(text)}">${escapeHtml(text)}</span>
+        <button type="button" data-app-action="correct-heat" data-correct-heat="${index}" data-round="${roundIndex}" data-stage="${stageIndex}" aria-label="${escapeAttr(group.name)} 결과 정정">결과 정정</button>
+      </div>`;
+    }
+
+    function renderCorrectionOptions(stage, group, players, selected) {
+      return players.map((player, position) => {
+        const label = `${player.lane}레인 · ${player.name}`;
+        if (stage.type === "points") {
+          const choices = stage.pointOptions.map(score => {
+            const pressed = Number(group.points[player.id]) === Number(score);
+            return `<button type="button" data-position="${position}" data-score="${escapeAttr(score)}" aria-pressed="${pressed}" ${pressed ? 'class="primary" disabled' : ""}>${escapeHtml(score)}P</button>`;
+          }).join("");
+          return `<div role="group" aria-label="${escapeAttr(label)}"><strong>${escapeHtml(label)}</strong><div class="correction-scores">${choices}</div></div>`;
+        }
+        const current = samePlayerIdV280(selected[0].id, player.id);
+        return `<button type="button" data-position="${position}" ${current ? "disabled" : ""}><span>${escapeHtml(label)}</span><b>${current ? "현재 선택" : "변경"}</b></button>`;
+      }).join("");
+    }
+
+    function openHeatCorrection(button) {
+      const roundIndex = Number(button.dataset.round);
+      const stageIndex = Number(button.dataset.stage);
+      const index = Number(button.dataset.correctHeat);
+      const final = roundIndex === -1;
+      const stage = heatOrderStage(roundIndex, stageIndex);
+      if (!stage) return;
+      const group = (final ? getFinalGroups(stage) : stage.groups)[index];
+      if (!group || group !== lastEnteredHeat.get(stage) || !canModifyTournamentAction("결과 정정")) return;
+      const players = getActiveGroupPlayersV280(group);
+      const points = stage.type === "points";
+      const selected = getSelectedGroupPlayersV280(group);
+      // Ranked and multi-pick heats retain their own ordering and confirmation controls.
+      if (!points && (isGgpMode() || selected.length !== 1 || stage.type === "pointTieBreak" || players.length < 2)) {
+        const card = final ? app.querySelectorAll(".final-box [data-final-current]")[index]
+          : app.querySelector(`.current-stage [data-operator-group-index="${index}"]`);
+        if (!card) return;
+        if (card.tagName === "DETAILS") {
+          card.open = true;
+          loadScheduledHeat(card);
+        }
+        card.scrollIntoView({ block: "start" });
+        card.querySelector("[data-race-choice]")?.focus({ preventScroll: true });
+        return;
+      }
+
+      const generation = state.tournament.activeRegistryGeneration;
+      const tournament = currentSnapshotKey();
+      const original = JSON.stringify(group);
+      const dialog = document.createElement("dialog");
+      dialog.className = "heat-correction";
+      dialog.setAttribute("aria-labelledby", "correction-title");
+      dialog.innerHTML = `<h2 id="correction-title">${escapeHtml(group.name)} 결과 정정</h2>
+        <p>${points ? "바꿀 점수를 누르면 바로 반영됩니다." : "새 선수를 누르면 현재 선택이 교체됩니다."}</p>
+        <div class="correction-options">${renderCorrectionOptions(stage, group, players, selected)}</div>
+        <p role="alert" hidden></p>
+        <button type="button" class="ghost" autofocus>취소</button>`;
+      dialog.querySelector("[autofocus]").onclick = () => dialog.close();
+      dialog.addEventListener("close", () => dialog.remove(), { once: true });
+      dialog.querySelector(".correction-options").onclick = event => {
+        const choice = event.target.closest("button[data-position]");
+        if (!choice || choice.disabled) return;
+        const player = players[Number(choice.dataset.position)];
+        if (!button.isConnected || currentSnapshotKey() !== tournament || generation !== state.tournament.activeRegistryGeneration
+            || heatOrderStage(roundIndex, stageIndex) !== stage || (final ? getFinalGroups(stage) : stage.groups)[index] !== group
+            || original !== JSON.stringify(group) || !getActiveGroupPlayersV280(group).includes(player)) {
+          const warning = dialog.querySelector('[role="alert"]');
+          warning.textContent = "대진이나 결과가 바뀌었습니다. 닫고 현재 조를 확인하세요.";
+          warning.hidden = false;
+          return;
+        }
+        dialog.close();
+        if (points) setPointScore(roundIndex, stageIndex, group.id, player.id, choice.dataset.score);
+        else replaceHeatSelection(stage, group, selected[0], player, roundIndex, stageIndex);
+        const next = currentHeatElement();
+        const receipt = app.querySelector(".recent-heat");
+        const target = next?.querySelector("[data-race-choice], .point-buttons button") || receipt?.querySelector("button");
+        revealNextHeat();
+        target?.focus({ preventScroll: true });
+      };
+      document.body.appendChild(dialog);
+      dialog.showModal();
+    }
+
+    function replaceHeatSelection(stage, group, previous, player, roundIndex, stageIndex) {
+      if (!canModifyTournamentAction("결과 정정")) return;
+      captureOperatorUndoSnapshotV266("결과 정정");
+      group.advanceIds = [player.id];
+      if (roundIndex === -1) {
+        state.broadcast = { mode: "final" };
+      } else {
+        const order = stage.resultEntryIds || [];
+        const position = order.findIndex(id => samePlayerIdV280(id, previous.id));
+        if (position >= 0) order[position] = player.id;
+        else recordStageEntry(stage, player.id, true);
+        state.broadcast = { mode: "stage", roundIndex, stageIndex };
+      }
+      logTournamentAction("결과 정정", `${stage.name} / ${group.name} / ${previous.name} → ${player.name}`);
+      saveLiveState();
+      renderOperator();
+      if (roundIndex === -1) {
+        syncOperatorLiveStateV269("replaceHeatSelection");
+        scheduleSettledLiveSyncV272("replaceHeatSelection");
+      }
+    }
+
     function renderHeatDesk(stage, roundIndex, stageIndex, isPast) {
       const entries = getOperatorGroupEntriesV285(stage, isPast);
       const stageKey = [state.tournament.liveId || "", roundIndex, stageIndex, stage.id || ""];
@@ -3379,7 +3536,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       if (isPast) return `<div class="groups operator-groups-v227">${entries.map(renderHeat).join("")}</div>`;
       const current = entries.find(entry => entry.stateName === "current");
       const schedule = entries.filter(entry => entry !== current);
-      return `<div class="heat-desk">
+      return `${renderRecentHeat(stage, roundIndex, stageIndex)}<div class="heat-desk">
         ${current ? `<section class="heat-input" aria-label="현재 조 결과 입력">${renderHeat(current)}</section>` : ""}
         ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><h4>경기 순서</h4>${schedule.map(renderHeat).join("")}</section>` : ""}
       </div>`;
@@ -3657,8 +3814,9 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         `;
       }
 
+      const choiceLabel = `${player.lane}레인 ${player.name} ${selected ? "선택 해제" : "진출 선택"}`;
       return `
-        <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-pressed="${selected}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
+        <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-label="${escapeAttr(choiceLabel)}" aria-pressed="${selected}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
           <div class="slot-inner slot-inner-name-first">
             ${renderPlayerCardMain(player, group)}
           </div>
@@ -4097,23 +4255,19 @@ function currentActorLabel() {
       requestAnimationFrame(() => document.getElementById("operatorMatchAreaV147")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
 
-    function renderOperatorUndoFloatV266(isMobileOperatorView) {
-      if (!isMobileOperatorView || !hasOperatorUndoSnapshotV266()) return "";
-      return `<button type="button" class="operator-undo-float-v266" onclick="restoreOperatorUndoV266()" aria-label="직전 작업 되돌리기">되돌리기</button>`;
-    }
-
-    function refreshOperatorUndoFloatV266() {
-      const existing = document.querySelector(".operator-undo-float-v266");
-      const isMobileOperatorView = document.body.classList.contains("ui-mode-mobile") && document.body.classList.contains("ui-page-operator");
-      if (!isMobileOperatorView || !hasOperatorUndoSnapshotV266()) {
-        if (existing) existing.remove();
+    function refreshOperatorUndo() {
+      const existing = app.querySelector(".operator-undo-float-v266");
+      const feedback = app.querySelector(".recent-heat");
+      const dock = app.querySelector(".operator-mobile-dock-v233");
+      if ((!feedback && !dock) || !hasOperatorUndoSnapshotV266()) {
+        existing?.remove();
         return;
       }
       if (existing) return;
-      const dock = document.querySelector(".operator-mobile-dock-v233");
-      if (dock) dock.insertAdjacentHTML("beforebegin", renderOperatorUndoFloatV266(true));
+      const button = '<button type="button" class="operator-undo-float-v266" onclick="restoreOperatorUndoV266()" aria-label="직전 작업 되돌리기">되돌리기</button>';
+      if (feedback) feedback.insertAdjacentHTML("beforeend", button);
+      else dock.insertAdjacentHTML("beforebegin", button);
     }
-
 
     function createManualSnapshot() {
       const saved = createAutoSnapshot("현재 저장");
@@ -7901,7 +8055,7 @@ function flattenPrivateResultLogs(raw = {}) {
       group.ggpResultConfirmed = true;
       logTournamentAction("GGP 경기 결과 확정", `${group.name}: ${count}명`);
       saveLiveState();
-      renderOperator();
+      renderHeatResult(stage, group);
     }
 
     function renderGgpGroupResult(group, roundIndex, stageIndex) {
@@ -8337,7 +8491,7 @@ function normalizePlayerForFinal(player, extra = {}) {
         ? ids.filter(id => !samePlayerIdV280(id, player.id))
         : [...ids, player.id];
       logTournamentAction("최종 진출/우승 선택", player.name || playerId);
-      renderOperator();
+      renderHeatResult(state.finalRace, group);
       syncOperatorLiveStateV269("toggleFinalWinner");
       scheduleSettledLiveSyncV272("toggleFinalWinner");
     }
@@ -8369,8 +8523,8 @@ function normalizePlayerForFinal(player, extra = {}) {
       return `<div class="final-lane-tools round-final-lane-tools" role="group" aria-label="${escapeAttr(player.name)} 레인 지정"><span class="hint lane-picker-label">레인 지정</span>${Array.from({ length: maxLane }, (_, i) => i + 1).map(lane => `<button class="${Number(player.lane) === lane ? "primary" : "ghost"}" aria-label="${lane}레인 지정" aria-pressed="${Number(player.lane) === lane}" ${isGgpMode() && group.ggpResultConfirmed ? "disabled" : ""} onclick="forceFinalLane('${escapeAttr(group.id)}','${escapeAttr(player.id)}',${lane})">${lane}</button>`).join("")}</div>`;
     }
 
-    function renderFinalGroup(group, finalRaceType, current) {
-      return `<article class="group" data-final-current="${current}"><div class="group-title"><strong>${escapeHtml(group.name || "FINAL")}</strong><span class="badge">${group.slots.filter(p => !p.isEmptyLane).length}명</span></div>${(group.slots || []).map(player => {
+    function renderFinalGroup(group, finalRaceType, current, index) {
+      return `<article class="group" data-final-current="${current}" data-final-index="${index}"><div class="group-title"><strong>${escapeHtml(group.name || "FINAL")}</strong><span class="badge">${group.slots.filter(p => !p.isEmptyLane).length}명</span></div>${(group.slots || []).map(player => {
         if (player.isEmptyLane) {
           return `
             <div class="slot empty-lane">
@@ -8407,7 +8561,7 @@ function normalizePlayerForFinal(player, extra = {}) {
       const finishAction = !isCrowSemi && state.tournament.status === "running" && isTournamentFinalResultReady()
         ? `<div class="final-complete-actions-v142"><div class="final-complete-copy-v142"><strong>최종 결승 종료</strong><span>결과를 저장하고 새 대회 준비 상태로 전환합니다.</span></div><button class="primary" onclick="finishTournament()">대회 종료</button></div>`
         : "";
-      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 송출중</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${renderHeatOrderButton(-1, 0)}<div class="groups" style="grid-template-columns:${groups.length > 1 ? "repeat(3,minmax(0,1fr))" : "1fr"};">${groups.map(group => renderFinalGroup(group, state.finalRace.type, group === current)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
+      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 송출중</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${renderHeatOrderButton(-1, 0)}${renderRecentHeat(state.finalRace, -1, 0)}<div class="groups" style="grid-template-columns:${groups.length > 1 ? "repeat(3,minmax(0,1fr))" : "1fr"};">${groups.map((group, index) => renderFinalGroup(group, state.finalRace.type, group === current, index)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
     }
 
     function getBroadcastTarget(payload) {

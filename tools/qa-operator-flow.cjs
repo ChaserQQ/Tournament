@@ -1168,6 +1168,43 @@ async function clickOperatorMobileRoute(page, label, failures) {
   return true;
 }
 
+async function checkHeatCorrection(page, failures) {
+  const correct = page.getByRole("button", { name: "1조 결과 정정" });
+  const dialog = page.getByRole("dialog", { name: "1조 결과 정정" });
+  const replacement = dialog.getByRole("button", { name: /2레인.*Advance B/ });
+  await correct.click();
+  await page.keyboard.press("Escape");
+  if (!await correct.evaluate(button => button === document.activeElement)) failures.push("cancel did not return to the last result");
+  await correct.click();
+  await page.evaluate(() => renderOperator());
+  await replacement.click();
+  if (!await dialog.getByRole("alert").isVisible()) failures.push("stale correction was accepted after a redraw");
+  await dialog.getByRole("button", { name: "취소" }).click();
+
+  await correct.click();
+  await replacement.click();
+  await page.waitForFunction(() => {
+    const saved = JSON.parse(localStorage.getItem("mini4wdTournamentLiveState") || "{}");
+    return saved.qualifierRounds?.[0]?.stages?.[0]?.groups?.[0]?.advanceIds?.includes("qa-advance-b");
+  });
+  const check = await page.evaluate(() => {
+    const stage = state.qualifierRounds[0].stages[0];
+    const undo = loadOperatorUndoSnapshotV266();
+    const input = document.querySelector(".heat-input");
+    const receipt = document.querySelector(".recent-heat");
+    const dockTop = document.querySelector(".operator-mobile-dock-v233")?.getBoundingClientRect().top || innerHeight;
+    return {
+      replaced: stage.groups[0].advanceIds.join() === "qa-advance-b" && stage.resultEntryIds.join() === "qa-advance-b",
+      unchangedDraw: stage.groups[0].slots.map(slot => slot.lane).join() === "1,2,3" && !stage.groups[1].advanceIds.length,
+      reversible: undo?.state.qualifierRounds[0].stages[0].groups[0].advanceIds.join() === "qa-advance-a",
+      summary: receipt?.innerText.includes("Advance B") && !receipt.innerText.includes("Advance A"),
+      next: input?.querySelector('[data-operator-group-index="1"]') && input.contains(document.activeElement),
+      visible: receipt?.getBoundingClientRect().top >= 0 && input?.getBoundingClientRect().bottom <= dockTop + 1
+    };
+  });
+  if (!Object.values(check).every(Boolean)) failures.push("correction did not preserve the draw and reveal the next heat " + JSON.stringify(check));
+}
+
 async function runViewport(browser, meta, viewport) {
   const failures = [];
   const logs = [];
@@ -2128,6 +2165,14 @@ async function runViewport(browser, meta, viewport) {
   });
   if (mismatchedScores) failures.push("score buttons or current group did not reflect the stored points");
 
+  if (await scoredHeat.count()) {
+    const previous = await scoredHeat.locator("summary").innerText();
+    await page.locator(".recent-heat [data-correct-heat]").click();
+    const dialog = page.getByRole("dialog", { name: /결과 정정/ });
+    await dialog.locator(".correction-scores button:enabled").first().click();
+    if (await scoredHeat.locator("summary").innerText() === previous) failures.push("quick score correction did not update the completed heat");
+  }
+
   const operatorMutationLeaseV279 = await page.evaluate(async () => {
     const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
     const players = [
@@ -2151,7 +2196,10 @@ async function runViewport(browser, meta, viewport) {
         id: "qa-advance-stage",
         name: "본선",
         type: "normal",
-        groups: [{ id: "qa-advance-group", name: "1조", slots: players, advanceIds: [] }]
+        groups: [
+          { id: "qa-advance-group", name: "1조", slots: players, advanceIds: [] },
+          { id: "qa-next-group", name: "2조", slots: players.map(player => ({ ...player, id: "next-" + player.lane, name: "Next " + player.lane })), advanceIds: [] }
+        ]
       }]
     };
     activeRoundIndex = 0;
@@ -2284,6 +2332,8 @@ async function runViewport(browser, meta, viewport) {
   if (advanceAfter.legacyOperationControlCount !== 0 || advanceAfter.serverOperationPanelCount !== 1) {
     failures.push(`operator ownership UI is duplicated or missing ${JSON.stringify(advanceAfter)}`);
   }
+
+  await checkHeatCorrection(page, failures);
 
   await page.evaluate(() => {
     const players = [

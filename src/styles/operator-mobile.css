@@ -342,7 +342,7 @@
     background-clip: border-box !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-undo-float-v266 {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .race-workbench > .operator-undo-float-v266 {
     position: fixed !important;
     right: 12px !important;
     z-index: 92 !important;

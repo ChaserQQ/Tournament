@@ -1919,7 +1919,8 @@ html body.surface-operator:not(.tv-mode) :where(
   margin: 0;
 }
 
-.heat-order-dialog {
+.heat-order-dialog,
+.heat-correction {
   box-sizing: border-box;
   width: min(360px, calc(100% - 32px));
   max-height: calc(100% - 32px);
@@ -1931,7 +1932,8 @@ html body.surface-operator:not(.tv-mode) :where(
   color: #172033;
 }
 
-.heat-order-dialog::backdrop {
+.heat-order-dialog::backdrop,
+.heat-correction::backdrop {
   background: rgb(15 23 42 / 45%);
 }
 
@@ -1940,7 +1942,8 @@ html body.surface-operator:not(.tv-mode) :where(
   gap: 16px;
 }
 
-.heat-order-dialog h2 {
+.heat-order-dialog h2,
+.heat-correction h2 {
   margin: 0;
   font-size: 18px;
 }
@@ -1956,7 +1959,8 @@ html body.surface-operator:not(.tv-mode) :where(
   min-height: 44px;
 }
 
-.heat-order-dialog [role="alert"] {
+.heat-order-dialog [role="alert"],
+.heat-correction [role="alert"] {
   margin: 0;
   color: #a12821;
 }

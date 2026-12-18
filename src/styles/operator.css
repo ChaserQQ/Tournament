@@ -113,6 +113,69 @@
 .race-progress progress { width: 100%; height: 6px; accent-color: var(--action-accent); }
 .race-status .operator-feedback-v228 { grid-column: 1 / -1; }
 .race-status .operator-feedback-v228:empty { display: none; }
+.recent-heat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 8px;
+  background: #edf3f9;
+  color: var(--ink-heading);
+  font-size: 13px;
+  font-weight: 700;
+  scroll-margin-top: 8px;
+}
+.recent-heat [role="status"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-heat [data-correct-heat] {
+  --c-bg: #203551;
+  --c-fg: #fff;
+  --operator-mobile-surface: #203551;
+  --operator-mobile-text: #fff;
+  --ink-heading: #fff;
+}
+.heat-correction p {
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+.correction-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.correction-options > button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 40px;
+}
+.correction-options > button span {
+  justify-self: start;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.correction-options > button b {
+  justify-self: end;
+  font-size: 12px;
+  color: var(--action-accent);
+}
+.correction-options > button:disabled b { color: var(--ink-secondary); }
+.correction-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+  gap: 4px;
+  margin-top: 5px;
+}
+.heat-correction > button, .correction-options > button { width: 100%; }
 .heat-desk { grid-template-columns: minmax(0, 1.4fr) minmax(225px, 1fr); }
 .heat-desk > :only-child { grid-column: 1 / -1; }
 .heat-input, .heat-schedule { min-width: 0; }
