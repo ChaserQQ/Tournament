@@ -8,8 +8,16 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../fonts/barlow-condensed-bold-italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
 body.surface-operator {
-  --action-accent: #1853d8;
+  --action-accent: #214a9c;
   --action-accent-strong: #113fad;
   --action-accent-soft: #edf4ff;
   --workspace-accent-dark: var(--action-accent);
@@ -53,7 +61,7 @@ body.surface-operator {
   clip-path: inset(0 -100vw);
 }
 .race-identity { gap: 12px; }
-.race-mark { width: 40px; height: 40px; flex: none; color: var(--action-accent); }
+.race-mark { width: 40px; height: 40px; flex: none; color: #ed422b; }
 .race-event-line, .race-identity, .race-status-line > div { min-width: 0; }
 .race-masthead h1 {
   margin: 0;
@@ -224,7 +232,7 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .heat-correction .corr
 .correction-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 4px; margin-top: 5px; }
 .heat-correction > button { width: 100%; }
 
-.heat-desk { grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr); }
+.heat-desk { grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr); gap: 22px; }
 .heat-desk > :only-child { grid-column: 1 / -1; }
 .heat-input, .heat-schedule, .operator-group-v227 { min-width: 0; }
 .heat-input { border-radius: 8px; box-shadow: 0 0 0 1px var(--panel-border); }
@@ -240,11 +248,11 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .heat-correction .corr
   isolation: isolate;
   overflow: hidden;
   justify-content: space-between;
-  min-height: 62px;
-  padding: 10px 20px;
+  min-height: 96px;
+  padding: 14px 22px;
   border-radius: 8px 8px 0 0;
   color: white;
-  background: #132342;
+  background: #19212e;
 }
 html body.surface-operator .operator-current-task-v227 .heat-heading h3 {
   flex: none;
@@ -252,7 +260,7 @@ html body.surface-operator .operator-current-task-v227 .heat-heading h3 {
   font-size: 18px;
   color: white !important;
 }
-html body.surface-operator.ui-page-operator:not(.tv-mode) .operator-current-task-v227 .heat-heading button {
+html body.surface-operator.ui-page-operator:not(.tv-mode) .operator-current-task-v227 .heat-heading button:not(.view-action) {
   width: auto !important;
   min-width: 80px !important;
   color: white !important;
@@ -291,27 +299,14 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .operator-current-task
 }
 .draft-roster span { text-align: end; font-size: 13px; color: var(--ink-secondary); }
 .draft-hint { margin: 8px 4px 12px; font-size: 14px; line-height: 1.5; color: var(--ink-secondary); word-break: keep-all; }
-.heat-heading::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 -10px 0 30%;
-  background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0/28px 28px;
-  mask-image: linear-gradient(90deg, transparent, #000 75%);
-  transform: skew(-22deg);
-  opacity: .06;
-}
 .operator-group-title-copy-v285 { flex: none; font-size: 16px; }
-.heat-heading .operator-group-title-copy-v285 { flex-direction: row-reverse; }
-.heat-heading strong { font-size: 27px; line-height: 1.15; font-weight: 760; }
-.heat-heading .operator-group-status-v285 {
-  font-size: 13px;
-  font-weight: 650;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: #225ce0;
-}
-.heat-instruction { font-size: 15px; font-weight: 560; }
+.heat-input .heat-heading { justify-content: flex-start; gap: 21px; }
+.heat-heading strong { font-size: 28px; line-height: 1.1; font-weight: 750; }
+.heat-heading strong b { font: italic 700 62px/.92 "Barlow Condensed", var(--race-font); margin-right: 5px; }
+.heat-heading .operator-group-status-v285 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+.heat-instruction { display: grid; gap: 4px; font-size: 19px; font-weight: 690; word-break: keep-all; }
+.heat-input .heat-instruction { border-inline-start: 1px solid #ffffff42; padding-left: 20px; }
+.heat-instruction small { color: #cbd4e1; font-size: 14px; font-weight: 500; }
 .heat-schedule { display: grid; align-content: start; }
 .schedule-heading {
   position: sticky;
@@ -322,6 +317,7 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .operator-current-task
   background: white;
   border-bottom: 1px solid var(--panel-border);
 }
+.schedule-heading h4 small { margin-inline-start: 4px; font-weight: 550; color: var(--ink-secondary); }
 .schedule-heading h4 { flex: none; font-size: 18px; font-weight: 730; }
 html body.surface-operator.ui-page-operator:not(.tv-mode) .schedule-heading .heat-order-button { width: fit-content !important; flex: none; margin: 0; color: var(--ink-secondary) !important; }
 .operator-group-summary-v285 {
@@ -361,20 +357,26 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .schedule-heading .hea
   font-family: var(--race-font);
   white-space: normal;
 }
-.race-entry { grid-template-columns: 42px minmax(0, 1fr) auto; }
+.race-entry { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 17px; }
 .race-entry:not(:has(.race-pick)) .race-lineup { grid-column: 2 / -1; }
 .race-lineup { grid-template-columns: minmax(0, 1fr) minmax(108px, 40%); }
 .race-lane, .race-driver, .race-record { display: grid; gap: 4px; min-width: 0; }
-.race-lane { color: var(--action-accent); justify-items: center; gap: 1px; }
-.race-lane b { font: italic 800 32px/1.05 var(--race-font); }
-.race-lane small { font: 700 10px/1.1 var(--race-font); }
+.race-lane { color: white; place-items: center; height: 48px; border-radius: 8px; background: var(--lane-color, #778393); }
+.race-lane b { font: italic 700 32px/1 "Barlow Condensed", var(--race-font); padding: 0 3px 2px 0; }
+.race-lane[data-lane="1"] { --lane-color: #df3823; }
+.race-lane[data-lane="2"] { --lane-color: #2366db; }
+.race-lane[data-lane="3"] { --lane-color: #ffd047; color: #241d0a; }
+.race-lane[data-lane="4"] { --lane-color: #7944c8; }
+.race-lane[data-lane="5"] { --lane-color: #078364; }
+.empty-lane .race-lane { background: #e6ebf1; color: #687387; }
 .race-driver strong { font-size: 22px; font-weight: 720; line-height: 1.2; color: var(--ink-heading); overflow-wrap: anywhere; }
 .race-driver small, .race-record, .race-record small { font-size: 13px; font-weight: 480; color: var(--ink-secondary); line-height: 1.35; }
 .race-driver small, .race-record-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .race-record { text-align: end; gap: 2px; }
 .race-record small { white-space: nowrap; }
 .race-record-line { display: flex; justify-content: flex-end; gap: 4px; min-width: 0; color: var(--ink-strong); font-weight: 580; white-space: nowrap; }
-.race-pick { display: grid; place-items: center; color: var(--ink-secondary); }
+.race-pick { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 11px 10px; background: #f3f6fa; color: var(--ink-heading); font-weight: 650; font-size: 14px; border-radius: 7px; }
+.race-pick .race-icon { width: 15px; }
 .selected .race-pick { color: var(--action-accent); }
 .heat-input, .operator-group-v285 { scroll-margin-top: 8px; }
 @media (min-width: 761px) {
@@ -407,12 +409,19 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .schedule-heading .hea
   .heat-size-label { margin: 0; }
   .heat-size-options:has(:nth-child(5)) { flex: 1 1 auto; }
   .race-workspace, .heat-desk, .race-workspace[data-racing="true"] > aside { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .heat-heading { min-height: 52px; padding: 9px 14px; }
+  .heat-heading { min-height: 55px; padding: 9px 14px; }
+  .heat-input .heat-heading { gap: 13px; min-height: 78px; }
+  .heat-heading strong b { font-size: 46px; }
+  .heat-input .heat-instruction { font-size: 16px; padding-left: 13px; }
+  .heat-instruction small { font-size: 12px; }
+  .race-pick span { display: none; }
+  .race-pick { padding: 0; background: none; }
+  .race-lane { height: 42px; }
   .heat-heading strong { font-size: 24px; }
   .operator-current-task-v227 > .heat-heading { padding-block: 6px; }
   .draft-roster { max-height: 146px; }
   .heat-instruction, .recent-heat { font-size: 14px; }
-  .race-entry { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; }
+  .race-entry { grid-template-columns: 39px minmax(0, 1fr) auto; gap: 9px; }
   .race-lineup { gap: 6px; }
   .race-driver strong { font-size: 20px; }
   .race-lane b { font-size: 28px; }
@@ -426,7 +435,8 @@ html body.surface-operator.ui-page-operator:not(.tv-mode) .schedule-heading .hea
   html body.surface-operator.ui-page-operator:not(.tv-mode) .schedule-heading .heat-order-button { font-size: 13px !important; padding-inline: 6px !important; }
 }
 @media (max-width: 359px) {
-  .race-entry { gap: 5px; grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .race-entry { gap: 6px; grid-template-columns: 35px minmax(0, 1fr) auto; }
+  .race-lane { height: 38px; }
   .race-masthead .race-utilities button span { gap: 4px; }
   .race-stage-title { gap: 5px; }
   .heat-size:has(:nth-child(5)) .heat-size-label { width: 100%; }
@@ -1112,11 +1122,6 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) .mobile-operator-dock-v147 {
   }
 }
 
-body.surface-operator.ui-mode-mobile:not(.tv-mode) {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
-  overflow-x: hidden !important;
-}
-
 body.surface-operator.ui-mode-mobile:not(.tv-mode) .wrap {
   width: 100% !important;
   max-width: none !important;
@@ -1560,7 +1565,7 @@ html body.surface-operator:not(.tv-mode) .ui-panel-v211.operator-page {
   }
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode):not(:has(.race-alternate)) {
   padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
 }
 

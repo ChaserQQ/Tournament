@@ -11,10 +11,12 @@ const scripts = [
   ["src/core/race-rules.js", "core"],
   ["src/core/local-recovery.js", "core"],
   ["src/core/live-metrics.js", "metrics"],
+  ["src/operator-views.js", "app"],
   ["src/app.js", "app"]
 ];
 const assets = [
   "index.html", "og-image.png", "src/fonts/race-console-kr.woff2", "src/fonts/OFL.txt",
+  "src/fonts/barlow-condensed-bold-italic.ttf", "src/fonts/barlow-OFL.txt",
   ...scripts.map(([file]) => file),
   ...require("./style-sources.cjs").map(([file]) => file)
 ];

@@ -1205,6 +1205,40 @@ async function checkHeatCorrection(page, failures) {
   if (!Object.values(check).every(Boolean)) failures.push("correction did not preserve the draw and reveal the next heat " + JSON.stringify(check));
 }
 
+async function checkOperatorViews(page, failures) {
+  const change = view => page.locator(`.view-switch:visible [data-view="${view}"]`).click({ timeout: 4000 });
+  const race = () => page.evaluate(() => JSON.stringify([state.qualifierRounds, state.finalRace, activeRoundIndex]));
+  const before = await race();
+  await change("focus");
+  if (!(await page.locator('.race-pad[data-index="1"][data-view="pick"]').count())) failures.push("focus did not offer the current heat");
+  await page.locator(".race-alternate [data-view=records]").click();
+  await page.keyboard.press("Escape");
+  await change("draw");
+  const search = page.getByRole("searchbox", { name: "선수, 팀, 조 검색" });
+  await search.fill("Advance B");
+  if (await page.locator(".draw-line[data-status]:visible").count() !== 1) failures.push("draw search did not isolate a heat");
+  await page.locator('[data-view="locate"]').click();
+  if (await search.inputValue() || !await page.locator('.draw-line[data-status="current"]').isVisible()) failures.push("locate did not clear the filter");
+  if (await race() !== before) failures.push("navigation changed the tournament");
+  await change("focus");
+  const pick = page.locator(".race-pad[data-view=pick]").first();
+  const position = Number(await pick.getAttribute("data-pos"));
+  await pick.click();
+  await change("draw");
+  const row = page.locator('.draw-line[data-index="1"]');
+  if (!await row.locator(`.is-picked[data-pos="${position}"]`).count()) failures.push("draw lost the focus selection");
+  await row.locator('[data-view="correct"]').click({ timeout: 4000 });
+  const replace = page.locator(`dialog [data-position]:not([data-position="${position}"])`).first();
+  const newPosition = Number(await replace.getAttribute("data-position", { timeout: 4000 }));
+  await replace.click();
+  await change("race");
+  const ok = await page.evaluate(pos => {
+    const group = state.qualifierRounds[0].stages[0].groups[1];
+    return group.advanceIds.join() === group.slots[pos].id && !document.querySelector(".race-alternate, .race-workbench[inert]");
+  }, newPosition);
+  if (!ok) failures.push("race did not restore the corrected result");
+}
+
 async function runViewport(browser, meta, viewport) {
   const failures = [];
   const logs = [];
@@ -2357,6 +2391,7 @@ async function runViewport(browser, meta, viewport) {
   }
 
   await checkHeatCorrection(page, failures);
+  await checkOperatorViews(page, failures);
 
   await page.evaluate(() => {
     const players = [

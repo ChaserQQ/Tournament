@@ -148,7 +148,7 @@ body:not(.tv-mode) .snapshot-item span {
   color: #4b5563 !important;
 }
 
-body:not(.tv-mode) button {
+body:not(.tv-mode) button:where(:not(.view-action)) {
   background: var(--c-bg) !important;
   color: var(--c-fg) !important;
   border-color: #cfd8e3 !important;
@@ -208,7 +208,7 @@ body:not(.tv-mode) * {
   min-width: 0;
 }
 
-body:not(.tv-mode) button {
+body:not(.tv-mode) button:where(:not(.view-action)) {
   font-weight: 900 !important;
   box-shadow: none !important;
   min-height: var(--compact-button-height) !important;
@@ -591,7 +591,7 @@ body.surface-live-lobby .live-card-v89.is-live {
 }
 
 @media (max-width: 760px) {
-  body[class*="surface-"]:not(.surface-tv-live) :where(button, .upload-button, input, select, textarea) {
+  body[class*="surface-"]:not(.surface-tv-live) :where(button:not(.view-action), .upload-button, input, select, textarea) {
     min-height: 44px !important;
   }
 
@@ -940,7 +940,7 @@ html body.surface-mobile-live.ui-page-mobile-live:not(.tv-mode) .slot.is-point-w
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) #app {
   min-height: 100dvh !important;
-  overflow-x: hidden !important;
+  overflow-x: var(--workspace-overflow-x, hidden) !important;
   color: var(--ink-heading) !important;
   background: var(--workspace-background) !important;
 }

@@ -189,7 +189,7 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
-    button:not(.operator-slot-v227),
+    button:not(.operator-slot-v227, .view-action),
     .upload-button,
     .pill
   ) {
@@ -211,7 +211,7 @@
     transform: none !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:where(:not(.operator-slot-v227)) {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:where(:not(.operator-slot-v227, .view-action)) {
     display: grid !important;
     align-items: center !important;
     justify-items: center !important;

@@ -7,5 +7,6 @@ module.exports = [
   ["src/styles/management.css", "css"],
   ["src/styles/live.css", "css"],
   ["src/styles/components.css", "css"],
-  ["src/styles/operator-mobile.css", "operatorMobileCss"]
+  ["src/styles/operator-mobile.css", "operatorMobileCss"],
+  ["src/styles/operator-views.css", "css"]
 ];

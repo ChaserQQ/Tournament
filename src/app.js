@@ -9,6 +9,7 @@
     let state = makeInitialState(3);
     let activeRoundIndex = 0;
     const lastEnteredHeat = new WeakMap();
+    const operatorViews = createOperatorViews();
     let tvState = null;
     let tvPage = 0;
     const tvGroupsPerPage = 4;
@@ -31,6 +32,7 @@
     function handleAppDelegatedClick(event) {
       const control = event.target?.closest?.("[data-app-action]");
       if (!control || !app.contains(control)) return;
+      if (control.dataset.appAction === "race-view") return operatorViews.act(control);
       if (control.dataset.appAction === "correct-heat") {
         openHeatCorrection(control);
         return;
@@ -45,6 +47,9 @@
     }
 
     app.addEventListener("click", handleAppDelegatedClick);
+    app.addEventListener("input", event => operatorViews.filter(event.target));
+    app.addEventListener("change", event => operatorViews.browse(event.target));
+    document.addEventListener("keydown", event => operatorViews.key(event));
 
     function makeInitialState(laneCount) {
       return {
@@ -1211,6 +1216,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const orderButton = document.getElementById(`heat-order-${roundIndex}-${stageIndex}`);
       if (orderButton && movableHeatPositions(stage).length < 2) orderButton.remove();
       refreshOperatorUndo();
+      operatorViews.sync();
     }
 
     function selectPointFinalistsByCutoff(totals, limit, ascending = false) {
@@ -1833,7 +1839,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
     function showError(message) {
-      const el = document.getElementById("error");
+      const el = app.querySelector("[data-view-error]") || document.getElementById("error");
       if (!el) return;
       el.style.display = message ? "block" : "none";
       el.textContent = message;
@@ -2649,6 +2655,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
     function setUiSurfaceV149(surface) {
+      if (surface !== "operator") operatorViews.reset();
       const root = document.documentElement;
       if (root.dataset.uiSurface !== surface) {
         if (root.dataset.uiSurface) document.body.classList.remove("surface-" + root.dataset.uiSurface);
@@ -2710,6 +2717,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         <div class="race-workbench">
           ${renderRaceMasthead()}
           ${renderRaceStatus(activeRound, entrants.length, isMobileOperatorView)}
+          ${operatorViews.navigation()}
 
           <div class="race-workspace" data-racing="${Boolean(raceFirst || state.finalRace)}">
             <main class="main-area ui-work-main-v224 operator-main-v227" id="operatorMatchAreaV147">
@@ -2743,6 +2751,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         control?.focus({ preventScroll: true });
       }
       refreshOperatorUndo();
+      operatorViews.sync();
       bindForcedGroupCountInputs(app);
       scheduleOperatorRenderLiveSyncV269("operator-render-v269");
     }
@@ -2873,7 +2882,9 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
 
     function renderHeatTitle(group, stage, stateName) {
       const participants = (group?.slots || []).filter(slot => slot && !slot.isEmptyLane);
-      const title = `<div class="operator-group-title-copy-v285"><strong>${escapeHtml(group?.name || "조")}</strong>${stateName ? `<span class="operator-group-status-v285">${operatorGroupStateLabelV285(stateName)}</span>` : ""}</div>`;
+      const name = escapeHtml(group?.name || "조");
+      const number = stateName === "current" ? name.replace(/^(\d+)조$/, (_, n) => `<b>${n.padStart(2, "0")}</b>조`) : name;
+      const title = `<div class="operator-group-title-copy-v285"><strong>${number}</strong>${stateName ? `<span class="operator-group-status-v285">${operatorGroupStateLabelV285(stateName)}</span>` : ""}</div>`;
       if (stateName === "pending" || stateName === "complete") {
         const summary = stateName === "pending" ? participants.map(player => player.name).join(" · ") : heatResultText(group, stage);
         return `${title}<span class="heat-roster">${escapeHtml(summary)}</span>`;
@@ -2886,7 +2897,9 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         else if (isCrowMode() && isManualLaneStage(stage)) label = "순위대로 선택";
         else label = "진출자 선택";
       }
-      return `${title}<span class="heat-instruction">${label}</span>`;
+      if (stateName !== "current") return `${title}<span class="heat-instruction">${label}</span>`;
+      return `${title}<span class="heat-instruction"><small>${participants.length}명 출전</small>${label}</span>
+        ${state.finalRace ? "" : `<div class="heat-records">${operatorViews.recordsButton()}</div>`}`;
     }
 
     function requiredHeatSelections(stage, mode, final, activePlayers = getActiveGroupPlayersV280) {
@@ -3437,7 +3450,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         : stage.groups?.[Number(current.dataset.operatorGroupIndex)] === group);
       lastEnteredHeat.set(stage, group);
       renderOperator();
-      if (wasCurrent) revealNextHeat();
+      if (wasCurrent && !operatorViews.active()) revealNextHeat();
     }
 
     function revealNextHeat() {
@@ -3491,12 +3504,16 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const stage = heatOrderStage(roundIndex, stageIndex);
       if (!stage) return;
       const group = (final ? getFinalGroups(stage) : stage.groups)[index];
-      if (!group || group !== lastEnteredHeat.get(stage) || !canModifyTournamentAction("결과 정정")) return;
+      if (!group || !button.isConnected || !canModifyTournamentAction("결과 정정")) return;
+      if (button.dataset.view === "correct") {
+        if (!groupHasResult(group, stage, undefined, requiredHeatSelections(stage, state.settings.matchMode, final))) return;
+      } else if (group !== lastEnteredHeat.get(stage)) return;
       const players = getActiveGroupPlayersV280(group);
       const points = stage.type === "points";
       const selected = getSelectedGroupPlayersV280(group);
       // Ranked and multi-pick heats retain their own ordering and confirmation controls.
       if (!points && (isGgpMode() || selected.length !== 1 || stage.type === "pointTieBreak" || players.length < 2)) {
+        operatorViews.leave();
         const card = final ? app.querySelectorAll(".final-box [data-final-current]")[index]
           : app.querySelector(`.current-stage [data-operator-group-index="${index}"]`);
         if (!card) return;
@@ -3537,6 +3554,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         dialog.close();
         if (points) setPointScore(roundIndex, stageIndex, group.id, player.id, choice.dataset.score);
         else replaceHeatSelection(stage, group, selected[0], player, roundIndex, stageIndex);
+        if (operatorViews.active()) return operatorViews.locate();
         const next = currentHeatElement();
         const receipt = app.querySelector(".recent-heat");
         const target = next?.querySelector("[data-race-choice], .point-buttons button") || receipt?.querySelector("button");
@@ -3584,9 +3602,12 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       if (isPast) return `<div class="groups operator-groups-v227">${entries.map(renderHeat).join("")}</div>`;
       const current = entries.find(entry => entry.stateName === "current");
       const schedule = entries.filter(entry => entry !== current);
+      const pending = schedule.filter(entry => entry.stateName === "pending");
+      const completed = schedule.filter(entry => entry.stateName === "complete");
       return `${renderRecentHeat(stage, roundIndex, stageIndex)}<div class="heat-desk">
         ${current ? `<section class="heat-input" aria-label="현재 조 결과 입력">${renderHeat(current)}</section>` : ""}
-        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><div class="schedule-heading"><h4>경기 순서</h4>${renderHeatOrderButton(roundIndex, stageIndex)}</div>${schedule.map(renderHeat).join("")}</section>` : ""}
+        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><div class="schedule-heading"><h4>${pending.length ? "다음 경기" : "입력 완료"} <small>${pending.length || completed.length}</small></h4>${renderHeatOrderButton(roundIndex, stageIndex)}</div>${pending.map(renderHeat).join("")}
+          ${pending.length && completed.length ? `<div class="schedule-heading"><h4>입력 완료 <small>${completed.length}</small></h4></div>` : ""}${completed.map(renderHeat).join("")}</section>` : ""}
       </div>`;
     }
 
@@ -3740,14 +3761,14 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function renderRaceEntry(player, group, selected = null) {
       const empty = player.isEmptyLane;
       return `<span class="race-entry">
-        <span class="race-lane"><b>${escapeHtml(player.lane)}</b><small>LANE</small></span>
+        <span class="race-lane" data-lane="${Number(player.lane)}"><b>${escapeHtml(player.lane)}</b></span>
         <span class="race-lineup">
           <span class="race-driver"><strong>${empty ? "빈 레인" : escapeHtml(player.name)}</strong>
             ${!empty && player.team ? `<small>${escapeHtml(player.team)}</small>` : ""}
           </span>
           ${empty ? "" : renderPlayerMatchMetrics(player, group, true)}
         </span>
-        ${selected !== null ? `<span class="race-pick">${raceIcon(selected ? "check" : "next")}</span>` : ""}
+        ${selected !== null ? `<span class="race-pick"><span>${selected ? "선택" : "진출"}</span>${raceIcon(selected ? "check" : "next")}</span>` : ""}
       </span>`;
     }
 

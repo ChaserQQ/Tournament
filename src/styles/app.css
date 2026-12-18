@@ -1666,7 +1666,7 @@ body {
   align-items: center;
 }
 
-button,
+button:where(:not(.view-action)),
 .upload-button {
   display: inline-flex;
   align-items: center;
@@ -2415,7 +2415,7 @@ details.card[open] > summary::before {
   gap: 10px !important;
 }
 
-button,
+button:where(:not(.view-action)),
 .primary,
 .ghost,
 .danger {
@@ -3129,7 +3129,7 @@ body:not(.tv-mode) .header-copy {
   min-width: 0 !important;
 }
 
-button,
+button:where(:not(.view-action)),
 .upload-button,
 input,
 select,
@@ -3137,7 +3137,7 @@ textarea {
   transition: border-color .14s ease, box-shadow .14s ease, transform .12s ease, background .14s ease !important;
 }
 
-button:hover,
+button:where(:not(.view-action)):hover,
 .upload-button:hover {
   transform: translateY(-1px);
 }
@@ -3267,7 +3267,7 @@ body:not(.tv-mode) .roster-table-wrap {
     max-height: none !important;
   }
 
-  body:not(.tv-mode) button,
+  body:not(.tv-mode) button:where(:not(.view-action)),
   body:not(.tv-mode) .upload-button {
     width: 100% !important;
   }
@@ -4368,7 +4368,7 @@ body {
   color: #be185d !important;
 }
 
-h1,
+h1:where(:not(.race-alternate h1)),
 h2,
 h3,
 h4,
@@ -4397,7 +4397,7 @@ label,
   color: #4b5563 !important;
 }
 
-button,
+button:where(:not(.view-action)),
 .upload-button,
 .mini-input,
 input[type="number"],
@@ -4412,7 +4412,7 @@ textarea {
   box-shadow: none !important;
 }
 
-button:hover,
+button:where(:not(.view-action)):hover,
 .upload-button:hover,
 input:focus,
 select:focus,
@@ -4649,7 +4649,7 @@ body:not(.tv-mode) .operator-page-body {
   box-shadow: 0 6px 16px rgba(15, 23, 42, .05) !important;
 }
 
-body:not(.tv-mode) h1,
+body:not(.tv-mode) h1:where(:not(.race-alternate h1)),
 body:not(.tv-mode) h2,
 body:not(.tv-mode) h3,
 body:not(.tv-mode) .group-title strong,
@@ -5657,7 +5657,7 @@ body:not(.tv-mode) .maker {
   line-height: 1.1 !important;
 }
 
-body:not(.tv-mode) h1 {
+body:not(.tv-mode) h1:where(:not(.race-alternate h1)) {
   max-width: 100% !important;
   overflow-wrap: anywhere !important;
   word-break: keep-all !important;
@@ -6019,7 +6019,7 @@ body:not(.tv-mode) .player-info strong {
     display: none !important;
   }
 
-  body:not(.tv-mode) h1 {
+  body:not(.tv-mode) h1:where(:not(.race-alternate h1)) {
     font-size: 18px !important;
   }
 
@@ -6195,7 +6195,7 @@ body:not(.tv-mode) .player-info strong {
     --field-font-size: 11.5px;
   }
 
-  body:not(.tv-mode) h1 {
+  body:not(.tv-mode) h1:where(:not(.race-alternate h1)) {
     font-size: 17px !important;
   }
 }
@@ -6555,15 +6555,15 @@ body.ui-mode-pc:not(.tv-mode) .selected-box {
   top: 12px !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) button,
+body.ui-mode-pc:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-pc:not(.tv-mode) .upload-button,
-body.ui-mode-mobile:not(.tv-mode) button,
+body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-mobile:not(.tv-mode) .upload-button {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) button,
+body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-mobile:not(.tv-mode) .upload-button {
   height: auto !important;
 }
@@ -6990,9 +6990,9 @@ body.ui-mode-mobile:not(.tv-mode) * {
   box-sizing: border-box !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) button,
+body.ui-mode-pc:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-pc:not(.tv-mode) .upload-button,
-body.ui-mode-mobile:not(.tv-mode) button,
+body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-mobile:not(.tv-mode) .upload-button {
   display: inline-flex !important;
   align-items: center !important;
@@ -7010,8 +7010,8 @@ body.ui-mode-mobile:not(.tv-mode) .upload-button {
   touch-action: manipulation !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) button:hover,
-body.ui-mode-mobile:not(.tv-mode) button:hover,
+body.ui-mode-pc:not(.tv-mode) button:where(:not(.view-action)):hover,
+body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)):hover,
 body.ui-mode-pc:not(.tv-mode) .upload-button:hover,
 body.ui-mode-mobile:not(.tv-mode) .upload-button:hover {
   border-color: var(--accent-border) !important;
@@ -7177,7 +7177,7 @@ body.ui-mode-pc:not(.tv-mode) .eyebrow {
   text-shadow: none !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) h1 {
+body.ui-mode-pc:not(.tv-mode) h1:where(:not(.race-alternate h1)) {
   font-size: 22px !important;
   line-height: 1.12 !important;
   margin: 0 !important;
@@ -7214,7 +7214,7 @@ body.ui-mode-pc:not(.tv-mode) .round-title h2 {
   font-size: 21px !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) button,
+body.ui-mode-pc:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-pc:not(.tv-mode) .upload-button {
   min-height: 31px !important;
   height: auto !important;
@@ -7598,7 +7598,7 @@ body.ui-mode-mobile:not(.tv-mode) .eyebrow {
   letter-spacing: .08em !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) h1 {
+body.ui-mode-mobile:not(.tv-mode) h1:where(:not(.race-alternate h1)) {
   font-size: 17px !important;
   line-height: 1.14 !important;
 }
@@ -7666,7 +7666,7 @@ body.ui-mode-mobile:not(.tv-mode) .meta {
   line-height: 1.32 !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) button,
+body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)),
 body.ui-mode-mobile:not(.tv-mode) .upload-button {
   min-height: 34px !important;
   padding: 6px 8px !important;
@@ -8368,7 +8368,7 @@ body:not(.tv-mode) .prep-topline-v116 span:first-child {
     width: auto !important;
   }
 
-  body:not(.tv-mode).operator-light-page-v95 button,
+  body:not(.tv-mode).operator-light-page-v95 button:where(:not(.view-action)),
   body:not(.tv-mode).operator-light-page-v95 .upload-button {
     min-height: 28px !important;
     height: 28px !important;
@@ -8894,7 +8894,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
     line-height: 1.35 !important;
   }
 
-  body.ui-mode-mobile:not(.tv-mode) button,
+  body.ui-mode-mobile:not(.tv-mode) button:where(:not(.view-action)),
   body.ui-mode-mobile:not(.tv-mode) .upload-button,
   body.ui-mode-mobile:not(.tv-mode) .mini-input,
   body.ui-mode-mobile:not(.tv-mode) :is(select, input, textarea) {
@@ -9570,7 +9570,6 @@ body.ui-mode-mobile.ui-page-operator:not(.tv-mode) {
   --operator-compact-gap: 9px;
   background: var(--operator-compact-bg) !important;
   color: var(--operator-compact-text) !important;
-  padding-bottom: 72px !important;
 }
 
 body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box h2 {
@@ -9937,10 +9936,10 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) {
   font-size: var(--type-body) !important;
   line-height: var(--type-line-body) !important;
   min-height: 100dvh !important;
-  overflow-x: hidden !important;
+  overflow-x: var(--workspace-overflow-x, hidden) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(button:not(.db-command-bar-v202 button), .upload-button:not(.db-command-bar-v202 .upload-button), input, select, textarea) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(button:where(:not(.view-action)):not(.db-command-bar-v202 button), .upload-button:not(.db-command-bar-v202 .upload-button), input, select, textarea) {
   font-size: var(--type-control) !important;
   line-height: var(--type-line-control) !important;
 }
@@ -10282,7 +10281,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.toolbar
   box-shadow: var(--shadow-workspace-soft) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:not(.db-command-bar-v202 button):not(.roster-table-v121 button), .upload-button:not(.db-command-bar-v202 .upload-button)) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)):not(.db-command-bar-v202 button):not(.roster-table-v121 button), .upload-button:not(.db-command-bar-v202 .upload-button)) {
   min-height: var(--workspace-control-height) !important;
   padding: 9px 14px !important;
   border: 1px solid var(--workspace-border-strong) !important;
@@ -10297,7 +10296,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:n
   white-space: nowrap !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:not(.db-command-bar-v202 button):not(.roster-table-v121 button):hover, .upload-button:not(.db-command-bar-v202 .upload-button):hover) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)):not(.db-command-bar-v202 button):not(.roster-table-v121 button):hover, .upload-button:not(.db-command-bar-v202 .upload-button):hover) {
   border-color: rgba(217, 47, 120, .34) !important;
   color: var(--workspace-accent-dark) !important;
   transform: translateY(-1px) !important;
@@ -10462,7 +10461,7 @@ html body.surface-operator.ui-mode-mobile:not(.tv-mode) .mobile-operator-dock-v1
     gap: 8px !important;
   }
 
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:not(.db-command-bar-v202 button):not(.roster-table-v121 button), .upload-button:not(.db-command-bar-v202 .upload-button), .mini-input, input, select, textarea) {
+  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)):not(.db-command-bar-v202 button):not(.roster-table-v121 button), .upload-button:not(.db-command-bar-v202 .upload-button), .mini-input, input, select, textarea) {
     width: 100% !important;
     min-width: 0 !important;
     min-height: var(--workspace-touch-height) !important;
@@ -10689,7 +10688,7 @@ html body.surface-operator:not(.tv-mode) .recovery-card-v178 {
 }
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(
-  button,
+  button:where(:not(.view-action)),
   .upload-button,
   .manual-open-button
 ) {
@@ -10704,7 +10703,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(
 }
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(
-  button,
+  button:where(:not(.view-action)),
   .upload-button,
   .manual-open-button
 ) > :where(span, small, b, strong, em) {
@@ -11280,7 +11279,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.card, .
   box-shadow: var(--shadow-panel) !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button, .upload-button, input, select, textarea, .mini-input) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)), .upload-button, input, select, textarea, .mini-input) {
   border-radius: var(--radius-8) !important;
   border-color: var(--panel-border-strong) !important;
   color: var(--c-fg) !important;
@@ -11289,12 +11288,12 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button, 
   box-shadow: none !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button, .upload-button) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)), .upload-button) {
   min-height: 38px !important;
   font-weight: 850 !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:hover, .upload-button:hover) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)):hover, .upload-button:hover) {
   transform: none !important;
   border-color: var(--action-accent) !important;
   background: var(--action-accent-soft) !important;
@@ -11371,7 +11370,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.ui-pane
   max-width: 100% !important;
 }
 
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button, .upload-button, .pill, .badge, .round-badge) {
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(button:where(:not(.view-action)), .upload-button, .pill, .badge, .round-badge) {
   max-width: 100% !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
