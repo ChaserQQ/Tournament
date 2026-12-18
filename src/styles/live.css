@@ -1140,6 +1140,46 @@ html body.surface-mobile-live:not(.tv-mode) .mobile-view {
   background: transparent !important;
 }
 
+.live-racer-search {
+  padding: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: white;
+}
+.live-racer-search label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-heading);
+  font-weight: 700;
+}
+.live-racer-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #a8b4c1;
+  border-radius: 6px;
+  font: inherit;
+}
+.live-racer-search p { margin: 8px 0 0; }
+.live-racer-search ul { margin: 0; padding: 0; list-style: none; }
+.live-racer-search p:empty, .live-racer-search ul:empty { display: none; }
+.live-racer-search li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--panel-border);
+  background: white;
+  color: var(--ink-heading);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.live-racer-search li span { color: var(--ink-secondary); }
+
 .live-heats {
   display: grid;
   gap: 6px;

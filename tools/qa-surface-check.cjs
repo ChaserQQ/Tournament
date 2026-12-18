@@ -492,6 +492,34 @@ async function inspectTvGroups(browser, viewport, laneCount) {
       !mobileProgress.preserved || mobileProgress.next !== "8조" || !mobileProgress.reset) failures.push("mobile LIVE lost heat order, confirmation status, focus, or tournament-scoped disclosure");
   if (mobileProgress.metricSize < 11) failures.push("mobile LIVE head-to-head records must be readable without zoom");
   if (!mobileProgress.sharedTrack) failures.push("a legacy layout overrode the shared racer card history width");
+  const searchCheck = await page.evaluate(() => {
+    const payload = structuredClone(window.__qaTvPayload);
+    const groups = payload.qualifierRounds[0].stages[0].groups;
+    const wanted = groups[1].slots[0];
+    wanted.name = "바람 QA";
+    wanted.team = "검색용 팀";
+    renderMobileSnapshot(payload);
+    const query = document.querySelector("#live-racer-query");
+    const setQuery = text => { query.value = text; query.dispatchEvent(new Event("input", { bubbles: true })); };
+    const initiallyClosed = !document.querySelector('.live-heat:not([open]) .slot');
+    const historyLazy = !document.querySelector(".history-mobile-list");
+    setQuery("없는 선수");
+    const noHits = document.querySelector(".live-racer-search [role=status]").textContent.includes("없습니다");
+    setQuery("검색용 팀");
+    query.focus();
+    query.setSelectionRange(1, 1);
+    renderMobileSnapshot(payload);
+    const kept = document.activeElement === query && query.selectionStart === 1 && query.value === "검색용 팀";
+    const hit = document.querySelector(".live-racer-search li button");
+    const name = hit?.textContent || "";
+    hit?.click();
+    const found = document.activeElement.closest(".live-heat");
+    const navigated = found?.open && found.querySelector(".live-heat-slots")?.textContent.includes(wanted.name);
+    payload.tournament.name += " 다음 대회";
+    renderMobileSnapshot(payload);
+    return initiallyClosed && historyLazy && noHits && kept && name.includes("2조") && name.includes("1레인") && navigated && !document.querySelector("#live-racer-query").value;
+  });
+  if (!searchCheck) failures.push("LIVE search, lazy cards or focus failed across broadcast updates");
   const resultChecks = await page.evaluate(() => {
     const payload = window.__qaTvPayload;
     const stage = payload.qualifierRounds[0].stages[0];

@@ -391,6 +391,16 @@ async function runViewport(browser, meta, viewport) {
   logs.push({ step: "admin-matches", info: await inspectAdminRoute(page, meta, "#view=admin-matches", "admin-matches", failures) });
   logs.push({ step: "delegated-xss-actions", info: await inspectDelegatedXssActions(page, failures) });
   await page.evaluate(() => renderDbPage());
+  const matching = await page.evaluate(() => {
+    const roster = [
+      { id: "a", realName: "동명", nickname: "달", team: "하늘", venueId: "one", active: true },
+      { id: "b", realName: "동명", nickname: "달", team: "구름", venueId: "two", active: true },
+      { id: "c", nickname: "해", team: "하늘", venueId: "one", active: false }
+    ];
+    const result = matchRosterLines("동명\n달\t하늘\n동명\t하늘\n해\n달\t다른팀", roster);
+    return { ids: [...result.ids], unresolved: result.unresolved.map(entry => entry.reason) };
+  });
+  if (matching.ids.join() !== "one::a" || matching.unresolved.join() !== "동명이인,일치 없음,일치 없음") failures.push("paste matched ambiguous, duplicate or inactive players");
   const draft = page.locator("#dbNickname");
   await draft.fill("작성 중");
   const rosterSearch = page.getByRole("textbox", { name: "선수 명단 검색" });

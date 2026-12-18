@@ -226,6 +226,11 @@ async function runViewport(browser, viewport) {
           recentAlerts: alerts.slice(-4)
         })}`
       );
+      const action = [...document.querySelectorAll(".operator-controller-primary-v226, .operator-mobile-dock-v233 > button:first-child")].find(button => button.getClientRects().length);
+      const stage = state.qualifierRounds[activeRoundIndex].stages.at(-1);
+      assert(action?.textContent === (stage.type === "points" ? "점수 입력" : "결과 입력"), mode + " primary action must lead to the unfinished heat");
+      action.click();
+      assert(document.activeElement.closest('[data-operator-group-state="current"]'), mode + " input action did not focus the current heat");
       await wait(80);
     };
     const ensureLease = async reason => {
@@ -692,6 +697,8 @@ async function runViewport(browser, viewport) {
       createCrowFinalFromSemi();
       await wait(120);
       assert(state.finalRace?.type === "crowSemi", "crow semi accepted three qualifiers without one winner per group");
+      assert(!makePublicStatePayload(exportState()).finalRace.groups[0].liveComplete, "9강 LIVE marked a heat with two winners complete");
+      assert(document.querySelector('[data-final-current="true"]')?.textContent.includes(crowSemiGroups[0].name), "9강 correction must target the heat with excess winners");
       const crowDistributionError = document.getElementById("error")?.textContent || "";
       assert(crowDistributionError.includes("각 조"), `crow semi distribution error was unclear: ${crowDistributionError}`);
       toggleFinalWinner(crowSemiExtraPlayer.id, crowSemiGroups[0].id);

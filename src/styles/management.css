@@ -3419,3 +3419,15 @@ html body.surface-dashboard:not(.tv-mode) .dashboard-shell-v212 .section-toolbar
     overflow: hidden !important;
   }
 }
+
+.roster-paste { margin: 4px 0 10px; }
+.roster-paste summary {
+  padding: 10px 0;
+  color: var(--ink-heading);
+  font-weight: 700;
+  cursor: pointer;
+}
+.roster-paste form { display: grid; gap: 6px; }
+.roster-paste textarea { width: 100%; min-height: 80px; resize: vertical; }
+.roster-paste [role="status"] { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.roster-paste [role="status"]:empty { display: none; }

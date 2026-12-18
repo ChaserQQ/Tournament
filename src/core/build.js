@@ -17,17 +17,17 @@
   ];
 
   const meta = Object.freeze({
-    version: 309,
-    label: "BUILD v309 RACE OPERATIONS UI",
-    title: "MINI4WD TOURNAMENT MAKER - v309 RACE OPERATIONS UI",
+    version: 310,
+    label: "BUILD v310 RACE DAY WORKFLOWS",
+    title: "MINI4WD TOURNAMENT MAKER - v310 RACE DAY WORKFLOWS",
     rulesChanged: false,
     assets: Object.freeze({
       config: 309,
-      build: 309,
+      build: 310,
       core: 303,
       metrics: 306,
-      app: 309,
-      css: 309,
+      app: 310,
+      css: 310,
       operatorMobileCss: 307,
       og: 51
     }),

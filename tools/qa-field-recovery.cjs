@@ -126,12 +126,35 @@ async function run() {
       await page.getByRole("button", { name: "선수 추가", exact: true }).click();
       await page.locator('td[data-label="닉네임"] input[value="' + racer + '"]').waitFor({ state: "attached" });
     }
+    const batch = await page.evaluate(() => {
+      const original = Storage.prototype.getItem;
+      const rosterKey = getRosterStorageKey();
+      let reads = 0;
+      Storage.prototype.getItem = function(key) {
+        if (key === rosterKey) reads++;
+        return original.call(this, key);
+      };
+      try {
+        const names = Array.from({ length: 150 }, (_, i) => i % 2 ? "Alpha" : "Bravo");
+        const players = parseParticipants(names.join("\n"));
+        return { reads, matched: players.length === names.length && players.every((p, i) => p.name === names[i] && !p.id.startsWith("p-")) };
+      } finally {
+        Storage.prototype.getItem = original;
+      }
+    });
+    assert.equal(batch.reads, 1, "read the private roster once for a complete batch");
+    assert.ok(batch.matched, "keep matching registered identities in input order");
     const checkboxes = page.locator("input[data-roster-select]");
     assert.equal(await checkboxes.count(), 3);
     await page.getByRole("button", { name: "선수 검색", exact: true }).click();
     assert.equal(await page.evaluate(() => document.activeElement.id), "dbRosterSearch");
     await page.getByRole("checkbox", { name: "Alpha 참가 선택" }).check();
-    await page.getByRole("checkbox", { name: "Bravo 참가 선택" }).check();
+    await page.getByText("명단 붙여넣기", { exact: true }).click();
+    const paste = page.getByLabel("닉네임 또는 실명");
+    await paste.fill("Alpha\nBravo\nBravo\n없는선수");
+    await page.getByRole("button", { name: "1명 선택에 추가" }).click();
+    assert.equal(await paste.inputValue(), "없는선수");
+    assert.match(await page.locator(".roster-paste [role=status]").innerText(), /일치 없음/);
     assert.equal(await page.locator("#selectedCount").textContent(), "2");
     assert.equal(await page.locator("#dbHeaderSelected").textContent(), "2명");
     assert.equal(await page.locator("#dbFilteredSelected").textContent(), "표시 3명 · 이 중 선택 2명");
