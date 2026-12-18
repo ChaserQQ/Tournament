@@ -142,6 +142,12 @@ async function checkOperatorFinals(page, logs, failures) {
     };
     if (button) button.click();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const completedHeat = document.querySelector('.current-stage details[data-operator-group-index="' + stage.groups.indexOf(group) + '"]');
+    if (completedHeat && !completedHeat.open) {
+      const opened = new Promise(resolve => completedHeat.addEventListener("toggle", resolve, { once: true }));
+      completedHeat.querySelector("summary").click();
+      await opened;
+    }
     const freshButton = player ? [...document.querySelectorAll("button.operator-slot-v227")]
       .find(item => String(item.getAttribute("onclick") || "").includes(`'${player.id}'`)) : null;
     const freshStyle = freshButton ? getComputedStyle(freshButton) : null;

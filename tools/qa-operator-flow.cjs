@@ -204,9 +204,9 @@ async function assertNoUiBreakage(page, label, failures) {
     const doc = document.documentElement;
     const body = document.body;
     const app = document.getElementById("app");
-    const firstHeader = document.querySelector(".operator-titlebar-v132, .unified-titlebar-v173, .live-lobby-header-v89, .header");
+    const firstHeader = document.querySelector(".race-masthead, .unified-titlebar-v173, .live-lobby-header-v89, .header");
     const headerRect = firstHeader ? firstHeader.getBoundingClientRect() : null;
-    const pageShell = firstHeader ? firstHeader.closest(".wrap, .db-page, .mobile-view, .live-lobby-shell-v212") : null;
+    const pageShell = firstHeader ? firstHeader.closest(".race-workbench, .wrap, .db-page, .mobile-view, .live-lobby-shell-v212") : null;
     const shellRect = pageShell ? pageShell.getBoundingClientRect() : null;
     const shellStyle = pageShell ? getComputedStyle(pageShell) : null;
     const headerStyle = firstHeader ? getComputedStyle(firstHeader) : null;
@@ -352,7 +352,7 @@ async function assertNoUiBreakage(page, label, failures) {
       const style = getComputedStyle(el);
       return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
     };
-    const operatorTextClutter = [...document.querySelectorAll(".operator-shell-v227 .hint, .operator-shell-v227 .privacy-note, .operator-shell-v227 .desc, .operator-shell-v227 .point-tree-guide-v150")]
+    const operatorTextClutter = [...document.querySelectorAll(".race-workbench .hint, .race-workbench .privacy-note, .race-workbench .desc, .race-workbench .point-tree-guide-v150")]
       .filter(visible)
       .map(el => String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim())
       .filter(Boolean);
@@ -362,7 +362,7 @@ async function assertNoUiBreakage(page, label, failures) {
       /^(도구|작업|도움말)$/,
       /기록 내려받기/
     ];
-    const operatorSystemCopy = [...document.querySelectorAll(".operator-shell-v227 *")]
+    const operatorSystemCopy = [...document.querySelectorAll(".race-workbench *")]
       .filter(visible)
       .map(el => String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
@@ -397,7 +397,7 @@ async function assertNoUiBreakage(page, label, failures) {
       });
     const operatorCurrentStageV285 = document.querySelector(".operator-stage-v227.current-stage");
     const operatorCurrentStageRectV285 = operatorCurrentStageV285?.getBoundingClientRect();
-    const operatorMobileGroupsV285 = [...(operatorCurrentStageV285?.querySelectorAll(":scope > .operator-groups-v227 > .operator-group-v285") || [])]
+    const displayedHeats = [...(operatorCurrentStageV285?.querySelectorAll(":scope > .heat-desk .operator-group-v285") || [])]
       .map(group => {
         const rect = group.getBoundingClientRect();
         return {
@@ -411,24 +411,29 @@ async function assertNoUiBreakage(page, label, failures) {
           visibleSlots: [...group.querySelectorAll(".slot")].filter(visible).length
         };
       });
-    const operatorBracketDensityV285 = {
+    const inputRect = operatorCurrentStageV285?.querySelector(".heat-input")?.getBoundingClientRect();
+    const scheduleRect = operatorCurrentStageV285?.querySelector(".heat-schedule")?.getBoundingClientRect();
+    const heatDesk = {
+      fits: !inputRect || !scheduleRect || (innerWidth > 760
+        ? inputRect.right <= scheduleRect.left && Math.abs(inputRect.top - scheduleRect.top) <= 1
+        : inputRect.bottom <= scheduleRect.top),
       stageHeight: operatorCurrentStageRectV285 ? Math.round(operatorCurrentStageRectV285.height) : 0,
-      groups: operatorMobileGroupsV285,
-      currentCount: operatorMobileGroupsV285.filter(group => group.state === "current").length,
-      unfinishedCount: operatorMobileGroupsV285.filter(group => ["current", "pending"].includes(group.state)).length,
-      firstState: operatorMobileGroupsV285[0]?.state || ""
+      groups: displayedHeats,
+      currentCount: displayedHeats.filter(group => group.state === "current").length,
+      unfinishedCount: displayedHeats.filter(group => ["current", "pending"].includes(group.state)).length,
+      firstState: displayedHeats[0]?.state || ""
     };
     const operatorDock = document.querySelector(".mobile-operator-dock-v147");
     const operatorDockRect = operatorDock ? operatorDock.getBoundingClientRect() : null;
     const operatorDockStyle = operatorDock ? getComputedStyle(operatorDock) : null;
-    const operatorOverview = document.querySelector(".operator-overview-v226");
-    const operatorController = document.querySelector(".operator-control-console-v226");
-    const operatorControllerPrimary = operatorController?.querySelector(".operator-controller-primary-v226");
+    const statusPanel = document.querySelector(".race-status");
+    const operatorController = document.querySelector(".race-actions");
+    const operatorControllerPrimary = operatorController?.querySelector("[data-race-primary]");
     const operatorDockPrimary = operatorDock?.querySelector(":scope > button");
-    const operatorReadyConsoleV240 = document.querySelector(".operator-ready-console-v240");
+    const operatorReadyConsoleV240 = document.querySelector(".race-actions[hidden]");
     const operatorSettingsTextV241 = String(document.querySelector("#operatorSetupAreaV214")?.innerText || document.querySelector("#operatorSetupAreaV214")?.textContent || "");
     const operatorToolsTextV242 = String(document.querySelector("#operatorOpsAreaV183")?.innerText || document.querySelector("#operatorOpsAreaV183")?.textContent || "");
-    const operatorMobileTopRouteLabels = [...document.querySelectorAll(".operator-mobile-top-route-v233 button")]
+    const operatorMobileTopRouteLabels = [...document.querySelectorAll(".race-routes button")]
       .filter(visible)
       .map(button => String(button.innerText || button.textContent || "").trim())
       .filter(Boolean);
@@ -571,10 +576,13 @@ async function assertNoUiBreakage(page, label, failures) {
             bottom: Math.round(rect.bottom)
           };
         }).filter(item => item.width > 0);
-        const gaps = rects.slice(1).map((item, index) => Math.round(item.top - rects[index].bottom));
+        const sideBySide = name === "side" && window.innerWidth > 760 && stack?.closest('[data-racing="true"]');
+        const gaps = rects.slice(1).map((item, index) => sideBySide ? item.left - rects[index].right : item.top - rects[index].bottom);
         return {
           name,
           count: rects.length,
+          sideBySide: Boolean(sideBySide),
+          topDelta: rects.length ? Math.max(...rects.map(item => item.top)) - Math.min(...rects.map(item => item.top)) : 0,
           leftDelta: rects.length ? Math.max(...rects.map(item => item.left)) - Math.min(...rects.map(item => item.left)) : 0,
           rightDelta: rects.length ? Math.max(...rects.map(item => item.right)) - Math.min(...rects.map(item => item.right)) : 0,
           widthDelta: rects.length ? Math.max(...rects.map(item => item.width)) - Math.min(...rects.map(item => item.width)) : 0,
@@ -585,7 +593,7 @@ async function assertNoUiBreakage(page, label, failures) {
       const buttonGroupSelectors = [
         ".operator-mobile-dock-v233",
         ".operator-round-rail-v226",
-        ".operator-controller-grid-v226",
+        ".heat-size-options",
         ".operator-static-panel-v236 .btnrow",
         ".operator-static-panel-v236 .operator-download-button-row-v243",
         ".operator-static-panel-v236 .ops-buttons",
@@ -630,10 +638,9 @@ async function assertNoUiBreakage(page, label, failures) {
         return columns.split(" ").filter(Boolean).length;
       };
       const frameSelectors = [
-        ".operator-titlebar-v249",
-        ".operator-commandbar-v224",
-        ".operator-overview-v226",
-        ".operator-workspace-v227",
+        ".race-masthead",
+        ".race-status",
+        ".race-workspace",
         ".operator-round-rail-v226",
         ".operator-current-task-v227",
         "#operatorSetupAreaV214",
@@ -654,7 +661,7 @@ async function assertNoUiBreakage(page, label, failures) {
             bottom: Math.round(rect.bottom)
           };
         }));
-      const shell = document.querySelector(".operator-shell-v227");
+      const shell = document.querySelector(".race-workbench");
       const shellChildren = shell ? [...shell.children].filter(child => visible(child) && getComputedStyle(child).position !== "fixed") : [];
       const shellGaps = shellChildren.slice(1).map((child, index) => {
         const previousRect = shellChildren[index].getBoundingClientRect();
@@ -664,15 +671,11 @@ async function assertNoUiBreakage(page, label, failures) {
       const frameLefts = frames.map(item => item.left);
       const frameRights = frames.map(item => item.right);
       const frameWidths = frames.map(item => item.width);
-      const legacyVisibleCount = [
-        ...document.querySelectorAll(".mobile-operator-overview-v147"),
-        ...document.querySelectorAll(".pc-operator-overview-v148")
-      ].filter(visible).length;
       return {
         styleOrderOk: appCssOrder >= 0 && rewriteCssOrder > appCssOrder,
-        topRouteColumns: columnCount(".operator-mobile-top-route-v233"),
+        topRouteColumns: columnCount(".race-routes"),
         dockColumns: columnCount(".operator-mobile-dock-v233"),
-        overviewColumns: columnCount(".operator-overview-v226"),
+        overviewColumns: columnCount(".race-status"),
         roundColumns: columnCount(".operator-round-rail-v226"),
         frames,
         frameEdgeDelta: frames.length ? Math.max(
@@ -682,21 +685,16 @@ async function assertNoUiBreakage(page, label, failures) {
         frameWidthDelta: frames.length ? Math.max(...frameWidths) - Math.min(...frameWidths) : 999,
         shellGaps,
         shellGapDelta: shellGaps.length ? Math.max(...shellGaps) - Math.min(...shellGaps) : 0,
-        badShellGaps: shellGaps.filter(gap => gap < 6 || gap > 10),
-        legacyVisibleCount
+        badShellGaps: shellGaps.filter(gap => gap < 6 || gap > 10)
       };
     })();
-    const operatorHeaderPolishV249 = (() => {
-      const header = document.querySelector(".operator-titlebar-v249");
-      const style = header ? getComputedStyle(header) : null;
+    const raceMasthead = (() => {
+      const header = document.querySelector(".race-masthead");
       return {
-        count: document.querySelectorAll(".operator-titlebar-v249").length,
-        radius: style ? parseFloat(style.borderTopLeftRadius || "0") : 0,
-        borderTop: style ? parseFloat(style.borderTopWidth || "0") : 0,
-        minHeight: header ? Math.round(header.getBoundingClientRect().height) : 0,
-        brand: String(header?.querySelector(".eyebrow")?.innerText || "").trim(),
-        kicker: String(header?.querySelector(".unified-header-kicker-v173")?.innerText || "").trim(),
-        title: String(header?.querySelector("h1")?.innerText || "").trim()
+        count: document.querySelectorAll(".race-masthead").length,
+        event: String(header?.querySelector("h1")?.innerText || "").trim(),
+        status: String(header?.querySelector(".race-state")?.innerText || "").trim(),
+        routes: header?.querySelectorAll("nav button").length || 0
       };
     })();
     const operatorEmergencyPanelV249 = (() => {
@@ -709,8 +707,8 @@ async function assertNoUiBreakage(page, label, failures) {
       };
     })();
     const operatorCompactRhythmV250 = (() => {
-      const shell = document.querySelector(".operator-shell-v227");
-      const visibleButtons = [...document.querySelectorAll(".operator-shell-v227 button")]
+      const shell = document.querySelector(".race-workbench");
+      const visibleButtons = [...document.querySelectorAll(".race-workbench button")]
         .filter(visible)
         .map(button => {
           const rect = button.getBoundingClientRect();
@@ -730,26 +728,23 @@ async function assertNoUiBreakage(page, label, failures) {
       const taskStack = document.querySelector(".operator-task-stack-v227");
       const taskItems = taskStack ? [...taskStack.children].filter(visible).map(item => item.getBoundingClientRect()) : [];
       const taskGaps = taskItems.slice(1).map((rect, index) => Math.round(rect.top - taskItems[index].bottom));
-      const header = document.querySelector(".operator-titlebar-v249");
       return {
         badButtons: visibleButtons.filter(item => item.childTopCount > 1 || item.height > (window.innerWidth <= 760 ? 42 : 46)).slice(0, 8),
         maxRoundTabHeight: roundTabHeights.length ? Math.max(...roundTabHeights) : 0,
-        maxTaskGap: taskGaps.length ? Math.max(...taskGaps) : 0,
-        headerHeight: header ? Math.round(header.getBoundingClientRect().height) : 0
+        maxTaskGap: taskGaps.length ? Math.max(...taskGaps) : 0
       };
     })();
     const operatorRoundRail = document.querySelector(".operator-round-rail-v226");
     const operatorFinalShortcut = document.querySelector(".operator-final-shortcut-v245");
     const operatorPendingFinalBoxes = [...document.querySelectorAll(".operator-final-area-v227 > .final-box")].filter(visible);
-    const operatorMergedOverviewV246 = {
-      overviewCount: document.querySelectorAll(".operator-overview-v226").length,
-      controlsInOverview: operatorOverview ? operatorOverview.querySelectorAll(":scope > .operator-overview-controls-v246").length : 0,
-      feedbackInOverview: operatorOverview ? operatorOverview.querySelectorAll(":scope > .operator-feedback-v228").length : 0,
-      standaloneControllerCount: document.querySelectorAll(".operator-task-stack-v227 > .operator-control-console-v226").length,
-      controllerHeadCount: document.querySelectorAll(".operator-controller-head-v226").length,
-      progressBadgeCount: operatorOverview ? operatorOverview.querySelectorAll(".operator-overview-progress-v246").length : 0,
-      nextLineCount: operatorOverview ? operatorOverview.querySelectorAll(".operator-overview-next-v246").length : 0,
-      text: String(operatorOverview?.innerText || operatorOverview?.textContent || "").trim().slice(0, 220)
+    const raceStatus = {
+      overviewCount: document.querySelectorAll(".race-status").length,
+      controlsInOverview: statusPanel ? statusPanel.querySelectorAll(":scope > .race-actions").length : 0,
+      feedbackInOverview: statusPanel ? statusPanel.querySelectorAll(":scope > .operator-feedback-v228").length : 0,
+      standaloneControllerCount: document.querySelectorAll(".operator-task-stack-v227 > .race-actions").length,
+      progressLabels: statusPanel ? statusPanel.querySelectorAll(".race-progress strong").length : 0,
+      stageHeadings: statusPanel ? statusPanel.querySelectorAll(".race-status-line h2").length : 0,
+      text: String(statusPanel?.innerText || statusPanel?.textContent || "").trim().slice(0, 220)
     };
     const operatorFinalShortcutV245 = (() => {
       const railRect = operatorRoundRail?.getBoundingClientRect();
@@ -782,8 +777,7 @@ async function assertNoUiBreakage(page, label, failures) {
       };
     })();
     const operatorBorderSample = [
-      [".operator-overview-v226", "overview"],
-      [".operator-commandbar-v224", "commandbar"],
+      [".race-status", "overview"],
       [".operator-round-rail-v226", "round-rail"],
       [".operator-round-tab-v226", "round-tab"],
       [".operator-current-task-v227", "current-task"],
@@ -815,7 +809,7 @@ async function assertNoUiBreakage(page, label, failures) {
       && !String(document.body.innerText || document.body.textContent || "").includes("대기열");
     const operatorSideUnified = {
       sections: document.querySelectorAll(".operator-unified-section-v230").length,
-      subheads: document.querySelectorAll(".operator-subhead-v230").length,
+      subheads: document.querySelectorAll(".race-setup-heading").length,
       toolPrimaryRows: document.querySelectorAll(".operator-tool-primary-row-v230").length
     };
     const operatorPointStageTrimV247 = [...document.querySelectorAll(".point-stage-trim-v247")]
@@ -864,7 +858,7 @@ async function assertNoUiBreakage(page, label, failures) {
         badRows: rows.filter(row => row.rowEdgeDelta > 2 || row.buttonEdgeDelta > 2)
       };
     });
-    const operatorWrap = document.querySelector(".wrap");
+    const operatorWrap = document.querySelector(".race-workbench");
     const operatorWrapStyle = operatorWrap ? getComputedStyle(operatorWrap) : null;
     const rosterRowHeights = [...document.querySelectorAll(".roster-table-v121 tbody tr")]
       .filter(row => row.querySelector("input[data-roster-select]"))
@@ -902,7 +896,7 @@ async function assertNoUiBreakage(page, label, failures) {
       dbToolbarGroups,
       dbMobileListRhythmV261,
       operatorMobileSlots,
-      operatorBracketDensityV285,
+      heatDesk,
       operatorFoldPanels,
       operatorStaticPanels,
       operatorTextClutterCount: operatorTextClutter.length,
@@ -912,7 +906,7 @@ async function assertNoUiBreakage(page, label, failures) {
       operatorDockRadius: operatorDockStyle ? parseFloat(operatorDockStyle.borderTopLeftRadius || "0") : 0,
       operatorDockBorderTop: operatorDockStyle ? parseFloat(operatorDockStyle.borderTopWidth || "0") : 0,
       operatorDockBackdrop: operatorDockStyle ? String(operatorDockStyle.backdropFilter || operatorDockStyle.webkitBackdropFilter || "") : "",
-      operatorControllerCount: document.querySelectorAll(".operator-control-console-v226").length,
+      operatorControllerCount: document.querySelectorAll(".race-actions").length,
       operatorReadyConsoleVisibleV240: operatorReadyConsoleV240 ? visible(operatorReadyConsoleV240) : false,
       operatorGroupCopyV241: {
         hasNew: operatorSettingsTextV241.includes("\uC870 \uD3B8\uC131"),
@@ -934,14 +928,14 @@ async function assertNoUiBreakage(page, label, failures) {
       operatorMobileDockFrameV262,
       operatorFrameRhythmV254,
       operatorMobileRewriteV255,
-      operatorHeaderPolishV249,
+      raceMasthead,
       operatorEmergencyPanelV249,
       operatorCompactRhythmV250,
-      operatorMergedOverviewV246,
+      raceStatus,
       operatorFinalShortcutV245,
       operatorBorderSample,
       operatorFinalistConfirmButtons,
-      operatorFeedbackNearController: !!document.querySelector(".operator-control-console-v226 + .operator-feedback-v228"),
+      operatorFeedbackNearController: !!document.querySelector(".race-actions + .operator-feedback-v228"),
       operatorLowerPanels,
       operatorQueuePanelGoneV248,
       operatorSideUnified,
@@ -969,16 +963,16 @@ async function assertNoUiBreakage(page, label, failures) {
   if (info.surface === "operator" && info.operatorFoldPanels) failures.push(`${label}: operator setup/tools still use folding details panels ${info.operatorFoldPanels}`);
   if (info.surface === "operator" && info.operatorStaticPanels !== 2) failures.push(`${label}: operator static side panel count ${info.operatorStaticPanels} !== 2`);
   if (info.surface === "operator") {
-    const header = info.operatorHeaderPolishV249;
-    if (header.count !== 1 || Math.round(header.radius) !== 8 || header.borderTop < 1 || header.minHeight < (info.innerWidth <= 760 ? 48 : 60) || !header.brand || !header.kicker || (info.innerWidth > 760 && !header.title)) {
-      failures.push(`${label}: operator v249 header polish mismatch ${JSON.stringify(header)}`);
+    const header = info.raceMasthead;
+    if (header.count !== 1 || !header.event || !header.status || header.routes < 3) {
+      failures.push(`${label}: race masthead is missing competition identity or navigation ${JSON.stringify(header)}`);
     }
     const emergency = info.operatorEmergencyPanelV249;
     if (emergency.count !== 1 || Math.round(emergency.radius) !== 8 || emergency.borderTop < 1) {
       failures.push(`${label}: operator v249 emergency panel border mismatch ${JSON.stringify(emergency)}`);
     }
     const compact = info.operatorCompactRhythmV250;
-    if (compact.badButtons.length || compact.maxRoundTabHeight > (info.innerWidth <= 760 ? 40 : 42) || compact.maxTaskGap > 10 || compact.headerHeight > (info.innerWidth <= 760 ? 72 : 82)) {
+    if (compact.badButtons.length || compact.maxRoundTabHeight > (info.innerWidth <= 760 ? 40 : 42) || compact.maxTaskGap > 10) {
       failures.push(`${label}: operator v250 compact rhythm mismatch ${JSON.stringify(compact)}`);
     }
   }
@@ -987,12 +981,12 @@ async function assertNoUiBreakage(page, label, failures) {
     if (badBorder.length) failures.push(`${label}: operator border contract mismatch ${JSON.stringify(badBorder)}`);
   }
   if (info.surface === "operator") {
-    const merged = info.operatorMergedOverviewV246;
-    if (merged.overviewCount !== 1 || merged.controlsInOverview !== 1 || merged.feedbackInOverview !== 1 || merged.standaloneControllerCount !== 0 || merged.controllerHeadCount !== 0) {
-      failures.push(`${label}: operator current-game duplicate panels not merged ${JSON.stringify(merged)}`);
+    const merged = info.raceStatus;
+    if (merged.overviewCount !== 1 || merged.controlsInOverview !== 1 || merged.feedbackInOverview !== 1 || merged.standaloneControllerCount !== 0) {
+      failures.push(`${label}: expected one status panel with its actions and feedback ${JSON.stringify(merged)}`);
     }
-    if (info.currentStage && (!merged.progressBadgeCount || !merged.nextLineCount)) {
-      failures.push(`${label}: merged overview missing current group/progress detail ${JSON.stringify(merged)}`);
+    if (info.currentStage && (!merged.progressLabels || !merged.stageHeadings)) {
+      failures.push(`${label}: stage heading or progress missing ${JSON.stringify(merged)}`);
     }
   }
   if (info.surface === "operator") {
@@ -1026,7 +1020,7 @@ async function assertNoUiBreakage(page, label, failures) {
   }
   if (info.surface === "operator") {
     const rhythm = info.operatorFrameRhythmV254;
-    const badStacks = rhythm.stacks.filter(item => item.count > 1 && (item.leftDelta > 1 || item.rightDelta > 1 || item.widthDelta > 1 || item.gapDelta > 2));
+    const badStacks = rhythm.stacks.filter(item => item.count > 1 && (item.widthDelta > 1 || item.gapDelta > 2 || (item.sideBySide ? item.topDelta > 1 || item.gaps.some(gap => gap < 4) : item.leftDelta > 1 || item.rightDelta > 1)));
     if (badStacks.length || rhythm.badButtonGroups.length) {
       failures.push(`${label}: operator frame/button rhythm mismatch ${JSON.stringify({ badStacks, badButtonGroups: rhythm.badButtonGroups })}`);
     }
@@ -1036,7 +1030,7 @@ async function assertNoUiBreakage(page, label, failures) {
   if (info.surface === "operator" && info.innerWidth <= 760 && !info.operatorDockPrimaryText) failures.push(`${label}: operator mobile dock primary action missing`);
   if (info.surface === "operator" && info.innerWidth <= 760) {
     const rewrite = info.operatorMobileRewriteV255;
-    if (!rewrite.styleOrderOk || rewrite.topRouteColumns !== 4 || rewrite.dockColumns !== 4 || rewrite.overviewColumns !== 3 || rewrite.roundColumns !== 3 || rewrite.legacyVisibleCount) {
+    if (!rewrite.styleOrderOk || rewrite.topRouteColumns !== 4 || rewrite.dockColumns !== 4 || rewrite.overviewColumns !== 1 || rewrite.roundColumns !== 3) {
       failures.push(`${label}: operator mobile rewrite v255 contract mismatch ${JSON.stringify(rewrite)}`);
     }
     if (rewrite.frameEdgeDelta > 1 || rewrite.frameWidthDelta > 1 || rewrite.shellGapDelta > 1 || rewrite.badShellGaps.length) {
@@ -1117,17 +1111,18 @@ async function assertNoUiBreakage(page, label, failures) {
     if (maxSlotHeight > 150) failures.push(`${label}: mobile operator slot too tall ${maxSlotHeight}px`);
     if (info.operatorDockHeight && info.operatorWrapPaddingBottom < info.operatorDockHeight + 36) failures.push(`${label}: mobile operator dock clearance too small ${info.operatorWrapPaddingBottom}/${info.operatorDockHeight}`);
   }
-  if (info.surface === "operator" && info.innerWidth <= 760 && info.currentStage) {
-    const density = info.operatorBracketDensityV285;
+  if (info.surface === "operator" && info.currentStage) {
+    const density = info.heatDesk;
     const groups = density?.groups || [];
+    if (!density.fits) failures.push(label + ": current heat and schedule overlap or appear out of order");
     if (density?.unfinishedCount > 0 && (density.currentCount !== 1 || density.firstState !== "current")) {
       failures.push(`${label}: v285 current bracket group is not first ${JSON.stringify(density)}`);
     }
-    const expandedNonCurrent = groups.filter(group => group.state !== "current" && (group.tagName !== "DETAILS" || group.open || group.height > 56 || group.visibleSlots > 0));
+    const expandedNonCurrent = groups.filter(group => group.state !== "current" && (group.tagName !== "DETAILS" || (!group.open && (group.height > 60 || group.totalSlots > 0))));
     if (expandedNonCurrent.length) {
       failures.push(`${label}: v285 non-current bracket groups are not compact ${JSON.stringify(expandedNonCurrent.slice(0, 3))}`);
     }
-    if (groups.length >= 4 && density.stageHeight > 900) {
+    if (info.innerWidth <= 760 && groups.length >= 4 && density.stageHeight > 900) {
       failures.push(`${label}: v285 mobile bracket remains too tall ${density.stageHeight}px/${groups.length} groups`);
     }
   }
@@ -1162,7 +1157,7 @@ async function showOperatorPage(page) {
 }
 
 async function clickOperatorMobileRoute(page, label, failures) {
-  const locator = page.locator(".operator-mobile-top-route-v233 button").filter({ hasText: label }).first();
+  const locator = page.locator(".race-routes button").filter({ hasText: label }).first();
   const count = await locator.count();
   if (!count) {
     failures.push(`missing mobile operator route: ${label}`);
@@ -1372,7 +1367,7 @@ async function runViewport(browser, meta, viewport) {
     }
     const beforeScroll = Math.round(window.scrollY);
     const beforeNode = input;
-    const beforeRenderState = document.querySelector(".operator-shell-v227")?.innerHTML || "";
+    const beforeRenderState = document.querySelector(".race-workbench")?.innerHTML || "";
     if (input) {
       try { input.focus({ preventScroll: true }); }
       catch (error) { input.focus(); }
@@ -1393,7 +1388,7 @@ async function runViewport(browser, meta, viewport) {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const before = window.__forcedGroupManualInputStartV265 || {};
     const afterInput = document.querySelector(".forced-group-count-input-v265");
-    const afterRenderState = document.querySelector(".operator-shell-v227")?.innerHTML || "";
+    const afterRenderState = document.querySelector(".race-workbench")?.innerHTML || "";
     const forcedCount = getForcedGroupCount();
     const invalidBefore = state.settings.forcedGroupCount;
     const invalidInputBefore = afterInput?.value || "";
@@ -2026,7 +2021,7 @@ async function runViewport(browser, meta, viewport) {
         activeRoundIndex,
         stageCount: round?.stages?.length || 0,
         stageName: stage?.name || "",
-        pointSelections: [...document.querySelectorAll(".point-buttons button.primary")].length,
+        pointSelections: (stage?.groups || []).reduce((count, heat) => count + Object.keys(heat.points || {}).length, 0),
         undoExists: !!undo,
         undoVisible: !!undoRect && undoRect.width > 0 && undoRect.height > 0,
         undoText: String(undo?.innerText || undo?.textContent || "").replace(/\s+/g, " ").trim(),
@@ -2095,9 +2090,9 @@ async function runViewport(browser, meta, viewport) {
 
   const pointButtons = await page.locator(".point-buttons button").count();
   if (pointButtons < 4) failures.push(`point buttons too few: ${pointButtons}`);
-  const pointGroups = await page.locator(".point-buttons").count();
+  const playerCount = await page.evaluate(() => state.qualifierRounds[activeRoundIndex].stages.at(-1).groups.flatMap(group => group.slots).filter(player => !player.isEmptyLane).length);
   let visiblePointIndexV285 = 0;
-  for (let index = 0; index < Math.min(pointGroups, 8); index += 1) {
+  for (let index = 0; index < Math.min(playerCount, 8); index += 1) {
     const visiblePointGroupsV285 = page.locator(".point-buttons:visible");
     const visibleCountV285 = await visiblePointGroupsV285.count();
     if (!visibleCountV285) break;
@@ -2107,6 +2102,17 @@ async function runViewport(browser, meta, viewport) {
     await page.waitForTimeout(120);
   }
   logs.push({ step: "point-scores", info: await assertNoUiBreakage(page, "point-scores", failures) });
+  const scoredHeat = page.locator('.heat-schedule details[data-operator-group-state="complete"]').first();
+  if (await scoredHeat.count()) {
+    const summary = scoredHeat.locator("summary");
+    if (!await scoredHeat.evaluate(heat => heat.open)) await summary.click();
+    const previous = await summary.innerText();
+    const correction = scoredHeat.locator(".point-buttons").first().locator('button[aria-pressed="false"]').first();
+    await correction.click();
+    if (await summary.innerText() === previous || !await scoredHeat.evaluate(heat => heat.open)) {
+      failures.push("point correction did not update the heat summary and preserve the open editor");
+    }
+  }
   const selectedPointButtons = await page.locator(".point-buttons button.primary").count();
   if (selectedPointButtons < 1) failures.push("point score clicks did not leave a selected score");
   const mismatchedScores = await page.evaluate(() => {
@@ -2231,8 +2237,14 @@ async function runViewport(browser, meta, viewport) {
     const group = state.qualifierRounds?.[0]?.stages?.[0]?.groups?.[0];
     return { advanceIds: [...(group?.advanceIds || [])] };
   });
-  await page.locator("button[onclick*='qa-advance-a']").first().click();
+  const advanceChoice = page.locator("button[onclick*='qa-advance-a']").first();
+  const selectedName = (await advanceChoice.locator(".player-name-fit").innerText()).trim();
+  await advanceChoice.click();
   await page.waitForTimeout(500);
+  const completedHeat = page.locator('.current-stage details[data-operator-group-index="0"]');
+  if (!(await completedHeat.locator("summary").innerText()).includes(selectedName)) failures.push("completed heat did not show the selected player");
+  if (!await completedHeat.evaluate(heat => heat.open)) await completedHeat.locator("summary").click();
+  await advanceChoice.waitFor({ state: "visible" });
   const advanceAfter = await page.evaluate(() => {
     const group = state.qualifierRounds?.[0]?.stages?.[0]?.groups?.[0];
     const slot = [...document.querySelectorAll("button[onclick*='toggleAdvance']")]

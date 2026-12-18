@@ -114,7 +114,7 @@ async function run() {
     await page.getByLabel("이메일", { exact: true }).fill(email);
     await page.getByLabel("비밀번호", { exact: true }).fill(password);
     await page.getByRole("button", { name: "로그인", exact: true }).click();
-    await page.waitForSelector(".operator-overview-v226");
+    await page.waitForSelector(".race-status");
     assert.equal(await page.evaluate(() => parseParticipants().length), 0);
     await page.getByLabel("대회명").fill("빈 명단 확인");
     await page.getByRole("button", { name: "대회 시작", exact: true }).filter({ visible: true }).first().click();

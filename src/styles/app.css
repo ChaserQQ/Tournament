@@ -186,11 +186,6 @@ h1 {
   margin: 10px 0 0;
 }
 
-.layout {
-  display: grid;
-  align-items: start;
-}
-
 .main-area,
 .side-area {
   min-width: 0;
@@ -485,9 +480,6 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 1240px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
 
   .side-area {
     order: 2;
@@ -824,11 +816,6 @@ textarea {
   padding-left: 10px;
 }
 
-.layout {
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 18px;
-}
-
 .card,
 .round-card,
 .stage-card,
@@ -886,9 +873,6 @@ textarea {
 }
 
 @media (max-width: 1180px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
 
   .side-area {
     position: static;
@@ -935,11 +919,6 @@ textarea {
     right: 10px;
     top: 10px;
     opacity: .22;
-  }
-
-  .layout {
-    display: flex;
-    flex-direction: column;
   }
 
   .round-head {
@@ -1023,7 +1002,6 @@ body {
 }
 
 .header,
-.layout,
 .main-area,
 .side-area,
 .card,
@@ -1079,10 +1057,6 @@ body {
   .desc {
     display: none;
     line-height: 1.4 !important;
-  }
-
-  .layout {
-    gap: 10px;
   }
 
   .toolbar {
@@ -1769,10 +1743,6 @@ details.card[open] > summary::before {
   }
 }
 
-.group-size-control button {
-  margin-right: 4px;
-}
-
 .manual-open-button {
   width: 100%;
   margin: 0 0 10px;
@@ -1781,19 +1751,6 @@ details.card[open] > summary::before {
 
 .download-mini button {
   margin: 5px 4px 0 0;
-}
-
-.group-size-control {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.group-size-control span {
-  color: var(--c-muted);
-  font-size: 12px;
-  font-weight: 900;
 }
 
 .toolbar {
@@ -1923,10 +1880,6 @@ details.card[open] > summary::before {
     font-size: 16px;
   }
 
-  .group-size-control button {
-    width: 100%;
-  }
-
   .side-area {
     flex-direction: column !important;
   }
@@ -1944,19 +1897,6 @@ details.card[open] > summary::before {
     border: 1px solid rgba(238,233,223,.08);
     border-radius: 14px;
     margin: -2px -2px 8px !important;
-  }
-
-  .group-size-control {
-    justify-content: stretch;
-    margin-top: 8px !important;
-  }
-
-  .group-size-control span {
-    width: 100%;
-  }
-
-  .group-size-control > div {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .group-title {
@@ -2143,33 +2083,12 @@ details.card[open] > summary::before {
 .toolbar button,
 .btnrow button,
 .round-head button,
-.group-size-control button,
 .download-mini button {
   min-height: 42px !important;
   padding: 10px 12px !important;
   border-radius: 14px !important;
   font-size: 13px !important;
   justify-content: center;
-}
-
-.group-size-control {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  align-items: stretch;
-}
-
-.group-size-control > div {
-  flex-wrap: wrap;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.group-size-control span {
-  display: block;
-  margin-bottom: 0;
 }
 
 .dashboard-card .class-chip {
@@ -2197,7 +2116,6 @@ details.card[open] > summary::before {
   .toolbar button,
   .btnrow button,
   .round-head button,
-  .group-size-control button,
   .download-mini button {
     min-height: 40px !important;
     font-size: 12px !important;
@@ -3333,11 +3251,6 @@ textarea:focus-visible {
   font-size: 12px !important;
 }
 
-body:not(.tv-mode) .layout {
-  grid-template-columns: minmax(0, 1fr) 380px !important;
-  align-items: start !important;
-}
-
 body:not(.tv-mode) .side-area {
   position: sticky !important;
   top: 14px !important;
@@ -3357,10 +3270,6 @@ body:not(.tv-mode) .roster-table-wrap {
 }
 
 @media (max-width: 900px) {
-  body:not(.tv-mode) .layout {
-    display: flex !important;
-    flex-direction: column !important;
-  }
 
   body:not(.tv-mode) .db-grid {
     display: flex !important;
@@ -3390,13 +3299,6 @@ body:not(.tv-mode):not(.live-lobby-page-v89) {
     max-width: 1500px !important;
     margin: 0 auto !important;
     padding: 24px 22px 84px !important;
-  }
-
-  body:not(.tv-mode):not(.live-lobby-page-v89) .layout {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 392px !important;
-    gap: 20px !important;
-    align-items: start !important;
   }
 
   body:not(.tv-mode):not(.live-lobby-page-v89) .main-area {
@@ -3461,31 +3363,11 @@ body:not(.tv-mode):not(.live-lobby-page-v89) {
     font-size: 12px !important;
     white-space: nowrap !important;
   }
-
-  body:not(.tv-mode):not(.live-lobby-page-v89) .group-size-control {
-    display: flex !important;
-    justify-content: flex-end !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: auto !important;
-  }
-
-  body:not(.tv-mode):not(.live-lobby-page-v89) .group-size-control > div {
-    display: flex !important;
-    width: auto !important;
-    gap: 5px !important;
-  }
 }
 
 @media (max-width: 767px) {
   body:not(.tv-mode):not(.live-lobby-page-v89) .wrap {
     padding: 10px 10px 60px !important;
-  }
-
-  body:not(.tv-mode):not(.live-lobby-page-v89) .layout {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
   }
 
   body:not(.tv-mode):not(.live-lobby-page-v89) :is(.main-area, .side-area) {
@@ -4690,7 +4572,6 @@ body.tv-mode .tv90-result {
 }
 
 @media (min-width: 768px) {
-  body:not(.tv-mode) .layout,
   body:not(.tv-mode) .main-area,
   body:not(.tv-mode) .side-area {
     background: transparent !important;
@@ -4726,14 +4607,6 @@ body:not(.tv-mode) .live-lobby-shell-v212 {
 body:not(.tv-mode) .print-page {
   background: #f6f8fb !important;
   color: var(--c-fg) !important;
-}
-
-body.operator-light-page-v95 .layout {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 410px) !important;
-  gap: 20px !important;
-  align-items: start !important;
-  background: transparent !important;
 }
 
 body.operator-light-page-v95 .main-area,
@@ -4910,11 +4783,6 @@ body:not(.tv-mode) .header-logo {
 }
 
 @media (max-width: 767px) {
-  body.operator-light-page-v95 .layout {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
 
   body.operator-light-page-v95 .toolbar {
     display: grid !important;
@@ -5483,8 +5351,7 @@ body:not(.tv-mode) .page-nav button {
 
 body:not(.tv-mode) .btnrow.three,
 body:not(.tv-mode) .btnrow.mode-row.three,
-body:not(.tv-mode) .point-buttons,
-body:not(.tv-mode) .group-size-control > div {
+body:not(.tv-mode) .point-buttons {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
@@ -5643,10 +5510,6 @@ body:not(.tv-mode) .manual-body h2 {
   body:not(.tv-mode) .dashboard-period-row {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 5px !important;
-  }
-
-  body:not(.tv-mode) .group-size-control > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   body:not(.tv-mode) .btnrow.three,
@@ -5827,7 +5690,7 @@ body:not(.tv-mode) .credit-mark {
   max-height: 64px !important;
 }
 
-body:not(.tv-mode) :is(.layout, .groups, .form-grid, .stats, .finalist-grid) {
+body:not(.tv-mode) :is( .groups, .form-grid, .stats, .finalist-grid) {
   gap: var(--space-10) !important;
 }
 
@@ -5902,7 +5765,6 @@ body:not(.tv-mode) .page-nav button,
 body:not(.tv-mode) .section-toolbar button,
 body:not(.tv-mode) .toolbar button,
 body:not(.tv-mode) .btnrow button,
-body:not(.tv-mode) .group-size-control button,
 body:not(.tv-mode) .download-mini button {
   min-height: var(--compact-button-height) !important;
   padding: 7px var(--button-padding-inline) !important;
@@ -6173,15 +6035,6 @@ body:not(.tv-mode) .player-info strong {
 
   body:not(.tv-mode) h1 {
     font-size: 18px !important;
-  }
-
-  body:not(.tv-mode) .layout {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: visible !important;
   }
 
   body:not(.tv-mode) :is(.db-grid, .db-player-layout-v121, .dashboard-grid, .dashboard-filter) {
@@ -6710,11 +6563,6 @@ body.ui-mode-pc:not(.tv-mode) {
   overflow-x: hidden !important;
 }
 
-body.ui-mode-pc:not(.tv-mode) .layout {
-  display: grid !important;
-  align-items: start !important;
-}
-
 body.ui-mode-pc:not(.tv-mode) .side-area,
 body.ui-mode-pc:not(.tv-mode) .selected-box {
   position: sticky !important;
@@ -7051,7 +6899,7 @@ body.ui-mode-mobile:not(.tv-mode) .live-lobby-shell-v212 {
   overflow-x: hidden !important;
 }
 
-body.ui-mode-mobile:not(.tv-mode) :is(.layout, .groups, .finalist-grid, .live-grid-v89, .history-list-v89) {
+body.ui-mode-mobile:not(.tv-mode) :is( .groups, .finalist-grid, .live-grid-v89, .history-list-v89) {
   display: grid !important;
   grid-template-columns: 1fr !important;
   gap: 8px !important;
@@ -7112,9 +6960,6 @@ body.ui-mode-tv.tv-mode :is(.db-grid, .roster-table, .admin-table, .account-stri
 }
 
 @media (max-width: 1180px) and (min-width: 761px) {
-  body.ui-mode-pc:not(.tv-mode) .layout {
-    grid-template-columns: 1fr !important;
-  }
 
   body.ui-mode-pc:not(.tv-mode) .db-grid,
   body.ui-mode-pc:not(.tv-mode) .db-player-layout-v121 {
@@ -7365,11 +7210,6 @@ body.ui-mode-pc:not(.tv-mode) .credit-mark,
 body.ui-mode-pc:not(.tv-mode) .header-logo {
   max-height: 50px !important;
   max-width: 170px !important;
-}
-
-body.ui-mode-pc:not(.tv-mode) .layout {
-  grid-template-columns: minmax(0, 1fr) 340px !important;
-  gap: 12px !important;
 }
 
 body.ui-mode-pc:not(.tv-mode) :is(.card, .round-card, .stage-card, .final-box) {
@@ -7786,13 +7626,6 @@ body.ui-mode-mobile:not(.tv-mode) .credit-mark {
   max-width: 112px !important;
   max-height: 42px !important;
   opacity: .72 !important;
-}
-
-body.ui-mode-mobile:not(.tv-mode) .layout {
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 7px !important;
-  width: 100% !important;
 }
 
 body.ui-mode-mobile:not(.tv-mode) .db-grid,
@@ -8356,19 +8189,6 @@ body:not(.tv-mode) .db-page.player-db-light-v96 .roster-table :is(th, td) {
   vertical-align: middle;
 }
 
-body:not(.tv-mode) .round-head .group-size-control {
-  display: flex !important;
-}
-
-body:not(.tv-mode) .round-head .group-size-control > div {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-}
-
-body:not(.tv-mode) .round-head .group-size-control button {
-  white-space: nowrap !important;
-}
-
 body:not(.tv-mode) .slot-inner-name-first {
   gap: 4px !important;
   align-items: stretch !important;
@@ -8803,58 +8623,6 @@ body:not(.tv-mode) .round-head > div:nth-child(2) button {
   line-height: 1 !important;
 }
 
-body:not(.tv-mode) .round-head .group-size-control,
-body:not(.tv-mode) .group-size-control {
-  grid-column: 1 / -1 !important;
-  display: inline-flex !important;
-  justify-content: flex-start !important;
-  align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 5px !important;
-  width: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-body:not(.tv-mode) .round-head .group-size-control span {
-  width: auto !important;
-  flex: 0 0 auto !important;
-  margin: 0 3px 0 0 !important;
-  color: #334155 !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  line-height: 22px !important;
-  white-space: nowrap !important;
-}
-
-body:not(.tv-mode) .round-head .group-size-control > div,
-body:not(.tv-mode) .group-size-control > div {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  min-width: 0 !important;
-  gap: 4px !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-}
-
-body:not(.tv-mode) .round-head .group-size-control button,
-body:not(.tv-mode) .group-size-control button {
-  width: auto !important;
-  min-width: 34px !important;
-  max-width: none !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  padding: 0 8px !important;
-  border-radius: 7px !important;
-  font-size: 10px !important;
-  line-height: 1 !important;
-  flex: 0 0 auto !important;
-}
-
 body:not(.tv-mode) .slot-card-lane-line .lane-label,
 body:not(.tv-mode) .slot-card-lane-line .lane-win-rate,
 body:not(.tv-mode) .lane-label .lane-win-rate {
@@ -8876,18 +8644,6 @@ body:not(.tv-mode) .player-info-with-h2h .slot-metric.h2h {
 
   body:not(.tv-mode) .round-head > div:nth-child(2) {
     justify-content: flex-start !important;
-  }
-
-  body:not(.tv-mode) .group-size-control,
-  body:not(.tv-mode) .round-head .group-size-control {
-    overflow-x: auto !important;
-    flex-wrap: nowrap !important;
-    padding-bottom: 1px !important;
-  }
-
-  body:not(.tv-mode) .group-size-control button,
-  body:not(.tv-mode) .round-head .group-size-control button {
-    min-width: 32px !important;
   }
 
   body:not(.tv-mode).operator-light-page-v95 .toolbar {
@@ -9110,7 +8866,7 @@ body:not(.tv-mode) .app-titlebar-v132 .desc {
 
   body.ui-mode-mobile:not(.tv-mode),
   body.ui-mode-mobile:not(.tv-mode) #app,
-  body.ui-mode-mobile:not(.tv-mode) :is(.wrap, .layout, .main-area, .side-area, .card, .round-card, .stage-card, .toolbar) {
+  body.ui-mode-mobile:not(.tv-mode) :is(.wrap, .main-area, .side-area, .card, .round-card, .stage-card, .toolbar) {
     max-width: 100% !important;
     min-width: 0 !important;
     overflow-x: hidden !important;
@@ -9559,15 +9315,6 @@ body.tv-mode .tv90-h2h-row {
   text-overflow: clip !important;
 }
 
-html body.ui-page-operator:not(.tv-mode) .round-head > div.group-size-control-v145 > .group-size-label-v145 {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  margin: 0 !important;
-  font-size: 11px !important;
-  line-height: 24px !important;
-  white-space: nowrap !important;
-}
-
 body:not(.tv-mode) .dashboard-page-v132 > .card {
   display: grid !important;
   grid-template-columns: auto minmax(0, 1fr) !important;
@@ -9840,13 +9587,6 @@ body.ui-mode-mobile.ui-page-operator:not(.tv-mode) {
   padding-bottom: 72px !important;
 }
 
-body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-titlebar-v132 h1 {
-  margin: 0 !important;
-  font-size: 20px !important;
-  line-height: 1.08 !important;
-  letter-spacing: -.04em !important;
-}
-
 body.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box h2 {
   color: var(--operator-compact-text) !important;
   font-size: 16px !important;
@@ -9943,11 +9683,6 @@ body.ui-mode-pc.ui-page-operator:not(.tv-mode) {
   color: var(--operator-wide-text) !important;
 }
 
-body.ui-mode-pc.ui-page-operator:not(.tv-mode) .operator-titlebar-v132 h1 {
-  font-size: 25px !important;
-  line-height: 1.05 !important;
-}
-
 body.ui-mode-pc.ui-page-operator:not(.tv-mode) .round-title h2 {
   font-size: 23px !important;
   line-height: 1.05 !important;
@@ -9995,14 +9730,6 @@ body[class*="surface-"]:not(.surface-tv-live) .header {
 body[class*="surface-"]:not(.surface-tv-live) .header h1 {
   color: #101a2b !important;
   letter-spacing: -.045em !important;
-}
-
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .operator-titlebar-v132 h1 {
-  height: auto !important;
-  margin: 0 !important;
-  font-size: 25px !important;
-  line-height: 1.12 !important;
-  overflow: visible !important;
 }
 
 body.surface-operator.ui-mode-mobile:not(.tv-mode) .round-title h2 {
@@ -10128,15 +9855,6 @@ html body.surface-player-management.ui-page-db:not(.tv-mode) .db-player-layout-v
 html body.surface-player-management.ui-page-db:not(.tv-mode) .roster-table-wrap {
   max-width: 100% !important;
   overflow: auto !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-titlebar-v132 .eyebrow {
-  position: static !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-  line-height: 1.4 !important;
 }
 
 @media (max-width: 1100px) and (min-width: 761px) {
@@ -10276,7 +9994,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titleb
   line-height: 1 !important;
 }
 
-html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .group-size-label-v145, .group-size-control span, .slot .team, .slot-metric, .slot-h2h-title) {
+html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .slot .team, .slot-metric, .slot-h2h-title) {
   font-size: var(--type-meta) !important;
   line-height: var(--type-line-meta) !important;
 }
@@ -11286,25 +11004,6 @@ html body.surface-admin-matches:not(.tv-mode) .admin-number-cell-v177 {
   }
 }
 
-html body.surface-operator:not(.tv-mode) .app-shell-v211.operator-shell-v227 {
-  display: grid !important;
-  gap: var(--workspace-gap) !important;
-}
-
-html body.surface-operator:not(.tv-mode) .ui-actionbar-v211.operator-commandbar-v211 {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto minmax(220px, max-content) !important;
-  align-items: stretch !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-  margin: 0 0 var(--workspace-gap) !important;
-  padding: 10px !important;
-  border: 1px solid var(--workspace-border) !important;
-  border-radius: var(--radius-22) !important;
-  background: rgba(255, 255, 255, .92) !important;
-  box-shadow: var(--shadow-workspace-soft) !important;
-}
-
 html body.surface-operator:not(.tv-mode) .ui-action-group-v211 {
   display: flex !important;
   align-items: center !important;
@@ -11325,36 +11024,9 @@ html body.surface-operator:not(.tv-mode) .ui-action-label-v211 {
   letter-spacing: .04em !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-account-pill-v211 {
-  max-width: min(36vw, 460px) !important;
-}
-
-html body.surface-operator:not(.tv-mode) .ui-workspace-v211.operator-workspace-v227 {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px) !important;
-  gap: var(--workspace-gap) !important;
-  align-items: start !important;
-}
-
-@media (max-width: 1100px) {
-  html body.surface-operator:not(.tv-mode) .ui-actionbar-v211.operator-commandbar-v211 {
-    grid-template-columns: minmax(0, 1fr) auto !important;
-  }
-
-  html body.surface-operator:not(.tv-mode) .ui-workspace-v211.operator-workspace-v227 {
-    grid-template-columns: 1fr !important;
-  }
-}
-
 @media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) :is(.ui-action-label-v211, .operator-tool-group-v211, .operator-account-group-v211) {
+  html body.surface-operator.ui-mode-mobile:not(.tv-mode) :is(.ui-action-label-v211) {
     display: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) .operator-nav-group-v211 {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)) !important;
-    gap: 6px !important;
   }
 }
 
@@ -11604,15 +11276,6 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(.unified
   box-shadow: var(--shadow-panel) !important;
 }
 
-html body.surface-operator:not(.tv-mode) .operator-titlebar-v132 {
-  min-height: 0 !important;
-  padding: 16px 18px !important;
-  border: 1px solid var(--panel-border) !important;
-  border-radius: var(--radius-8) !important;
-  background: var(--c-bg) !important;
-  box-shadow: var(--shadow-panel) !important;
-}
-
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.eyebrow, .unified-header-kicker-v173) {
   color: var(--ink-strong) !important;
   letter-spacing: 0 !important;
@@ -11779,21 +11442,6 @@ html body.surface-mobile-live:not(.tv-mode) .mobile-current .groups {
   html body.surface-restricted:not(.tv-mode) .auth-shell-v212 {
     width: min(100% - 16px, 560px) !important;
     padding-block: 8px 18px !important;
-  }
-}
-
-html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .app-shell-v224 {
-  width: min(1500px, calc(100% - 28px)) !important;
-  margin: 0 auto 32px !important;
-  display: grid !important;
-  gap: 12px !important;
-  min-width: 0 !important;
-}
-
-@media (max-width: 760px) {
-  html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .app-shell-v224 {
-    width: min(100% - 16px, 760px) !important;
-    gap: 10px !important;
   }
 }
 

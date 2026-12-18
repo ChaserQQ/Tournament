@@ -226,7 +226,7 @@ async function runViewport(browser, viewport) {
           recentAlerts: alerts.slice(-4)
         })}`
       );
-      const action = [...document.querySelectorAll(".operator-controller-primary-v226, .operator-mobile-dock-v233 > button:first-child")].find(button => button.getClientRects().length);
+      const action = [...document.querySelectorAll("[data-race-primary], .operator-mobile-dock-v233 > button:first-child")].find(button => button.getClientRects().length);
       const stage = state.qualifierRounds[activeRoundIndex].stages.at(-1);
       assert(action?.textContent === (stage.type === "points" ? "점수 입력" : "결과 입력"), mode + " primary action must lead to the unfinished heat");
       action.click();
@@ -979,8 +979,16 @@ async function runGgpUi(browser, viewport) {
   if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("Tab did not continue within the heat");
   await choice.press("Enter");
   if (viewport.width > 760) {
-    await page.locator('.operator-overview-stat-v226 button[onclick="focusCurrentHeat()"]').click();
-    if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("overview did not reach current heat");
+    const otherHeat = page.locator(".current-stage .heat-schedule details").first();
+    if (await otherHeat.locator(".slot").count()) failures.push("closed heat rendered lane controls before opening");
+    await otherHeat.locator("summary").click();
+    await otherHeat.locator(".slot").first().waitFor({ state: "visible" });
+    await page.evaluate(() => renderOperator());
+    if (!await otherHeat.evaluate(heat => heat.open && heat.querySelector(".slot")?.getClientRects().length > 0)) failures.push("open heat lost its drawn lanes after refresh");
+    await otherHeat.locator("summary").click();
+    await otherHeat.locator(".slot").first().waitFor({ state: "detached" });
+    await page.locator("[data-race-primary]").click();
+    if (!await current.evaluate(el => el.contains(document.activeElement))) failures.push("primary action did not return to the current heat");
   }
   if (viewport.width <= 390) {
     await page.evaluate(() => {

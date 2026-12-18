@@ -274,17 +274,6 @@ body:not(.tv-mode) .round-title h2 {
   color: #0f172a !important;
 }
 
-body:not(.tv-mode) .group-size-control span {
-  width: auto !important;
-  flex: 0 0 auto !important;
-  margin: 0 3px 0 0 !important;
-  color: #334155 !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  line-height: 22px !important;
-  white-space: nowrap !important;
-}
-
 body:not(.tv-mode) .app-titlebar-v132 h1 {
   height: 20px !important;
   font-size: 18px !important;
@@ -416,28 +405,6 @@ body.surface-operator.ui-mode-mobile:not(.tv-mode) .round-head {
   gap: 13px !important;
 }
 
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .group-size-label-v145 {
-  flex: 0 0 auto !important;
-  margin-right: 1px !important;
-  font-size: 10.5px !important;
-  white-space: nowrap !important;
-}
-
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .group-size-buttons-v145 {
-  display: flex !important;
-  flex: 0 0 auto !important;
-  gap: 4px !important;
-}
-
-body.surface-operator.ui-mode-mobile:not(.tv-mode) .group-size-button-v145 {
-  width: auto !important;
-  min-width: 36px !important;
-  height: 34px !important;
-  padding: 0 7px !important;
-  border-radius: 9px !important;
-  font-size: 12px !important;
-}
-
 body.surface-operator.ui-mode-mobile:not(.tv-mode) .stage-card {
   padding: 12px !important;
   border-radius: 15px !important;
@@ -461,11 +428,6 @@ body.surface-operator.ui-mode-mobile:not(.tv-mode) .mobile-operator-dock-v147 {
   background: rgba(255, 255, 255, .94) !important;
   box-shadow: 0 10px 30px rgba(22, 35, 54, .16) !important;
   backdrop-filter: blur(14px) !important;
-}
-
-body.surface-operator.ui-mode-pc:not(.tv-mode) .operator-titlebar-v132 {
-  padding: 18px 22px !important;
-  border-radius: 16px !important;
 }
 
 body.surface-operator.ui-mode-pc:not(.tv-mode) .operator-page {
@@ -538,12 +500,6 @@ body[class*="surface-"]:not(.surface-tv-live) :where(.mini-input, input, select,
 
 body[class*="surface-"]:not(.surface-tv-live) :where(.pill, .badge, .round-badge) {
   letter-spacing: -.01em;
-}
-
-body.surface-operator.ui-mode-pc:not(.tv-mode) .layout {
-  grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 430px) !important;
-  align-items: start !important;
-  gap: 14px !important;
 }
 
 body.surface-operator.ui-mode-pc:not(.tv-mode) :is(.main-area, .side-area) {
@@ -627,9 +583,6 @@ body.surface-live-lobby .live-card-v89.is-live {
 }
 
 @media (max-width: 1180px) and (min-width: 761px) {
-  body.surface-operator.ui-mode-pc:not(.tv-mode) .layout {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
 
   body.surface-operator.ui-mode-pc:not(.tv-mode) .side-area {
     position: static !important;
@@ -1201,17 +1154,6 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :where(
   }
 }
 
-@media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile:not(.tv-mode) .ui-actionbar-v211.operator-commandbar-v211 {
-    grid-template-columns: 1fr !important;
-    gap: 7px !important;
-    margin: 0 !important;
-    padding: 7px !important;
-    border-radius: 15px !important;
-    box-shadow: none !important;
-  }
-}
-
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .ui-commandbar-v212 .ui-action-group-v211 {
   display: var(--command-group-layout, flex) !important;
   align-items: center !important;
@@ -1416,10 +1358,6 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) table :where(th
     padding-right: 76px !important;
     font-size: 23px !important;
   }
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-commandbar-v211 {
-  display: none !important;
 }
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .round-card {
@@ -1904,12 +1842,6 @@ body.tv-mode .operator-mobile-dock-v224 {
   display: none !important;
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-shell-v227 {
-  width: min(100% - 16px, 760px) !important;
-  margin-bottom: 18px !important;
-  padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-side-v227 {
   gap: 8px !important;
 }
@@ -1929,10 +1861,6 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operat
 }
 
 @media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-control-console-v226 {
-    gap: 8px !important;
-    padding: 9px !important;
-  }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v226 {
     display: grid !important;
@@ -2061,11 +1989,6 @@ html body.surface-operator:not(.tv-mode) :where(
 }
 
 @media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-commandbar-v224 {
-    grid-template-columns: 1fr !important;
-    gap: 0 !important;
-    margin: 0 !important;
-  }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
     overflow: hidden !important;
@@ -2076,36 +1999,6 @@ html body.surface-operator:not(.tv-mode) .operator-static-panel-v236 .operator-t
   width: 100% !important;
   min-width: 0 !important;
   margin: 0 !important;
-}
-
-html body.surface-operator:not(.tv-mode) .operator-titlebar-v249::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 5px !important;
-  background: var(--action-accent) !important;
-}
-
-@media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-titlebar-v249 {
-    min-height: 64px !important;
-    padding: 12px 12px 12px 16px !important;
-    gap: 10px !important;
-  }
-}
-
-html body.surface-operator.ui-page-operator:not(.tv-mode) .operator-titlebar-v132.operator-titlebar-v249 {
-  border: 1px solid var(--panel-border) !important;
-  border-top-left-radius: 8px !important;
-  border-top-right-radius: 8px !important;
-  border-bottom-right-radius: 8px !important;
-  border-bottom-left-radius: 8px !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .98), rgba(253, 247, 250, .98) 54%, rgba(248, 250, 252, .98)),
-    var(--c-bg) !important;
-  box-shadow: var(--shadow-panel) !important;
-  min-height: 64px !important;
-  padding: 10px 14px 10px 18px !important;
-  gap: 10px !important;
 }
 
 html body.surface-operator:not(.tv-mode) .operator-static-panel-v236 .operator-tool-primary-row-v230 .manual-open-button {
