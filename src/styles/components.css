@@ -942,9 +942,12 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) #app {
   min-height: 100dvh !important;
   overflow-x: hidden !important;
   color: var(--ink-heading) !important;
-  background: radial-gradient(circle at 8% 0%, var(--workspace-accent-glow), transparent 34vw),
-    radial-gradient(circle at 92% 12%, rgba(15, 23, 42, .06), transparent 30vw),
-    var(--workspace-background) !important;
+  background: var(--workspace-background) !important;
+}
+
+html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode):not(.surface-operator) #app {
+  background-image: radial-gradient(circle at 8% 0%, var(--workspace-accent-glow), transparent 34vw),
+    radial-gradient(circle at 92% 12%, rgba(15, 23, 42, .06), transparent 30vw) !important;
 }
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .unified-titlebar-v173 .header-copy {
@@ -971,7 +974,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .live-status-v8
 
 html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) .slot.selected {
   color: var(--ink-heading) !important;
-  background: #fff1f7 !important;
+  background: var(--workspace-accent-soft) !important;
   border-color: var(--workspace-accent-dark) !important;
   box-shadow: inset 4px 0 0 var(--workspace-accent-dark) !important;
 }
@@ -1213,7 +1216,7 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .group 
   border-radius: 16px !important;
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box .slot {
   display: block !important;
   height: auto !important;
   margin-bottom: 8px !important;
@@ -1226,27 +1229,6 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.sl
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 6px !important;
   align-items: stretch !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .player-card-main {
-  display: grid !important;
-  grid-template-rows: auto minmax(0, 1fr) !important;
-  gap: 5px !important;
-  min-width: 0 !important;
-  overflow: visible !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-card-lane-line {
-  min-height: 0 !important;
-  margin: 0 !important;
-  overflow: visible !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .player-info-name-first-card {
-  display: grid !important;
-  align-items: center !important;
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -1264,24 +1246,6 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .player
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .team-under-name {
   line-height: 1.15 !important;
   font-weight: 900 !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-h2h-rows {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  align-content: center !important;
-  gap: 1px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  padding-top: 0 !important;
-  border-top: 0 !important;
-  overflow: hidden !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-h2h-title {
-  grid-column: auto !important;
-  margin: 0 0 1px !important;
-  letter-spacing: 0 !important;
 }
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .point-buttons {
@@ -1370,7 +1334,7 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .round-
   border-bottom: 1px solid var(--panel-border) !important;
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .stage-card {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .past-stage {
   padding: 9px !important;
   background: var(--c-surface2) !important;
 }
@@ -1389,11 +1353,10 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .group-
   border-bottom: 1px solid var(--panel-border) !important;
 }
 
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot {
+html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .final-box .slot {
   min-height: 88px !important;
   padding: 8px 9px !important;
   border: 1px solid var(--panel-border) !important;
-  border-left: 3px solid #e879ad !important;
   background: var(--c-bg) !important;
   box-shadow: none !important;
 }
@@ -1408,10 +1371,6 @@ html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .player
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .team-under-name {
   color: var(--ink-secondary) !important;
   font-size: 10px !important;
-}
-
-html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .slot-h2h-title {
-  color: var(--action-accent-strong) !important;
 }
 
 html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mobile-operator-dock-v147 {
@@ -1686,7 +1645,7 @@ html body.surface-restricted:not(.tv-mode) .section-toolbar button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #9f174d;
+  color: #08765a;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1895,16 +1854,11 @@ html body.surface-operator:not(.tv-mode) :where(
   gap: 8px;
 }
 
-.race-stage-bar,
-.race-stage-bar > div {
+.race-stage-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-}
-
-.race-stage-bar {
-  justify-content: space-between;
   margin-bottom: 8px;
   padding: 6px 0 10px;
   border-bottom: 1px solid #ccd5df;
@@ -1915,14 +1869,10 @@ html body.surface-operator:not(.tv-mode) :where(
   font-size: 12px;
 }
 
-.race-stage-bar .heat-order-button {
-  margin: 0;
-}
-
 .heat-order-dialog,
 .heat-correction {
   box-sizing: border-box;
-  width: min(360px, calc(100% - 32px));
+  width: min(400px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   margin: auto;
   padding: 20px;
@@ -1934,7 +1884,7 @@ html body.surface-operator:not(.tv-mode) :where(
 
 .heat-order-dialog::backdrop,
 .heat-correction::backdrop {
-  background: rgb(15 23 42 / 45%);
+  background: rgb(10 22 42 / 48%);
 }
 
 .heat-order-dialog form {
@@ -1973,14 +1923,6 @@ html body.surface-operator:not(.tv-mode) :where(
 
 .heat-order-actions button {
   min-height: 40px;
-}
-
-html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v227 .group-title {
-  margin-bottom: 6px !important;
-}
-
-html body.surface-operator:not(.tv-mode) .operator-stage-v227 .operator-slot-v227 .slot-inner {
-  border-radius: 8px !important;
 }
 
 html body.surface-operator:not(.tv-mode) :where(

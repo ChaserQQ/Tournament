@@ -1232,15 +1232,6 @@ body {
   }
 }
 
-.current-stage-area {
-  margin-top: 12px;
-}
-
-.current-stage {
-  border-color: rgba(216,77,137,.34);
-  box-shadow: 0 16px 42px rgba(216,77,137,.08), 0 12px 30px rgba(0,0,0,.18);
-}
-
 .history-panel {
   margin-top: 14px;
   border: 1px solid rgba(238,233,223,.08);
@@ -1288,10 +1279,6 @@ body {
 }
 
 @media (max-width: 760px) {
-  .current-stage-area {
-    margin-top: 8px;
-  }
-
   .history-panel {
     margin-top: 9px;
     border-radius: 15px;
@@ -5222,8 +5209,7 @@ body:not(.tv-mode) .prep-card-v116 {
 
 body:not(.tv-mode) .prep-card-v116 .prep-hero-v143 {
   display: grid !important;
-  background: radial-gradient(circle at 100% 0%, rgba(216,77,137,.12), transparent 42%),
-        linear-gradient(180deg, var(--c-bg), #fbfdff) !important;
+  background: var(--operator-surface-soft) !important;
 }
 
 body:not(.tv-mode) .prep-topline-v116 {
@@ -9994,7 +9980,7 @@ html body[class*="surface-"]:not(.surface-tv-live):not(.tv-mode) :is(.app-titleb
   line-height: 1 !important;
 }
 
-html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .slot .team, .slot-metric, .slot-h2h-title) {
+html body.surface-operator:not(.tv-mode) :is(.round-head .meta, .slot .team) {
   font-size: var(--type-meta) !important;
   line-height: var(--type-line-meta) !important;
 }

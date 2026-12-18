@@ -189,7 +189,7 @@
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
-    button,
+    button:not(.operator-slot-v227),
     .upload-button,
     .pill
   ) {
@@ -211,7 +211,7 @@
     transform: none !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button {
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:where(:not(.operator-slot-v227)) {
     display: grid !important;
     align-items: center !important;
     justify-items: center !important;
@@ -236,36 +236,9 @@
     color: var(--operator-mobile-danger) !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227 {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 52px !important;
-    max-height: none !important;
-    padding: 8px 10px !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    background: var(--operator-mobile-surface) !important;
-    color: var(--operator-mobile-text) !important;
-    text-align: left !important;
+  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-slot-v227 {
+    padding: 10px 8px !important;
     white-space: normal !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227.selected {
-    border-color: var(--operator-mobile-accent) !important;
-    background: #fff1f7 !important;
-    box-shadow: inset 4px 0 0 var(--operator-mobile-accent), 0 0 0 1px rgba(192, 38, 101, .18) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 button.operator-slot-v227.selected::after {
-    content: "";
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 8px !important;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--operator-mobile-accent) !important;
   }
 
   html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow,
@@ -427,7 +400,7 @@
     color: #ffffff !important;
     background-origin: border-box !important;
     background-clip: border-box !important;
-    font-size: 10.5px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -449,10 +422,6 @@
     font-size: 11px !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
-    font-size: 10px !important;
-  }
 }
 
 @media (max-width: 760px) {
@@ -460,119 +429,6 @@
     align-items: start !important;
   }
 
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-group-v285 {
-    width: 100% !important;
-    scroll-margin-top: 8px;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 [data-operator-group-state="current"] {
-    border-color: #e9a9c4 !important;
-    background: #fffafd !important;
-    box-shadow: inset 4px 0 0 var(--operator-mobile-accent) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-title-copy-v285 {
-    display: flex !important;
-    align-items: center !important;
-    min-width: 0 !important;
-    gap: 7px !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-title-copy-v285 strong {
-    min-width: 0 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-status-v285 {
-    flex: 0 0 auto !important;
-    display: inline-grid !important;
-    place-items: center !important;
-    min-width: 34px !important;
-    min-height: 22px !important;
-    padding: 0 7px !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: 999px !important;
-    background: var(--operator-mobile-soft) !important;
-    color: var(--operator-mobile-muted) !important;
-    font-size: 10px !important;
-    font-weight: 950 !important;
-    line-height: 1 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where([data-operator-group-state="current"]) .operator-group-status-v285 {
-    border-color: var(--operator-mobile-accent) !important;
-    background: var(--operator-mobile-accent) !important;
-    color: #ffffff !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where([data-operator-group-state="complete"]) .operator-group-status-v285 {
-    border-color: #bbf7d0 !important;
-    background: #f0fdf4 !important;
-    color: #166534 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 {
-    display: block !important;
-    min-height: 48px !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    background: var(--operator-mobile-surface) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285 {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    min-height: 48px !important;
-    margin: 0 !important;
-    padding: 8px 34px 8px 10px !important;
-    border: 0 !important;
-    background: var(--operator-mobile-surface) !important;
-    cursor: pointer !important;
-    list-style: none;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285::-webkit-details-marker {
-    display: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285::after {
-    content: "";
-    position: absolute;
-    right: 13px;
-    top: 50%;
-    width: 8px !important;
-    height: 8px;
-    border-right: 2px solid var(--operator-mobile-muted);
-    border-bottom: 2px solid var(--operator-mobile-muted);
-    transform: translateY(-65%) rotate(45deg);
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285[open] > summary.operator-group-summary-v285 {
-    border-bottom: 1px solid var(--operator-mobile-line) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285[open] > summary.operator-group-summary-v285::after {
-    transform: translateY(-35%) rotate(225deg);
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285 > summary.operator-group-summary-v285:focus-visible {
-    outline: 3px solid var(--operator-mobile-accent) !important;
-    outline-offset: -3px;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-group-body-v285 {
-    padding: 7px !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) details.operator-group-collapsible-v285:not([open]) {
-    height: 48px !important;
-    max-height: 48px !important;
-  }
 }
 
 @media (max-width: 760px) and (forced-colors: active) {

@@ -1582,7 +1582,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function renderHeatOrderButton(roundIndex, stageIndex) {
       const stage = heatOrderStage(roundIndex, stageIndex);
       if (movableHeatPositions(stage).length < 2) return "";
-      return `<button type="button" class="ghost heat-order-button" id="heat-order-${roundIndex}-${stageIndex}" data-stage-id="${escapeAttr(stage.id)}" onclick="openHeatOrder(this,${roundIndex},${stageIndex})">조 순서 변경</button>`;
+      return `<button type="button" class="ghost heat-order-button" id="heat-order-${roundIndex}-${stageIndex}" data-stage-id="${escapeAttr(stage.id)}" onclick="openHeatOrder(this,${roundIndex},${stageIndex})"><span>${raceIcon("order")}조 순서 변경</span></button>`;
     }
 
     function openHeatOrder(button, roundIndex, stageIndex) {
@@ -2703,12 +2703,13 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const raceFirst = state.tournament.status === "running" && activeRound?.stages?.length
         && !state.finalRace && !isRoundCompleteV275(activeRound);
       const roundNavigation = renderOperatorRoundRailV226() + renderOperatorFinalShortcutV245();
-      const currentRound = renderActiveRound(activeRound, activeRoundIndex);
+      const entrants = players.filter(player => !player.isEmptyLane);
+      const currentRound = renderActiveRound(activeRound, activeRoundIndex, entrants);
 
       app.innerHTML = `
         <div class="race-workbench">
           ${renderRaceMasthead()}
-          ${renderRaceStatus(activeRound, players.filter(player => !player.isEmptyLane).length, isMobileOperatorView)}
+          ${renderRaceStatus(activeRound, entrants.length, isMobileOperatorView)}
 
           <div class="race-workspace" data-racing="${Boolean(raceFirst || state.finalRace)}">
             <main class="main-area ui-work-main-v224 operator-main-v227" id="operatorMatchAreaV147">
@@ -2760,20 +2761,41 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `<h3 class="race-setup-heading">${escapeHtml(title)}</h3>`;
     }
 
+    const raceIconPaths = {
+      players: "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Zm4-3a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 4 5v2",
+      history: "M4 20h16M5 16v-5m7 5V4m7 12V8",
+      broadcast: "M3 5h18v13H3zM8 22h8m-4-4v4M10 9l4 2.5-4 2.5z",
+      admin: "M12 3l8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6zM9 12l2 2 4-4",
+      check: "m5 12 5 5L20 7",
+      order: "M7 20V4l-4 4m4-4 4 4m6-4v16l4-4m-4 4-4-4",
+      edit: "m4 15 11-11 5 5L9 20H4zM13 6l5 5",
+      next: "m9 6 6 6-6 6"
+    };
+
+    function raceIcon(name) {
+      return `<svg class="race-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${raceIconPaths[name]}"/></svg>`;
+    }
+
     function renderRaceMasthead() {
       const role = isAdminUser() ? "관리자" : isVenueUser() ? "경기장" : "운영";
       const links = [
-        ["선수", "openDbPage()"], ["기록", "openDashboardPage()"], ["라이브", "openLiveLobbyPage()"]
+        ["선수", "openDbPage()", "players"], ["기록", "openDashboardPage()", "history"], ["라이브", "openLiveLobbyPage()", "broadcast"]
       ];
-      if (isAdminUser()) links.push(["관리", "openAdminPage()"]);
+      if (isAdminUser()) links.push(["관리", "openAdminPage()", "admin"]);
       return `<header class="race-masthead">
         <div class="race-identity">
-          <div class="race-event-line"><span class="race-state">${escapeHtml(statusLabel(state.tournament.status))}</span><span>${escapeHtml(matchModeLabel())} · ${state.settings.laneCount}레인</span></div>
-          <h1 data-tournament-field="name" data-empty="대회 준비">${escapeHtml(state.tournament.name || "대회 준비")}</h1>
-          <div class="race-location"><span data-tournament-field="venue" data-empty="경기장 미입력">${escapeHtml(state.tournament.venue || currentVenueName() || "경기장 미입력")}</span> · <span data-tournament-field="raceClass">${escapeHtml(normalizeRaceClassName(state.tournament.raceClass || "오픈"))}</span></div>
+          <svg class="race-mark" aria-hidden="true" viewBox="0 0 40 40" fill="currentColor">
+            <path d="M1 32 12 8h6L7 32zm10 0L22 8h6L17 32z"/>
+            <path d="M21 32 32 8h7L28 32z" opacity=".48"/>
+          </svg>
+          <div class="race-event-line">
+            <h1 data-tournament-field="name" data-empty="대회 준비">${escapeHtml(state.tournament.name || "대회 준비")}</h1>
+            <div class="race-location"><span data-tournament-field="venue" data-empty="경기장 미입력">${escapeHtml(state.tournament.venue || currentVenueName() || "경기장 미입력")}</span> · <span data-tournament-field="raceClass">${escapeHtml(normalizeRaceClassName(state.tournament.raceClass || "오픈"))}</span> · ${escapeHtml(matchModeLabel())} ${state.settings.laneCount}레인</div>
+          </div>
+          <span class="race-state" data-running="${state.tournament.status === "running"}">${escapeHtml(statusLabel(state.tournament.status))}</span>
         </div>
         <div class="race-utilities">
-          <nav class="race-routes" aria-label="다른 화면 이동">${links.map(([label, action]) => `<button type="button" onclick="${action}">${label}</button>`).join("")}</nav>
+          <nav class="race-routes" aria-label="다른 화면 이동">${links.map(([label, action, icon]) => `<button type="button" onclick="${action}"><span>${raceIcon(icon)}${label}</span></button>`).join("")}</nav>
           <div class="race-session"><button type="button" onclick="scrollOperatorSectionV147('operatorSetupAreaV214')">설정</button><button type="button" onclick="scrollOperatorSectionV147('operatorOpsAreaV183')">기타</button><span title="${escapeAttr(currentAuthUser?.email || role)}">${escapeHtml(role)}</span>
             <button type="button" onclick="openPrintView()">출력</button><button type="button" onclick="logoutUser()">로그아웃</button>
           </div>
@@ -2787,10 +2809,13 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const progress = getOperatorStageProgressV225(stage, Boolean(final));
       const stageName = final ? final.name || "최종 결승" : stage ? `${round.title} · ${stage.name}` : `${round?.title || "라운드"} 준비`;
       const status = stage ? `${progress.done}/${progress.total}조 입력` : "대진 생성 전";
+      const onAir = stage && !final && state.broadcast.mode === "stage"
+        && state.broadcast.roundIndex === activeRoundIndex && state.broadcast.stageIndex === round.stages.length - 1;
+      const sameTeam = Number(stage?.meta?.sameTeam || 0);
       return `<section class="race-status" aria-label="운영 현황">
         <div class="race-status-line">
-          <div><h2>${escapeHtml(stageName)}</h2>
-          <p>참가 ${participantCount}명 · 라운드 확정 ${roundCompleteCountV275()}/${state.qualifierRounds.length}</p></div>
+          <div><div class="race-stage-title"><h2>${escapeHtml(stageName)}</h2>${onAir ? '<span class="race-on-air">TV 송출중</span>' : ''}</div>
+          <p>참가 ${participantCount}명 · 라운드 확정 ${roundCompleteCountV275()}/${state.qualifierRounds.length}${sameTeam > 0 ? ` · 같은 팀 ${sameTeam}조` : ""}</p></div>
           <div class="race-progress"><strong>${escapeHtml(status)}</strong>${stage && progress.total ? `<progress aria-label="조 결과 입력" value="${progress.done}" max="${progress.total}"></progress>` : ""}</div>
         </div>
         ${renderOperatorControlConsoleV226(round, activeRoundIndex, mobile)}
@@ -2861,7 +2886,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         else if (isCrowMode() && isManualLaneStage(stage)) label = "순위대로 선택";
         else label = "진출자 선택";
       }
-      return `${title}<span class="badge">${label}</span>`;
+      return `${title}<span class="heat-instruction">${label}</span>`;
     }
 
     function requiredHeatSelections(stage, mode, final, activePlayers = getActiveGroupPlayersV280) {
@@ -2897,7 +2922,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         if (canConfirmNoFinalist) {
           secondaryActions.push({ label: "진출자 없음", onClick: `confirmNoFinalistV275(${roundIndex})`, className: "danger" });
         }
-      } else {
+      } else if (state.tournament.status !== "draft") {
         secondaryActions.push({ label: "선수 명단", onClick: "openDbPage()", className: "ghost" });
         secondaryActions.push({ label: "설정 열기", onClick: "scrollOperatorSectionV147('operatorSetupAreaV214')", className: "ghost" });
       }
@@ -3077,8 +3102,16 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
 
     function renderOperatorMobileDockV226(round, roundIndex) {
       const primary = getOperatorPrimaryActionV224(round, roundIndex);
+      const shortLabel = {
+        [`${round?.title} 시작`]: "라운드 시작",
+        "다음 경기 진행": "다음 경기",
+        "최종 결승 진행": "최종 결승",
+        "최종 준결 생성": "준결 생성",
+        "진출자 없음 확정": "진출자 없음",
+        "트리타기 시작": "트리 시작"
+      }[primary.label] || primary.label;
       return `<nav class="mobile-operator-dock-v147 operator-mobile-dock-v224 operator-mobile-dock-v226 operator-mobile-dock-v233" aria-label="모바일 운영 빠른 이동">
-        <button type="button" class="${escapeAttr(primary.className)}" onclick="${escapeAttr(primary.onClick)}">${escapeHtml(primary.label)}</button>
+        <button type="button" class="${escapeAttr(primary.className)}" onclick="${escapeAttr(primary.onClick)}" aria-label="${escapeAttr(primary.label)}">${escapeHtml(shortLabel)}</button>
         <button type="button" class="operator-mobile-section-button-v233" onclick="scrollOperatorSectionV147('operatorCurrentRoundV147')">경기</button>
         <button type="button" class="operator-mobile-section-button-v233" onclick="scrollOperatorSectionV147('operatorSetupAreaV214')">설정</button>
         <button type="button" class="operator-mobile-section-button-v233" onclick="scrollOperatorSectionV147('operatorOpsAreaV183')">기타</button>
@@ -3211,7 +3244,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         for (const el of app.querySelectorAll("[data-metric-group][data-metric-player]")) {
           const group = byId.get(el.dataset.metricGroup);
           const player = group?.slots?.find(slot => slot && String(slot.id) === el.dataset.metricPlayer);
-          if (player) el.outerHTML = renderPlayerMatchMetrics(player, group);
+          if (player) el.outerHTML = renderPlayerMatchMetrics(player, group, el.classList.contains("race-record"));
         }
         if (state.tournament?.status === "running") queueFirebaseSave();
       }).catch(() => {
@@ -3315,7 +3348,19 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
 
-    function renderActiveRound(round, roundIndex) {
+    function renderDraftRoster(entrants) {
+      return `<section class="round-card operator-current-task-v227" id="operatorCurrentRoundV147">
+        <div class="heat-heading"><h3>참가 명단</h3>
+          <button type="button" onclick="openDbPage()">${entrants.length ? "명단 편집" : "선수 선택"}</button>
+        </div>
+        ${entrants.length ? `<ol class="draft-roster" aria-label="대회 참가자" tabindex="0">${entrants.map(player =>
+          `<li><strong>${escapeHtml(player.name)}</strong><span>${escapeHtml(player.team || "—")}</span></li>`
+        ).join("")}</ol>` : '<p class="draft-hint">선수 명단에서 이번 대회에 출전할 선수를 선택하세요.</p>'}
+      </section>`;
+    }
+
+    function renderActiveRound(round, roundIndex, entrants) {
+      if (state.tournament.status === "draft" && !round.stages.length) return renderDraftRoster(entrants);
       const currentStageIndex = round.stages.length ? round.stages.length - 1 : -1;
       const currentStage = currentStageIndex >= 0 ? round.stages[currentStageIndex] : null;
       const pastStages = currentStageIndex > 0 ? round.stages.slice(0, currentStageIndex) : [];
@@ -3329,7 +3374,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
                 ${round.finalist ? `<span class="round-badge finalist-badge">${escapeHtml(round.finalist.name)}</span>` : ``}
               </div>
               <div class="meta">
-                경기 순서 : ${round.stagePlan.length ? round.stagePlan.join(" → ") : makeStagePlan(Math.max(2, parseParticipants().length), state.settings.laneCount).join(" → ")}
+                경기 순서 : ${round.stagePlan.length ? round.stagePlan.join(" → ") : makeStagePlan(Math.max(2, entrants.length), state.settings.laneCount).join(" → ")}
               </div>
             </div>
           </div>` : ""}
@@ -3415,8 +3460,8 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       if (index < 0 || !groupHasResult(group, stage, undefined, required)) return "";
       const text = `${group.name} · ${heatResultText(group, stage)}`;
       return `<div class="recent-heat">
-        <span role="status" title="${escapeAttr(text)}">${escapeHtml(text)}</span>
-        <button type="button" data-app-action="correct-heat" data-correct-heat="${index}" data-round="${roundIndex}" data-stage="${stageIndex}" aria-label="${escapeAttr(group.name)} 결과 정정">결과 정정</button>
+        <span role="status" title="${escapeAttr(text)}">${raceIcon("check")}<span>${escapeHtml(text)}</span></span>
+        <button type="button" data-app-action="correct-heat" data-correct-heat="${index}" data-round="${roundIndex}" data-stage="${stageIndex}" aria-label="${escapeAttr(group.name)} 결과 정정"><span>${raceIcon("edit")}결과 정정</span></button>
       </div>`;
     }
 
@@ -3431,7 +3476,10 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
           return `<div role="group" aria-label="${escapeAttr(label)}"><strong>${escapeHtml(label)}</strong><div class="correction-scores">${choices}</div></div>`;
         }
         const current = samePlayerIdV280(selected[0].id, player.id);
-        return `<button type="button" data-position="${position}" ${current ? "disabled" : ""}><span>${escapeHtml(label)}</span><b>${current ? "현재 선택" : "변경"}</b></button>`;
+        return `<button type="button" data-position="${position}" ${current ? "disabled" : ""}>
+          <small>${escapeHtml(player.lane)}레인</small><span>${escapeHtml(player.name)}</span>
+          <b>${current ? "현재 선택" : "변경"}</b>
+        </button>`;
       }).join("");
     }
 
@@ -3468,7 +3516,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       dialog.className = "heat-correction";
       dialog.setAttribute("aria-labelledby", "correction-title");
       dialog.innerHTML = `<h2 id="correction-title">${escapeHtml(group.name)} 결과 정정</h2>
-        <p>${points ? "바꿀 점수를 누르면 바로 반영됩니다." : "새 선수를 누르면 현재 선택이 교체됩니다."}</p>
+        <p>${points ? "바꿀 점수를 누르면 바로 반영됩니다." : "선수 이름을 누르면 결과가 바로 바뀝니다."}</p>
         <div class="correction-options">${renderCorrectionOptions(stage, group, players, selected)}</div>
         <p role="alert" hidden></p>
         <button type="button" class="ghost" autofocus>취소</button>`;
@@ -3526,19 +3574,19 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const stageKey = [state.tournament.liveId || "", roundIndex, stageIndex, stage.id || ""];
       const renderHeat = entry => {
         const { group, originalIndex, stateName, collapsible } = entry;
-        const className = `group operator-group-v227 operator-group-v285${collapsible ? " operator-group-collapsible-v285" : ""}${isManualLaneStage(stage) ? " round-final-manual-lane-group" : ""}`;
+        const className = `operator-group-v227 operator-group-v285${collapsible ? " operator-group-collapsible-v285" : ""}${isManualLaneStage(stage) ? " round-final-manual-lane-group" : ""}`;
         const key = escapeAttr(JSON.stringify([...stageKey, group.id]));
         const attributes = `data-heat-key="${key}" data-operator-group-state="${stateName}" data-operator-group-index="${originalIndex}"`;
         const title = renderHeatTitle(group, stage, isPast ? "" : stateName);
-        if (collapsible) return `<details class="${className}" ${attributes} ontoggle="loadScheduledHeat(this)"><summary class="group-title operator-group-summary-v285">${title}</summary><div class="operator-group-body-v285"></div></details>`;
-        return `<article class="${className}" ${attributes}><div class="group-title">${title}</div>${renderHeatLanes(group, stage, roundIndex, stageIndex)}</article>`;
+        if (collapsible) return `<details class="${className}" ${attributes} ontoggle="loadScheduledHeat(this)"><summary class="operator-group-summary-v285">${title}</summary><div class="operator-group-body-v285"></div></details>`;
+        return `<article class="${className}" ${attributes}><div class="heat-heading">${title}</div>${renderHeatLanes(group, stage, roundIndex, stageIndex)}</article>`;
       };
       if (isPast) return `<div class="groups operator-groups-v227">${entries.map(renderHeat).join("")}</div>`;
       const current = entries.find(entry => entry.stateName === "current");
       const schedule = entries.filter(entry => entry !== current);
       return `${renderRecentHeat(stage, roundIndex, stageIndex)}<div class="heat-desk">
         ${current ? `<section class="heat-input" aria-label="현재 조 결과 입력">${renderHeat(current)}</section>` : ""}
-        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><h4>경기 순서</h4>${schedule.map(renderHeat).join("")}</section>` : ""}
+        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><div class="schedule-heading"><h4>경기 순서</h4>${renderHeatOrderButton(roundIndex, stageIndex)}</div>${schedule.map(renderHeat).join("")}</section>` : ""}
       </div>`;
     }
 
@@ -3567,9 +3615,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function renderStage(stage, roundIndex, stageIndex, isPast = false) {
       if (stage.type === "points") return renderPointStage(stage, roundIndex, stageIndex, isPast);
 
-      const isBroadcast = state.broadcast.mode === "stage" && state.broadcast.roundIndex === roundIndex && state.broadcast.stageIndex === stageIndex;
       const hidePointFinalHeaderV239 = isPointFinalDecisionStage(stage);
-      const sameTeamMeta = Number(stage.meta?.sameTeam || 0);
       const stageGuide = stage.type === "pointTieBreak"
         ? `<div class="point-tree-guide-v150">동점 선수만 낮은 순위부터 선택하세요.</div>`
         : stage.type === "pointLadder"
@@ -3581,14 +3627,8 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
             : "";
       return `
         <section class="stage-card operator-stage-v227 ${hidePointFinalHeaderV239 ? "point-final-stage-v239" : ""} ${isPast ? "past-stage" : "current-stage"}">
-          ${hidePointFinalHeaderV239 ? "" : `<div class="race-stage-bar">
-            <div><h3>${escapeHtml(stage.name)}</h3>${isBroadcast ? '<span class="race-on-air">TV 송출중</span>' : ''}
-              <small>${stage.groups.length}개 조${sameTeamMeta > 0 ? ` · 같은 팀 ${sameTeamMeta}조` : ""}</small></div>
-            ${isPast ? "" : renderHeatOrderButton(roundIndex, stageIndex)}
-          </div>`}
-
+          ${isPast && !hidePointFinalHeaderV239 ? `<div class="race-stage-bar"><h3>${escapeHtml(stage.name)}</h3><small>${stage.groups.length}개 조</small></div>` : ""}
           ${String(stage.type || "").startsWith("ggp") ? `<p class="hint">조별 최대 ${ggpAdvanceLimit(stage.type)}명을 순위대로 선택하고 결과를 확정하세요. 전원 이탈은 선택 없이 확정합니다.</p>` : stageGuide}
-          ${hidePointFinalHeaderV239 && !isPast ? renderHeatOrderButton(roundIndex, stageIndex) : ""}
           ${renderHeatDesk(stage, roundIndex, stageIndex, isPast)}
         </section>
       `;
@@ -3598,7 +3638,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function renderPointStage(stage, roundIndex, stageIndex, isPast = false) {
       return `
         <section class="stage-card point-stage point-stage-trim-v247 operator-stage-v227 ${isPast ? "past-stage" : "current-stage"}">
-          ${isPast ? "" : renderHeatOrderButton(roundIndex, stageIndex)}
           ${renderHeatDesk(stage, roundIndex, stageIndex, isPast)}
         </section>
       `;
@@ -3609,7 +3648,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         return `
           <div class="slot operator-slot-v227 empty-lane point-slot">
             <div class="slot-inner slot-inner-name-first">
-              ${renderPlayerCardMain(player, group)}
+              ${renderRaceEntry(player, group)}
             </div>
           </div>
         `;
@@ -3619,7 +3658,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `
         <div class="slot operator-slot-v227 point-slot">
           <div class="slot-inner slot-inner-name-first">
-            ${renderPlayerCardMain(player, group)}
+            ${renderRaceEntry(player, group)}
           </div>
           <div class="point-buttons" id="${escapeAttr(pointControlId(roundIndex, stageIndex, group.id, player.id))}" data-group-id="${escapeAttr(group.id)}" data-player-id="${escapeAttr(player.id)}" role="group" aria-label="${escapeAttr(player.name)} 점수">
             ${stage.pointOptions.map(score => {
@@ -3680,15 +3719,36 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return player.team ? `<div class="team team-under-name">${escapeHtml(player.team)}</div>` : "";
     }
 
-    function renderPlayerMatchMetrics(player, group) {
+    function renderPlayerMatchMetrics(player, group, operator = false) {
       const played = getRecentHeadToHeadStats(player, group).filter(item => item.matches > 0);
       const h2hCount = Math.max(1, played.length);
       const h2hRows = played.map(item => {
         const label = `${item.name} ${item.wins}승${item.losses}패`;
+        if (operator) return `<span class="race-record-line" title="${escapeAttr(label)}"><span>${escapeHtml(item.name)}</span> ${escapeHtml(item.wins)}승${escapeHtml(item.losses)}패</span>`;
         return `<span class="slot-metric h2h" title="${escapeAttr(label)}">${escapeHtml(label)}</span>`;
       }).join("");
       const binding = usePublishedMetrics ? "" : ` data-metric-group="${escapeAttr(group.id)}" data-metric-player="${escapeAttr(player.id)}"`;
+      if (operator) {
+        const rate = getDisplayLaneWinRate(player.lane, player);
+        const laneRate = rate && rate !== "-" ? `<small>오늘 레인 승률 ${escapeHtml(rate)}</small>` : "";
+        return `<span class="race-record"${binding}>${laneRate}${h2hRows ? `<small>최근 3개월 전적</small>${h2hRows}` : "상대 전적 없음"}</span>`;
+      }
       return `<div class="slot-metrics slot-metrics-inline slot-h2h-rows"${binding} title="최근 3개월 전적" style="--h2h-row-count:${h2hCount}"><div class="slot-h2h-title">최근 3개월 전적</div>${h2hRows || `<span class="slot-metric h2h h2h-empty">상대전적 없음</span>`}</div>`;
+    }
+
+    // The operator reads a lane as one row. The public viewer uses its own cards.
+    function renderRaceEntry(player, group, selected = null) {
+      const empty = player.isEmptyLane;
+      return `<span class="race-entry">
+        <span class="race-lane"><b>${escapeHtml(player.lane)}</b><small>LANE</small></span>
+        <span class="race-lineup">
+          <span class="race-driver"><strong>${empty ? "빈 레인" : escapeHtml(player.name)}</strong>
+            ${!empty && player.team ? `<small>${escapeHtml(player.team)}</small>` : ""}
+          </span>
+          ${empty ? "" : renderPlayerMatchMetrics(player, group, true)}
+        </span>
+        ${selected !== null ? `<span class="race-pick">${raceIcon(selected ? "check" : "next")}</span>` : ""}
+      </span>`;
     }
 
     function renderPlayerCardMain(player, group) {
@@ -3775,7 +3835,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         return `
           <div class="slot operator-slot-v227 empty-lane">
             <div class="slot-inner slot-inner-name-first">
-              ${renderPlayerCardMain(player, group)}
+              ${renderRaceEntry(player, group)}
             </div>
           </div>
         `;
@@ -3804,7 +3864,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         return `
           <div class="slot operator-slot-v227 ${selected ? "selected" : ""} round-final-manual-slot">
             <div class="slot-inner final-slot-actions round-final-slot-actions">
-              ${renderPlayerCardMain(player, group)}
+              ${renderRaceEntry(player, group)}
               <div class="final-card-actions round-final-card-actions">
                 <button class="${selected ? "primary" : "ghost"}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">${selected ? (isGgpMode() ? `${group.advanceIds.indexOf(player.id) + 1}위 해제` : "선택 해제") : (isCrowMode() || isGgpMode()) ? "순위 선택" : "진출 선택"}</button>
                 ${renderStageLaneTools(stage, group, player, roundIndex, stageIndex)}
@@ -3818,7 +3878,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `
         <button class="slot operator-slot-v227 ${selected ? "selected" : ""}" aria-label="${escapeAttr(choiceLabel)}" aria-pressed="${selected}" data-race-choice="${escapeAttr(JSON.stringify([roundIndex, stageIndex, group.id, player.id]))}" onclick="toggleAdvance(${roundIndex}, ${stageIndex}, '${escapeAttr(group.id)}', '${escapeAttr(player.id)}')">
           <div class="slot-inner slot-inner-name-first">
-            ${renderPlayerCardMain(player, group)}
+            ${renderRaceEntry(player, group, selected)}
           </div>
         </button>
       `;
@@ -4554,16 +4614,15 @@ function currentActorLabel() {
 
     try { window.pruneActionLogsForTournament = pruneActionLogsForTournament; } catch (error) {}
 
-function renderTournamentStatusPanel() {
+    function renderTournamentStatusPanel() {
       ensureStateDefaults();
       const status = state.tournament.status || "draft";
+      if (status === "draft") return "";
       const finalResultReady = isTournamentFinalResultReady();
       const finishRequirement = getTournamentFinishRequirementText();
       const statusText = statusLabel(status);
       const finishSyncPending = Boolean(state.tournament.finishSyncPending);
-      const actionButtons = status === "draft"
-        ? `<button class="primary prep-main-action-v116" onclick="startTournament()">대회 시작</button>`
-        : status === "running"
+      const actionButtons = status === "running"
           ? (finalResultReady
             ? `<button class="primary prep-main-action-v116" onclick="finishTournament()">대회 종료</button>`
             : `<span class="tournament-finish-wait-v142 prep-sub-action-v116">${escapeHtml(finishRequirement)}</span>`)
@@ -8529,7 +8588,7 @@ function normalizePlayerForFinal(player, extra = {}) {
           return `
             <div class="slot empty-lane">
               <div class="slot-inner slot-inner-name-first">
-                ${renderPlayerCardMain(player, group)}
+                ${renderRaceEntry(player, group)}
               </div>
             </div>
           `;
@@ -8538,7 +8597,7 @@ function normalizePlayerForFinal(player, extra = {}) {
         return `
           <div class="slot ${selected ? "selected" : ""}">
             <div class="slot-inner final-slot-actions">
-              ${renderPlayerCardMain(player, group)}
+              ${renderRaceEntry(player, group)}
               <div class="final-card-actions">
                 <button class="${selected ? "primary" : "ghost"}" data-race-choice="${escapeAttr(JSON.stringify(["final", group.id, player.id]))}" aria-pressed="${selected}" onclick="toggleFinalWinner('${escapeAttr(player.id)}','${escapeAttr(group.id)}')">${selected ? "선택 해제" : ["crowSemi", "ggpSemiFinal"].includes(finalRaceType) ? "결승 진출" : "우승 선택"}</button>
                 ${isGgpMode() && finalRaceType === "ggpSemiFinal" ? "" : renderFinalLaneTools(group, player)}

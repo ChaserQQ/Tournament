@@ -370,15 +370,15 @@ async function assertNoUiBreakage(page, label, failures) {
       .slice(0, 8);
     const operatorFoldPanels = document.querySelectorAll("details.operator-page").length;
     const operatorStaticPanels = document.querySelectorAll(".operator-static-panel-v236").length;
-    const operatorMobileSlots = [...document.querySelectorAll(".stage-card .slot:not(.empty-lane)")]
+    const operatorMobileSlots = [...document.querySelectorAll(".stage-card .slot:not(.empty-lane):has(.race-entry)")]
       .filter(visible)
       .slice(0, 10)
       .map(slot => {
         const slotRect = slot.getBoundingClientRect();
-        const info = slot.querySelector(".player-info-name-first-card");
-        const identity = slot.querySelector(".player-identity-block");
-        const h2h = slot.querySelector(".slot-h2h-rows");
-        const lane = slot.querySelector(".slot-card-lane-line");
+        const info = slot.querySelector(".race-lineup");
+        const identity = slot.querySelector(".race-driver");
+        const h2h = slot.querySelector(".race-record");
+        const lane = slot.querySelector(".race-lane");
         const infoStyle = info ? getComputedStyle(info) : null;
         const identityRect = identity ? identity.getBoundingClientRect() : null;
         const h2hRect = h2h ? h2h.getBoundingClientRect() : null;
@@ -1223,6 +1223,29 @@ async function runViewport(browser, meta, viewport) {
   }
 
   logs.push({ step: "operator-load", info: await assertNoUiBreakage(page, "operator-load", failures) });
+
+  const draftLayout = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const heading = document.querySelector("#operatorCurrentRoundV147 .heat-heading h3");
+    const editor = heading?.parentElement.querySelector("button");
+    const actions = [...document.querySelectorAll("button[onclick='startTournament()']")].filter(node => node.getClientRects().length);
+    const luminance = color => {
+      const [r, g, b] = color.match(/[0-9.]+/g).map(value => Number(value) / 255)
+        .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+      return .2126 * r + .7152 * g + .0722 * b;
+    };
+    const ink = heading && luminance(getComputedStyle(heading).color);
+    const surface = heading && luminance(getComputedStyle(heading.parentElement).backgroundColor);
+    const contrast = (Math.max(ink, surface) + .05) / (Math.min(ink, surface) + .05);
+    return {
+      titleVisible: Boolean(heading && heading.offsetHeight > 0 && heading.offsetHeight <= 32 && contrast >= 4.5),
+      canEdit: Boolean(editor && editor.getBoundingClientRect().left > heading.getBoundingClientRect().right),
+      starts: actions.length
+    };
+  });
+  if (!draftLayout.titleVisible || !draftLayout.canEdit || draftLayout.starts !== 1) {
+    failures.push("draft roster heading, edit or start action unavailable " + JSON.stringify(draftLayout));
+  }
 
   await checkOperatorLeases(page, logs, failures);
 
@@ -2286,7 +2309,7 @@ async function runViewport(browser, meta, viewport) {
     return { advanceIds: [...(group?.advanceIds || [])] };
   });
   const advanceChoice = page.locator("button[onclick*='qa-advance-a']").first();
-  const selectedName = (await advanceChoice.locator(".player-name-fit").innerText()).trim();
+  const selectedName = (await advanceChoice.locator(".race-driver strong").innerText()).trim();
   await advanceChoice.click();
   await page.waitForTimeout(500);
   const completedHeat = page.locator('.current-stage details[data-operator-group-index="0"]');

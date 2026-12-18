@@ -10,7 +10,7 @@ const styles = require("./style-sources.cjs");
 const root = path.join(__dirname, "..");
 const git = args => execFileSync("git", args, { cwd: root, maxBuffer: 16 * 1024 * 1024 });
 function normalized(file, bytes) {
-  return /\.(html|js|css)$/.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n")) : bytes;
+  return /\.(html|js|css|txt)$/.test(file) ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n")) : bytes;
 }
 
 async function main() {

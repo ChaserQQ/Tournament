@@ -14,7 +14,7 @@ const scripts = [
   ["src/app.js", "app"]
 ];
 const assets = [
-  "index.html", "og-image.png",
+  "index.html", "og-image.png", "src/fonts/race-console-kr.woff2", "src/fonts/OFL.txt",
   ...scripts.map(([file]) => file),
   ...require("./style-sources.cjs").map(([file]) => file)
 ];
