@@ -16,7 +16,9 @@
 - `src/core/live-metrics.js`는 경기 기록의 승패·상대 식별·레인 승률을 계산한다. 앱은 기록을 읽고 캐시한 뒤 공개 ID로 집계값을 송출한다.
 - Firebase Hosting과 GitHub Pages는 `tools/build-hosting.cjs`가 만든 동일한 공개 파일 목록을 게시한다. 이전 주소에 기기 저장본이 있는 운영자는 해당 주소에서 경기를 마칠 수 있다.
 
-- src/app.js: 대회 상태, 경기 진행, Firebase 동기화, 화면 렌더링
+- `src/app.js`에서 대회 상태, 경기 진행, Firebase 동기화와 화면 전환을 관리한다.
+- `src/workspace.js`에서 로그인과 대회 준비, 운영 상단과 도구를 그린다. `src/operator-views.js`는 같은 경기 상태로 집중 모드와 대진 관리를 표시한다.
+- `src/reports.js`에서 검색 조건과 집계 결과를 표시한다. 분류를 선택하면 보이는 통계만 바뀌고, 검색 중에는 입력 필드와 커서 위치가 유지된다.
 - src/core/build.js: 릴리스와 공개 자산 버전의 기준
 - `src/styles/`의 공통·화면별 CSS는 `tools/style-sources.cjs` 순서로 로드한다. 수정할 파일은 [UI 설계 기준](UI_REDESIGN_BRIEF.md#stylesheet-ownership)에서 확인한다.
 - database.rules.json: RTDB 쓰기와 공개 읽기 규칙

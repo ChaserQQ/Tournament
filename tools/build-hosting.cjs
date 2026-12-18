@@ -11,6 +11,8 @@ const scripts = [
   ["src/core/race-rules.js", "core"],
   ["src/core/local-recovery.js", "core"],
   ["src/core/live-metrics.js", "metrics"],
+  ["src/workspace.js", "app"],
+  ["src/reports.js", "app"],
   ["src/operator-views.js", "app"],
   ["src/app.js", "app"]
 ];

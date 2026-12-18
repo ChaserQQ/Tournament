@@ -1,441 +1,92 @@
-/* Operator navigation, inputs and responsive bracket layout. */
-
-@media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) {
-    --operator-mobile-bg: #f6f8fb;
-    --operator-mobile-surface: var(--c-bg);
-    --operator-mobile-soft: #f8fafc;
-    --operator-mobile-line: var(--panel-border);
-    --operator-mobile-text: #0f172a;
-    --operator-mobile-muted: var(--ink-secondary);
-    --operator-mobile-accent: var(--action-accent);
-    --operator-mobile-danger: var(--status-danger);
-    --operator-mobile-danger-bg: #fff1f2;
-    --operator-mobile-radius: var(--radius-8);
-    --operator-mobile-gap: var(--space-8);
-    --operator-mobile-pad: var(--space-8);
-    --operator-mobile-button: 40px;
-    --operator-mobile-field: 44px;
-    --operator-mobile-dock: 58px;
-    margin: 0 !important;
-    background: var(--operator-mobile-bg) !important;
-    color: var(--operator-mobile-text) !important;
+/* Compact operator layout, with a persistent four-action dock. */
+@media (max-width:760px), (pointer:coarse) and (max-width:1024px) {
+  html[data-ui-surface=operator] { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .race-workbench { width: calc(100% - 16px); gap: 8px; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .race-masthead { display: grid; grid-template-columns: 1fr; gap: 9px; padding: 14px 0 0; }
+  .race-identity { gap: 12px; padding-inline: 3px; }
+  .race-event-line { flex: 1; padding-left: 11px; }
+  .race-masthead h1 { font-size: 18px; }
+  .race-location { font-size: 12px; margin-top: 2px; }
+  .race-utilities { display: block; justify-items: stretch; width: 100%; }
+  .race-routes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid #ffffff26; gap: 0; }
+  .race-routes button { padding-inline: 0; height: 42px; }
+  .race-routes button span { gap: 5px; }
+  .race-status { gap: 7px; padding: 12px; }
+  .race-status-line h2 { font-size: 17px; }
+  .race-status-line p,.race-on-air,.race-progress,.heat-size-label { font-size: 12px; }
+  .race-stage-title { gap: 6px; }
+  .race-progress progress { width: 73px; }
+  .race-actions { gap: 6px; }
+  .race-actions > button { flex: 1; }
+  .heat-size { flex: 1 1 auto; justify-content: space-between; }
+  .heat-size-options button { padding-inline: 8px; }
+  .race-workspace,.race-workspace[data-draft=true],.heat-desk,[data-racing=true] .operator-side-v227 { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  [data-draft=true] .operator-side-v227 { display: contents; }
+  [data-draft=true] .operator-main-v227 { position: static; }
+  [data-draft=true] .operator-setup-panel-v227 { grid-row: 1; }
+  .operator-side-v227,.operator-task-stack-v227 { gap: 8px; }
+  .operator-round-tab-v226 { padding: 6px 2px; font-size: 13px; }
+  .operator-round-tab-v226 small { display: none; }
+  .ui-panel-head-v224,.operator-current-task-v227 > .heat-heading { min-height: 49px; font-size: 17px; padding: 8px 14px; }
+  .ui-panel-kicker-v224 { font-size: 19px; margin-right: 8px; }
+  .operator-current-task-v227 > .heat-heading h3 { font-size: 17px; }
+  .operator-page-body > section { padding-block: 16px; }
+  .operator-page-body label,.operator-config-group-v227 > .form-grid p { font-size: 13px; }
+  .operator-page-body .form-grid { gap: 8px; }
+  .prep-form-v115 { gap: 9px; grid-template-columns: minmax(0,1fr) minmax(118px,40%); }
+  .prep-form-v115 .form-grid { display: contents; }
+  .prep-form-v115 .form-grid > :first-child { grid-column: 1 / -1; }
+  .operator-config-group-v227 { gap: 5px; }
+  .match-mode-grid-v140 { grid-template-columns: repeat(2,1fr); }
+  .ggp-seed-row { grid-template-columns: 1fr 48px 48px 42px; gap: 4px; }
+  .ggp-seed-row button,.ggp-seed-row select { padding-inline: 3px; }
+  .draft-hint { padding-block: 24px 94px; }
+  .draft-hint strong { font-size: 18px; }
+  .draft-hint .circuit { height: 138px; }
+  .draft-roster { max-height: 315px; }
+  .operator-group-v285 > .heat-heading { gap: 12px; padding: 11px 13px; min-height: 76px; }
+  .operator-group-v285 .heat-heading strong { font-size: 22px; }
+  .heat-heading strong b { font-size: 46px; }
+  .heat-instruction { padding-left: 12px; font-size: 16px; }
+  .heat-instruction small { font-size: 12px; }
+  .current-stage,.final-box,.operator-current-ready-head-v227,.operator-current-empty-v227 { padding: 9px; }
+  .heat-schedule { max-height: 320px; }
+  .schedule-heading { min-height: 46px; }
+  .schedule-heading h4 { font-size: 16px; }
+  .operator-group-summary-v285 { min-height: 48px; }
+  .slot { padding: 11px 8px; }
+  .operator-slot-v227 { min-height: 84px; }
+  .race-pick span,.recent-heat button svg { display: none; }
+  .race-pick { padding: 0; background: none; }
+  .race-entry { grid-template-columns: 39px 1fr auto; gap: 8px; }
+  .race-lineup { gap: 6px; }
+  .race-lane { height: 42px; }
+  .race-lane b { font-size: 28px; }
+  .race-driver strong { font-size: 20px; }
+  .race-driver small,.race-record,.race-record small { font-size: 12px; }
+  .recent-heat { padding: 5px 6px; margin-bottom: 8px; gap: 5px; }
+  .recent-heat [role=status] { gap: 5px; }
+  .recent-heat button { padding-inline: 6px; }
+  .final-box .groups { grid-template-columns: minmax(0,1fr); }
+  .operator-mobile-dock-v233 {
+    position: fixed; z-index: 15; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px;
+    border: 1px solid #cdd5da; border-radius: 8px; padding: 8px;
+    background: white; box-shadow: 0 3px 22px #13213124;
   }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *::before,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) *::after {
-    box-sizing: border-box;
-    letter-spacing: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
-    .operator-task-stack-v227,
-    .operator-round-rail-v226,
-    .operator-final-shortcut-v245,
-    .operator-current-task-v227,
-    .operator-final-area-v227,
-    .operator-side-v227,
-    .operator-static-panel-v236,
-    .operator-side-panel-v227
-  ) {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
-    .operator-round-rail-v226,
-    .operator-current-task-v227,
-    .operator-static-panel-v236,
-    .operator-side-panel-v227,
-    .operator-mobile-dock-v233,
-    .operator-unified-section-v230,
-    .operator-page-body-v227 > .emergency-adjust-card-v99.card
-  ) {
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: var(--operator-mobile-radius) !important;
-    background: var(--operator-mobile-surface) !important;
-    box-shadow: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is( .operator-feedback-v228) {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-main-v227, .operator-side-v227) {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-task-stack-v227, .operator-side-v227) {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: var(--operator-mobile-gap) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-rail-v226 {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: var(--operator-mobile-gap) !important;
-    padding: var(--operator-mobile-pad) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 {
-    min-width: 0 !important;
-    min-height: var(--operator-mobile-button) !important;
-    height: var(--operator-mobile-button) !important;
-    padding: 0 6px !important;
-    gap: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 :is(span, small) {
-    overflow: hidden !important;
-    max-width: 100% !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226 small {
-    display: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-final-shortcut-v245 {
-    display: block !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-final-shortcut-v245 > button {
-    width: 100% !important;
-    min-height: var(--operator-mobile-button) !important;
-    height: var(--operator-mobile-button) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.operator-current-task-v227, .operator-static-panel-v236) {
-    padding: var(--operator-mobile-pad) !important;
-    overflow: hidden !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 > .ui-panel-head-v224 {
-    display: flex !important;
-    align-items: center !important;
-    min-height: 42px !important;
-    width: calc(100% + 16px) !important;
-    margin: calc(-1 * var(--operator-mobile-pad)) calc(-1 * var(--operator-mobile-pad)) var(--operator-mobile-gap) !important;
-    padding: 0 10px !important;
-    border: 0 !important;
-    border-bottom: 1px solid var(--operator-mobile-line) !important;
-    border-radius: 0 !important;
-    background: var(--operator-mobile-surface) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 > .ui-panel-head-v224 > span,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-static-panel-v236 > .ui-panel-head-v224 strong {
-    overflow: hidden !important;
-    min-width: 0 !important;
-    color: var(--operator-mobile-text) !important;
-    font-size: 18px !important;
-    font-weight: 950 !important;
-    line-height: 1 !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body-v227 {
-    display: grid !important;
-    gap: var(--operator-mobile-gap) !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-unified-section-v230,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-page-body-v227 > .emergency-adjust-card-v99.card {
-    display: grid !important;
-    gap: var(--operator-mobile-gap) !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: var(--operator-mobile-pad) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) label {
-    color: var(--operator-mobile-muted) !important;
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    line-height: 1.2 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.prep-form-v115, .form-grid) {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: var(--operator-mobile-gap) !important;
-    width: 100% !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(input, select, textarea),
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .mini-input {
-    width: 100% !important;
-    min-height: var(--operator-mobile-field) !important;
-    padding: 0 10px !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: var(--operator-mobile-radius) !important;
-    background: var(--operator-mobile-surface) !important;
-    color: var(--operator-mobile-text) !important;
-    font: inherit !important;
-    font-size: 13px !important;
-    line-height: 1.2 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :where(
-    button:not(.operator-slot-v227, .view-action),
-    .upload-button,
-    .pill
-  ) {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    min-height: var(--operator-mobile-button) !important;
-    height: var(--operator-mobile-button) !important;
-    margin: 0 !important;
-    padding: 0 8px !important;
-    overflow: hidden !important;
-    border-radius: var(--operator-mobile-radius) !important;
-    font-family: inherit !important;
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    line-height: 1 !important;
-    text-align: center !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    transform: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:where(:not(.operator-slot-v227, .view-action)) {
-    display: grid !important;
-    align-items: center !important;
-    justify-items: center !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    background: var(--operator-mobile-surface) !important;
-    color: var(--operator-mobile-text) !important;
-    box-shadow: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.primary,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.active,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.is-active,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-round-tab-v226.is-active {
-    border-color: var(--operator-mobile-accent) !important;
-    background: var(--operator-mobile-accent) !important;
-    color: #ffffff !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button.danger {
-    border-color: #fecdd3 !important;
-    background: var(--operator-mobile-danger-bg) !important;
-    color: var(--operator-mobile-danger) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-slot-v227 {
-    padding: 10px 8px !important;
-    white-space: normal !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .btnrow.four,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(
-    .mode-row,
-    .operator-tool-primary-row-v230,
-    .operator-download-button-row-v243,
-    .point-buttons) {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
-    gap: var(--operator-mobile-gap) !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .match-mode-grid-v140 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.finalist-grid, .operator-tool-grid-v227) {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: var(--operator-mobile-gap) !important;
-    width: 100% !important;
-    margin: 0 !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) :is(.finalist-item, .ops-panel, .empty) {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: var(--operator-mobile-pad) !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: var(--operator-mobile-radius) !important;
-    background: var(--operator-mobile-soft) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
-    position: fixed !important;
-    right: 8px !important;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    left: 8px !important;
-    z-index: 80 !important;
-    width: auto !important;
-    max-width: none !important;
-    margin: 0 !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: var(--operator-mobile-radius) !important;
-    background: var(--operator-mobile-surface) !important;
-    background-color: var(--operator-mobile-surface) !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
-    .operator-mobile-section-button-v233,
-    .operator-mobile-primary-v224
-  ) {
-    border-width: 1px !important;
-    background-image: none !important;
-    background-origin: border-box !important;
-    background-clip: border-box !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:not(:first-child),
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-section-button-v233 {
-    border-color: var(--operator-mobile-line) !important;
-    background: var(--operator-mobile-soft) !important;
-    background-color: var(--operator-mobile-soft) !important;
-    color: var(--operator-mobile-text) !important;
-    background-origin: border-box !important;
-    background-clip: border-box !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .race-workbench > .operator-undo-float-v266 {
-    position: fixed !important;
-    right: 12px !important;
-    z-index: 92 !important;
-    display: grid !important;
-    place-items: center !important;
-    width: 92px !important;
-    min-width: 92px !important;
-    max-width: 92px !important;
-    height: var(--operator-mobile-button) !important;
-    min-height: var(--operator-mobile-button) !important;
-    max-height: var(--operator-mobile-button) !important;
-    margin: 0 !important;
-    padding: 0 10px !important;
-    border: 1px solid var(--operator-mobile-line) !important;
-    border-radius: 999px !important;
-    background: #111827 !important;
-    color: #ffffff !important;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, .18) !important;
-    font-size: 12px !important;
-    font-weight: 900 !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-    text-align: center !important;
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:focus-visible {
-    outline: 3px solid var(--operator-mobile-accent) !important;
-    outline-offset: 2px;
-    box-shadow: inset 0 0 0 2px #ffffff,
-      inset 0 0 0 4px var(--operator-mobile-accent) !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
-    box-sizing: border-box;
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    grid-template-rows: var(--operator-mobile-button) !important;
-    grid-auto-rows: var(--operator-mobile-button) !important;
-    align-items: stretch !important;
-    align-content: center !important;
-    justify-items: stretch !important;
-    justify-content: stretch !important;
-    gap: 8px !important;
-    min-height: var(--operator-mobile-dock) !important;
-    height: var(--operator-mobile-dock) !important;
-    max-height: var(--operator-mobile-dock) !important;
-    padding: 8px !important;
-    background-image: none !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
-    .operator-mobile-section-button-v233,
-    .operator-mobile-primary-v224
-  ) {
-    box-sizing: border-box;
-    display: grid !important;
-    place-items: center !important;
-    align-self: stretch !important;
-    justify-self: stretch !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: var(--operator-mobile-button) !important;
-    min-height: var(--operator-mobile-button) !important;
-    max-height: var(--operator-mobile-button) !important;
-    margin: 0 !important;
-    padding: 0 6px !important;
-    overflow: hidden !important;
-    line-height: 1 !important;
-    text-align: center !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > .operator-mobile-primary-v224 {
-    border-color: var(--operator-mobile-accent) !important;
-    background: var(--operator-mobile-accent) !important;
-    background-color: var(--operator-mobile-accent) !important;
-    color: #ffffff !important;
-    background-origin: border-box !important;
-    background-clip: border-box !important;
-    font-size: 12px !important;
+  .operator-mobile-dock-v233 button {
+    display: grid; place-items: center; height: 40px; font-size: 13px; white-space: nowrap;
+    padding: 0 2px; line-height: 1; background-clip: border-box; background-origin: border-box;
   }
 }
-
-@media (max-width: 360px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 {
-    gap: 6px !important;
-    left: 8px !important;
-    right: 8px !important;
-    padding: 8px !important;
-  }
-
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > button:first-child,
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-mobile-dock-v233 > :is(
-    .operator-mobile-section-button-v233,
-    .operator-mobile-primary-v224
-  ) {
-    padding-inline: 4px !important;
-    font-size: 11px !important;
-  }
-
-}
-
-@media (max-width: 760px) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) .operator-stage-v227 .operator-groups-v227 {
-    align-items: start !important;
-  }
-
-}
-
-@media (max-width: 760px) and (forced-colors: active) {
-  html body.surface-operator.ui-mode-mobile.ui-page-operator:not(.tv-mode) button:focus-visible {
-    outline: 3px solid Highlight !important;
-    outline-offset: 2px;
-    box-shadow: none !important;
-    forced-color-adjust: auto;
-  }
+@media (max-width:359px) {
+  .race-identity { gap: 8px; }
+  .race-mark { width: 48px; }
+  .race-state { font-size: 12px; }
+  .race-entry { grid-template-columns: 34px 1fr auto; gap: 5px; }
+  .race-driver strong { font-size: 17px; }
+  .race-status-line h2 { font-size: 15px; }
+  .heat-instruction { font-size: 14px; }
+  .operator-mobile-dock-v233 button { font-size: 12px; }
+  .heat-size-options button { padding-inline: 5px; font-size: 12px; }
 }

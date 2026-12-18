@@ -407,7 +407,9 @@ async function runViewport(browser, meta, viewport) {
   await rosterSearch.pressSequentially("race");
   if (await rosterSearch.inputValue() !== "race" || await draft.inputValue() !== "작성 중") failures.push("roster filtering lost input focus or registration draft");
   await page.evaluate(() => {
-    window.__dashboardRecords = [{ id: "qa-search", tournamentName: "race", venueName: "QA", raceClass: "오픈", rows: [] }];
+    window.__dashboardRecords = [{ id: "qa-search", tournamentName: "race", venueName: "QA", raceClass: "오픈", rows: [
+      { 차수: 1, 조: 1, 단계: "예선", 선수명: "테스트", 닉네임: "테스트", 레인: 2, 결과: "결승진출" }
+    ] }];
     renderDashboardWithRecords(window.__dashboardRecords);
   });
   if (viewport.width <= 760) {
@@ -421,7 +423,15 @@ async function runViewport(browser, meta, viewport) {
   await recordSearch.press("c");
   const stats = page.locator(".dashboard-page-v132 .db-stat-grid strong").first();
   if (await recordSearch.inputValue() !== "race" || await stats.textContent() !== "1") failures.push("dashboard search lost the caret or the matching record");
+  await page.locator('[data-report-filter="lanes"]').click();
+  await recordSearch.fill("rac");
+  if (await page.locator('[data-report]:visible:not([data-report="lanes"])').count() ||
+      !await page.locator('[data-report="lanes"]:visible progress[value="100"]').count() ||
+      !await page.locator('[data-report-filter="lanes"][aria-pressed="true"]').count()) {
+    failures.push("dashboard lost the selected category or the lane win rate after filtering");
+  }
   await recordSearch.fill("검색 결과 없음");
+  if (await page.locator(".report-empty").count() !== 1 || await page.locator("[data-report]").count()) failures.push("dashboard empty state repeated or stale reports remained");
   if (await stats.textContent() !== "0" || await page.locator(".dashboard-class-summary-v146").count() !== 1) failures.push("dashboard retained stale search results");
   const dashboard = await page.evaluate(async () => {
     window.__qaHistoryReads.length = 0;

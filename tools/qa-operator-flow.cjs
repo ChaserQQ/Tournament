@@ -1281,6 +1281,27 @@ async function runViewport(browser, meta, viewport) {
     failures.push("draft roster heading, edit or start action unavailable " + JSON.stringify(draftLayout));
   }
 
+  for (const command of ["openPrintView()", "logoutUser()"]) {
+    const entry = page.locator(`.race-workbench button[onclick="${command}"]`);
+    if (await entry.count() !== 1 || !await entry.isVisible()) failures.push(`operator command unavailable or duplicated: ${command}`);
+  }
+
+  const originalRoster = await page.evaluate(() => {
+    const previous = state.inputText;
+    state.inputText = "세나/블루\n레이/TeamRed";
+    renderOperator();
+    return previous;
+  });
+  const lineup = page.getByRole("searchbox", { name: "참가 명단 검색" });
+  await lineup.fill("red");
+  const matches = page.locator(".draft-roster li:visible");
+  if (await matches.count() !== 1 || !await matches.first().getByText("레이").count()) failures.push("draft team search matched incorrect players");
+  await lineup.fill("없는 선수");
+  if (await matches.count() || !await page.locator(".lineup-empty").isVisible()) failures.push("draft empty search feedback missing");
+  await lineup.fill("");
+  if (await matches.count() !== 2 || await page.evaluate(() => state.inputText) !== "세나/블루\n레이/TeamRed") failures.push("draft filter changed the original roster");
+  await page.evaluate(previous => { state.inputText = previous; renderOperator(); }, originalRoster);
+
   await checkOperatorLeases(page, logs, failures);
 
   const functionTypes = await page.evaluate(() => ({
@@ -1291,7 +1312,6 @@ async function runViewport(browser, meta, viewport) {
     goToNextRoundAfterFinalist: typeof window.goToNextRoundAfterFinalist,
     setPointScore: typeof window.setPointScore,
     setForcedGroupCountDraft: typeof window.setForcedGroupCountDraft,
-    commitForcedGroupCountInput: typeof window.commitForcedGroupCountInput,
     restoreOperatorUndoV266: typeof window.restoreOperatorUndoV266,
     scrollOperatorSectionV147: typeof window.scrollOperatorSectionV147,
     requestActiveTournamentListV135: typeof window.requestActiveTournamentListV135,
@@ -2109,7 +2129,7 @@ async function runViewport(browser, meta, viewport) {
     const undoSnapshot = async () => page.evaluate(() => {
       const round = state.qualifierRounds[activeRoundIndex];
       const stage = round?.stages?.[round.stages.length - 1];
-      const undo = document.querySelector(".operator-undo-float-v266");
+      const undo = document.querySelector("[data-race-undo]");
       const undoRect = undo?.getBoundingClientRect();
       return {
         activeRoundIndex,
@@ -2117,7 +2137,7 @@ async function runViewport(browser, meta, viewport) {
         stageName: stage?.name || "",
         pointSelections: (stage?.groups || []).reduce((count, heat) => count + Object.keys(heat.points || {}).length, 0),
         undoExists: !!undo,
-        undoVisible: !!undoRect && undoRect.width > 0 && undoRect.height > 0,
+        undoVisible: !!undoRect && undoRect.width > 0 && undoRect.height > 0 && getComputedStyle(undo).position !== "fixed",
         undoText: String(undo?.innerText || undo?.textContent || "").replace(/\s+/g, " ").trim(),
         undoBottom: undoRect ? Math.round(undoRect.bottom) : 0,
         dockTop: Math.round(document.querySelector(".operator-mobile-dock-v233")?.getBoundingClientRect().top || 0)
@@ -2140,8 +2160,8 @@ async function runViewport(browser, meta, viewport) {
     await page.locator(".operator-mobile-dock-v233 > button").first().click();
     await page.waitForTimeout(350);
     const afterNext = await undoSnapshot();
-    if (await page.locator(".operator-undo-float-v266").count()) {
-      await page.locator(".operator-undo-float-v266").click();
+    if (await page.locator("[data-race-undo]").count()) {
+      await page.locator("[data-race-undo]").click();
       await page.waitForTimeout(350);
     }
     const afterNextUndo = await undoSnapshot();
@@ -2159,8 +2179,8 @@ async function runViewport(browser, meta, viewport) {
     await firstPointButton.click();
     await page.waitForTimeout(250);
     const afterScore = await undoSnapshot();
-    if (await page.locator(".operator-undo-float-v266").count()) {
-      await page.locator(".operator-undo-float-v266").click();
+    if (await page.locator("[data-race-undo]").count()) {
+      await page.locator("[data-race-undo]").click();
       await page.waitForTimeout(350);
     }
     const afterScoreUndo = await undoSnapshot();
