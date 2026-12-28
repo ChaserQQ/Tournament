@@ -1,29 +1,30 @@
 /* Compact operator layout, with a persistent four-action dock. */
-@media (max-width:760px), (pointer:coarse) and (max-width:1024px) {
+@media (max-width:1024px) {
   html[data-ui-surface=operator] { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .race-workbench { width: calc(100% - 16px); gap: 8px; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-  .race-masthead { display: grid; grid-template-columns: 1fr; gap: 9px; padding: 14px 0 0; }
+  .race-session { display: none; }
+  .session-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .race-masthead { gap: 9px; padding: 14px 0; }
   .race-identity { gap: 12px; padding-inline: 3px; }
   .race-event-line { flex: 1; padding-left: 11px; }
   .race-masthead h1 { font-size: 18px; }
   .race-location { font-size: 12px; margin-top: 2px; }
-  .race-utilities { display: block; justify-items: stretch; width: 100%; }
-  .race-routes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid #ffffff26; gap: 0; }
-  .race-routes button { padding-inline: 0; height: 42px; }
+  .race-utilities { display: block; justify-items: stretch; }
+  .race-routes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; }
+  .race-routes button { padding-inline: 10px; height: 42px; }
   .race-routes button span { gap: 5px; }
   .race-status { gap: 7px; padding: 12px; }
   .race-status-line h2 { font-size: 17px; }
   .race-status-line p,.race-on-air,.race-progress,.heat-size-label { font-size: 12px; }
   .race-stage-title { gap: 6px; }
   .race-progress progress { width: 73px; }
-  .race-actions { gap: 6px; }
-  .race-actions > button { flex: 1; }
   .heat-size { flex: 1 1 auto; justify-content: space-between; }
   .heat-size-options button { padding-inline: 8px; }
-  .race-workspace,.race-workspace[data-draft=true],.heat-desk,[data-racing=true] .operator-side-v227 { grid-template-columns: minmax(0,1fr); gap: 8px; }
-  [data-draft=true] .operator-side-v227 { display: contents; }
-  [data-draft=true] .operator-main-v227 { position: static; }
-  [data-draft=true] .operator-setup-panel-v227 { grid-row: 1; }
+  .race-workspace,.heat-desk { gap: 12px; }
+  .heat-desk { grid-template-columns: minmax(0,1.42fr) minmax(248px,1fr); }
+  .race-status { grid-template-columns: minmax(0,1fr) auto; }
+  .race-actions { gap: 6px; }
+  .race-actions > button { flex: 1 1 auto; }
   .operator-side-v227,.operator-task-stack-v227 { gap: 8px; }
   .operator-round-tab-v226 { padding: 6px 2px; font-size: 13px; }
   .operator-round-tab-v226 small { display: none; }
@@ -50,7 +51,7 @@
   .heat-instruction { padding-left: 12px; font-size: 16px; }
   .heat-instruction small { font-size: 12px; }
   .current-stage,.final-box,.operator-current-ready-head-v227,.operator-current-empty-v227 { padding: 9px; }
-  .heat-schedule { max-height: 320px; }
+  .heat-schedule { max-height: clamp(310px,48dvh,555px); }
   .schedule-heading { min-height: 46px; }
   .schedule-heading h4 { font-size: 16px; }
   .operator-group-summary-v285 { min-height: 48px; }
@@ -67,7 +68,6 @@
   .recent-heat { padding: 5px 6px; margin-bottom: 8px; gap: 5px; }
   .recent-heat [role=status] { gap: 5px; }
   .recent-heat button { padding-inline: 6px; }
-  .final-box .groups { grid-template-columns: minmax(0,1fr); }
   .operator-mobile-dock-v233 {
     position: fixed; z-index: 15; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px;
@@ -79,6 +79,30 @@
     padding: 0 2px; line-height: 1; background-clip: border-box; background-origin: border-box;
   }
 }
+@media (max-width: 740px) {
+  .race-masthead { display: grid; grid-template-columns: 1fr; padding: 14px 0 0; }
+  .race-utilities { width: 100%; }
+  .race-routes { border-top: 1px solid #ffffff26; }
+  .race-routes button { padding-inline: 0; }
+  .race-status { grid-template-columns: minmax(0,1fr); }
+  .race-workspace,.race-workspace[data-draft=true],.heat-desk,[data-racing=true] .operator-side-v227 { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  [data-draft=true] .operator-side-v227 { display: contents; }
+  [data-draft=true] .operator-main-v227 { position: static; }
+  [data-draft=true] .operator-setup-panel-v227 { grid-row: 1; }
+  .heat-schedule { max-height: min(48dvh,380px); }
+  .final-box .groups { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width: 741px) and (max-width: 1024px) {
+  .race-workbench { width: calc(100% - 32px); gap: 14px; }
+  .race-identity { flex: 1; }
+  .race-location { font-size: 13px; }
+  .race-actions { max-width: 40vw; }
+  .race-workspace[data-draft=true] { grid-template-columns: minmax(0,1.18fr) minmax(0,1fr); }
+  .draft-roster { max-height: 54dvh; }
+  .race-status-line p { font-size: 13px; }
+  .operator-mobile-dock-v233 { width: min(88%,720px); margin-inline: auto; }
+  .operator-mobile-dock-v233 button { font-size: 15px; height: 46px; }
+}
 @media (max-width:359px) {
   .race-identity { gap: 8px; }
   .race-mark { width: 48px; }
@@ -89,4 +113,57 @@
   .heat-instruction { font-size: 14px; }
   .operator-mobile-dock-v233 button { font-size: 12px; }
   .heat-size-options button { padding-inline: 5px; font-size: 12px; }
+}
+
+/* A short viewport needs the racing controls next to the lanes. */
+@media (min-width: 560px) and (max-width: 1024px) and (max-height: 540px) and (orientation: landscape) {
+  .race-workbench {
+    width: auto; margin-inline: max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
+    gap: 8px 12px; padding-top: 8px; padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  .race-workbench:has([data-racing=true]) {
+    grid-template-columns: clamp(190px,29vw,275px) minmax(0,1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "mast race" "status race" "modes race" "tools tools";
+    align-items: start;
+  }
+  .race-workspace[data-racing=true] { display: contents; }
+  [data-racing=true] .operator-main-v227 { grid-area: race; }
+  [data-racing=true] .operator-side-v227 { grid-area: tools; }
+  .race-workbench:has([data-racing=true]) .race-masthead {
+    grid-area: mast; display: grid; grid-template-columns: 1fr; padding: 9px 8px 0;
+    gap: 7px; clip-path: none; box-shadow: none; border-radius: var(--radius);
+  }
+  .race-workbench:has([data-racing=true]) .race-identity { display: block; }
+  .race-workbench:has([data-racing=true]) .race-event-line { padding: 0; border: none; }
+  .race-workbench:has([data-racing=true]) :is(.race-mark,.race-state,.race-routes svg) { display: none; }
+  .race-workbench:has([data-racing=true]) .race-utilities { width: 100%; }
+  .race-workbench:has([data-racing=true]) .race-routes { border-top: 1px solid #ffffff32; }
+  .race-workbench:has([data-racing=true]) .race-routes button { min-height: 36px; height: auto; padding: 2px; font-size: 12px; }
+  .race-workbench:has([data-racing=true]) .race-status { grid-area: status; grid-template-columns: minmax(0,1fr); padding: 9px; gap: 4px; }
+  .race-workbench:has([data-racing=true]) .race-status-line { display: grid; gap: 5px; justify-content: stretch; }
+  .race-progress:has(progress) { display: flex; align-items: center; gap: 8px; }
+  .race-progress progress { flex: 1; margin: 0; }
+  .race-status-line h2 { font-size: 15px; }
+  .race-status-line p { margin-top: 2px; }
+  .heat-size { flex-wrap: wrap; gap: 4px; }
+  .heat-size-options button { padding-inline: 6px; }
+  .heat-desk { grid-template-columns: minmax(0,1fr); }
+  .current-stage,.final-box { padding: 7px; }
+  .operator-group-v285 > .heat-heading { min-height: 48px; padding: 4px 10px; gap: 10px; }
+  .heat-heading strong b { font-size: 32px; }
+  .operator-group-v285 .heat-heading strong { font-size: 18px; }
+  .heat-instruction { font-size: 15px; padding-left: 9px; }
+  .heat-instruction small { display: none; }
+  .operator-slot-v227 { padding-block: 5px; min-height: clamp(46px,14dvh,62px); }
+  .race-lane { height: 36px; }
+  .race-driver { gap: 1px; }
+  .race-driver strong { font-size: 18px; }
+  .race-entry { grid-template-columns: 36px 1fr auto; }
+  .heat-schedule { max-height: 65dvh; }
+  .operator-mobile-dock-v233 {
+    width: auto; bottom: calc(4px + env(safe-area-inset-bottom)); padding: 4px;
+    left: max(8px,env(safe-area-inset-left)); right: max(8px,env(safe-area-inset-right));
+  }
+  .operator-mobile-dock-v233 button { height: 40px; }
 }

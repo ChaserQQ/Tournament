@@ -67,6 +67,18 @@ function renderSessionActions() {
   return `<button type="button" onclick="openPrintView()">출력</button><button type="button" onclick="logoutUser()">로그아웃</button>`;
 }
 
+// A resize moves the existing controls without redrawing form fields, persisting a draft or posting a live update.
+function placeOperatorActions() {
+  const bar = app.querySelector(".race-actions");
+  if (!bar) return;
+  const compact = mobileLayout.matches;
+  bar.hidden = compact && bar.dataset.dockOnly === "true";
+  bar.querySelector("[data-race-primary]").hidden = compact;
+  const session = app.querySelector(".session-controls");
+  const destination = app.querySelector(compact ? ".operator-tools-summary-v227" : ".race-session");
+  if (session.parentElement !== destination) destination.append(session);
+}
+
 function renderRaceMasthead() {
   const role = isAdminUser() ? "관리자" : isVenueUser() ? "경기장" : "운영";
   const links = [
@@ -84,17 +96,17 @@ function renderRaceMasthead() {
     </div>
     <div class="race-utilities">
       <nav class="race-routes" aria-label="다른 화면 이동">${links.map(([label, action, icon]) => `<button type="button" onclick="${action}"><span>${raceIcon(icon)}${label}</span></button>`).join("")}</nav>
-      ${mobileLayout.matches ? "" : `<div class="race-session">
+      <div class="race-session">
         <button type="button" onclick="scrollOperatorSectionV147('operatorSetupAreaV214')">설정</button>
         <button type="button" onclick="scrollOperatorSectionV147('operatorOpsAreaV183')">기타</button>
         <span title="${escapeAttr(currentAuthUser?.email || role)}">${escapeHtml(role)}</span>
-        ${renderSessionActions()}
-      </div>`}
+        <div class="session-controls">${renderSessionActions()}</div>
+      </div>
     </div>
   </header>`;
 }
 
-function renderRaceStatus(round, participantCount, mobile) {
+function renderRaceStatus(round, participantCount) {
   const final = state.tournament.status === "running" && state.finalRace;
   const stage = final ? { ...final, groups: getFinalGroups(final) } : round?.stages?.at(-1);
   const progress = getOperatorStageProgressV225(stage, Boolean(final));
@@ -110,7 +122,7 @@ function renderRaceStatus(round, participantCount, mobile) {
       <p>${preparing ? `${escapeHtml(matchModeLabel())} · ${state.settings.laneCount}레인 · 참가 ${participantCount}명` : `참가 ${participantCount}명 · 라운드 확정 ${roundCompleteCountV275()}/${state.qualifierRounds.length}${sameTeam > 0 ? ` · 같은 팀 ${sameTeam}조` : ""}`}</p></div>
       <div class="race-progress">${preparing ? `<button class="setup-jump" type="button" onclick="scrollOperatorSectionV147('operatorCurrentRoundV147')">참가 명단 ↓</button>` : `<strong>${escapeHtml(status)}</strong>`}${stage && progress.total ? `<progress aria-label="조 결과 입력" value="${progress.done}" max="${progress.total}"></progress>` : ""}</div>
     </div>
-    ${renderOperatorControlConsoleV226(round, activeRoundIndex, mobile)}
+    ${renderOperatorControlConsoleV226(round, activeRoundIndex)}
     <div class="error operator-feedback-v228" id="error" role="alert"></div>
   </section>`;
 }
@@ -163,7 +175,6 @@ function renderOperatorToolsPanelV224() {
           <div class="finalist-item"><b>레인 중복 회피</b><br>${state.settings.sameLanePrevention ? "적용" : "없음"}</div>
           <div class="finalist-item download-mini operator-download-actions-v227"><b>기록 저장</b><div class="operator-download-button-row-v243"><button onclick="exportTournamentCsv()">결과표</button><button onclick="exportTournamentJson()">전체 기록</button></div></div>
         </div>
-        ${mobileLayout.matches ? `<div class="operator-download-button-row-v243">${renderSessionActions()}</div>` : ""}
       </section>
       ${state.tournament.status === "running" && state.qualifierRounds[activeRoundIndex]?.stages?.length ? `<section class="round-management operator-unified-section-v230">
         <h3>${escapeHtml(state.qualifierRounds[activeRoundIndex].title)} 대진 관리</h3>
@@ -181,8 +192,8 @@ function renderDraftRoster(entrants) {
     <div class="heat-heading"><h3><span class="ui-panel-kicker-v224">02</span>참가 명단 <small>${entrants.length}명</small></h3>
       <button type="button" onclick="openDbPage()">${entrants.length ? "명단 편집" : "선수 선택"}</button>
     </div>
-    ${entrants.length ? `<div class="lineup-search"><input name="lineupSearch" type="search" placeholder="선수 또는 팀 검색" aria-label="참가 명단 검색"><p role="status" class="lineup-empty" hidden>일치하는 선수가 없습니다.</p></div><ol class="draft-roster" aria-label="대회 참가자" tabindex="0">${entrants.map(player =>
-      `<li><strong>${escapeHtml(player.name)}</strong><span>${escapeHtml(player.team || "—")}</span></li>`
+    ${entrants.length ? `<div class="lineup-search"><input name="lineupSearch" type="search" placeholder="선수 또는 팀 검색" aria-label="참가 명단 검색"><p role="status" class="lineup-empty" hidden>일치하는 선수가 없습니다.</p></div><ol class="draft-roster" aria-label="대회 참가자" tabindex="0">${entrants.map((player, index) =>
+      `<li value="${index + 1}"><strong>${escapeHtml(player.name)}</strong><span>${escapeHtml(player.team || "—")}</span></li>`
     ).join("")}</ol>` : `<div class="draft-hint">${circuitArt()}<strong>아직 참가자가 없습니다</strong><p>선수 명단에서 이번 대회에 출전할 선수를 선택하세요.</p></div>`}
   </section>`;
 }

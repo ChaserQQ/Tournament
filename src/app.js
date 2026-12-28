@@ -1,7 +1,6 @@
     const RTDB_WRITE_PROTOCOL_V279 = 279;
     const MINI4WD_BUILD = window.MINI4WD_BUILD_META || { version: 0, label: "MINI4WD TOURNAMENT MAKER" };
-    const mobileLayout = window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)");
-    const desktopLayout = window.matchMedia("(min-width: 1181px)");
+    const mobileLayout = window.matchMedia("(max-width: 1024px)");
 
     let firebaseServerTimeOffsetV279 = 0;
     let firebaseServerTimeOffsetFetchedAtV279 = 0;
@@ -2694,7 +2693,6 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const players = parseParticipants();
       activeRoundIndex = Math.min(activeRoundIndex, state.qualifierRounds.length - 1);
       const activeRound = state.qualifierRounds[activeRoundIndex];
-      const isMobileOperatorView = mobileLayout.matches;
       const raceFirst = state.tournament.status === "running" && activeRound?.stages?.length
         && !state.finalRace && !isRoundCompleteV275(activeRound);
       const roundNavigation = renderOperatorRoundRailV226() + renderOperatorFinalShortcutV245();
@@ -2704,7 +2702,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       app.innerHTML = `
         <div class="race-workbench">
           ${renderRaceMasthead()}
-          ${renderRaceStatus(activeRound, entrants.length, isMobileOperatorView)}
+          ${renderRaceStatus(activeRound, entrants.length)}
           ${operatorViews.navigation()}
 
           <div class="race-workspace" data-draft="${state.tournament.status === "draft"}" data-racing="${Boolean(raceFirst || state.finalRace)}">
@@ -2732,6 +2730,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
           loadScheduledHeat(heat);
         }
       }
+      placeOperatorActions();
       const schedule = app.querySelector(".heat-schedule");
       if (schedule && previousSchedule?.dataset.stageKey === schedule.dataset.stageKey) schedule.scrollTop = scheduleOffset;
       if (focusedChoice) {
@@ -2827,9 +2826,8 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return playableGroups.length <= 1;
     }
 
-    function renderOperatorControlConsoleV226(round, roundIndex, isMobileOperatorView = false) {
+    function renderOperatorControlConsoleV226(round, roundIndex) {
       const currentStage = state.finalRace ? null : round?.stages?.at(-1);
-      const hideMobileReadyConsoleV240 = isMobileOperatorView && (!currentStage || (isGgpMode() && !isConfirmableRoundFinalStageV228(currentStage) && !canConfirmNoFinalistV275(currentStage)));
       const isPointFinalStage = isPointFinalDecisionStage(currentStage);
       const canConfirmFinalist = isConfirmableRoundFinalStageV228(currentStage);
       const canConfirmNoFinalist = canConfirmNoFinalistV275(currentStage);
@@ -2851,8 +2849,9 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         secondaryActions.push({ label: "설정 열기", onClick: "scrollOperatorSectionV147('operatorSetupAreaV214')", className: "ghost" });
       }
 
-      return `<div class="race-actions" role="group" aria-label="경기 진행" ${hideMobileReadyConsoleV240 ? "hidden" : ""}>
-        ${!isMobileOperatorView ? `<button type="button" class="primary" data-race-primary onclick="${escapeAttr(primary.onClick)}">${escapeHtml(primary.label)}</button>` : ""}
+      const dockOnly = !currentStage || (isGgpMode() && !canConfirmFinalist && !canConfirmNoFinalist);
+      return `<div class="race-actions" role="group" aria-label="경기 진행" data-dock-only="${dockOnly}">
+        <button type="button" class="primary" data-race-primary onclick="${escapeAttr(primary.onClick)}">${escapeHtml(primary.label)}</button>
         ${secondaryActions.map(action => `<button type="button" class="${escapeAttr(action.className)}" onclick="${escapeAttr(action.onClick)}">${escapeHtml(action.label)}</button>`).join("")}
         ${renderGroupSizeControl()}
       </div>`;
@@ -13040,12 +13039,13 @@ function stopLiveLobbyRealtimeV50() {
       };
     })();
 
-    mobileLayout.addEventListener("change", syncDeviceMode);
-    function syncDesktopLayout() {
-      document.body.classList.toggle("ux-desktop", desktopLayout.matches);
-    }
-    desktopLayout.addEventListener("change", syncDesktopLayout);
-    syncDesktopLayout();
+    mobileLayout.addEventListener("change", () => {
+      syncDeviceMode();
+      if (document.documentElement.dataset.uiSurface === "operator") {
+        placeOperatorActions();
+        refreshOperatorUndo();
+      }
+    });
 
     let routeRefreshTimer;
     window.addEventListener("hashchange", () => {

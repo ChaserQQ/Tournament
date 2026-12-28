@@ -17,18 +17,18 @@
   ];
 
   const meta = Object.freeze({
-    version: 315,
-    label: "BUILD v315 RACE CONTROL",
-    title: "MINI4WD TOURNAMENT MAKER - v315 RACE CONTROL",
+    version: 316,
+    label: "BUILD v316 RESPONSIVE WORKSPACE",
+    title: "MINI4WD TOURNAMENT MAKER - v316 RESPONSIVE WORKSPACE",
     rulesChanged: false,
     assets: Object.freeze({
       config: 309,
-      build: 315,
+      build: 316,
       core: 303,
       metrics: 306,
-      app: 315,
-      css: 315,
-      operatorMobileCss: 315,
+      app: 316,
+      css: 316,
+      operatorMobileCss: 316,
       og: 51
     }),
     surfaces: Object.freeze(surfaces)

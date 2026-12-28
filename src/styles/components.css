@@ -38,7 +38,7 @@
 .auth-shell-v212, .recovery-page { width: min(520px,100% - 32px); margin: 0 auto; padding-top: 12vh; display: grid; gap: 20px; }
 .auth-shell-v212 .auth-card, .recovery-page { display: grid; gap: 16px; }
 .recovery-page a { display: inline-block; padding-block: 12px; }
-.app-shell-v212:not(.auth-shell-v212) { width: min(100% - 64px,1344px); margin: auto; padding-bottom: 52px; }
+.app-shell-v212:not(.auth-shell-v212) { width: min(100% - clamp(28px,5vw,90px),1640px); margin: auto; padding-bottom: 52px; }
 .unified-titlebar-v173,.race-masthead {
   position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
@@ -82,12 +82,12 @@ dialog label { display: grid; gap: 6px; margin-block: 14px; }
 .print-header { justify-content: space-between; border-bottom: 2px solid; padding-block: 8px; }
 .print-header h1 { font-size: 22px; }
 .print-summary,.print-header p { font-size: 12px; }
-.print-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 10px; }
+.print-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 10px; margin-top: 10px; }
 .print-group { break-inside: avoid; border: 1px solid; }
 .print-group h2 { font-size: 15px; padding: 5px 8px; border-bottom: 1px solid; }
 .print-group td { font-size: 13px; padding: 5px 8px; }
 .print-group td:first-child { width: 24%; font-weight: 730; }
-@media screen and (max-width:760px) {
+@media screen and (max-width: 559px), screen and (max-width: 950px) and (orientation: portrait), screen and (max-width: 760px) and (min-height: 541px) {
   .entry-page { display: block; }
   .entry-live { padding: 26px 24px 30px; }
   .entry-brand .race-mark { width: 76px; }
@@ -100,6 +100,40 @@ dialog label { display: grid; gap: 6px; margin-block: 14px; }
   .entry-form label { margin: 12px 0 5px; }
   .entry-form input,.entry-form button { min-height: 44px; }
   .entry-form .auth-actions { margin: 18px 0 12px; }
+}
+@media screen and (min-width: 560px) and (max-width: 950px) and (orientation: portrait) {
+  .entry-page { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  .entry-live { grid-row: auto; padding: 40px 8vw; }
+  .entry-live h1 { margin-top: 32px; font-size: 40px; }
+  .entry-live .circuit { right: -10%; bottom: -7%; width: 75%; height: 100%; }
+  .entry-form { margin: 32px auto; }
+}
+@media screen and (min-width:560px) and (max-height:540px) and (orientation:landscape) {
+  .entry-page { grid-template-columns: minmax(215px,.88fr) 1.2fr; }
+  .entry-live { padding: clamp(18px,4vw,38px); }
+  .entry-live h1 { font-size: clamp(25px,4.6vw,38px); margin-top: 8vh; }
+  .entry-live p,.entry-form .privacy-note { font-size: 13px; }
+  .entry-brand .race-mark { width: 58px; }
+  .entry-brand span { font-size: 9px; }
+  .entry-live-link { margin-top: 20px; padding: 10px 14px; font-size: 14px; }
+  .entry-form { width: min(100% - 32px,440px); margin-top: 14px; }
+  .entry-form h2 { font-size: 22px; margin: 0; }
+  .entry-form label { margin: 6px 0 2px; }
+  .entry-form input,.entry-form button { min-height: 40px; }
+  .entry-form button { font-size: 14px; padding-inline: 5px; }
+  .entry-form .auth-actions { grid-template-columns: 1fr 1.5fr; margin: 12px 0 8px; }
+  .entry-page .page-nav { padding: 6px 0; }
+  .auth-shell-v212,.recovery-page { padding-top: 16px; gap: 10px; }
+}
+@media screen and (min-width:761px) and (max-width:1040px) {
+  .unified-titlebar-v173 { padding-block: 16px; gap: 10px; }
+  .header-copy { gap: 6px 14px; }
+  .header-copy h1 { font-size: 22px; }
+  .maker,.unified-titlebar-v173 .credit-mark { display: none; }
+  .ui-commandbar-v212:not(.page-nav) { margin-bottom: 12px; }
+  .ui-action-group-v211 { flex-wrap: wrap; }
+}
+@media screen and (max-width:760px) {
   .app-shell-v212:not(.auth-shell-v212) { width: calc(100% - 20px); }
   .unified-titlebar-v173 { grid-template-columns: 1fr; justify-items: stretch; display: grid; gap: 13px; padding-block: 18px; }
   .unified-header-actions-v173 { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
@@ -116,12 +150,12 @@ dialog label { display: grid; gap: 6px; margin-block: 14px; }
   .page-nav-group-v212 button { flex: none; }
   .ui-action-account-v211 .pill { flex: 3; font-size: 12px; }
   .print-page { padding: 10px; }
-  .print-grid { grid-template-columns: 1fr; }
   .print-controls .race-mark { display: none; }
 }
 @media print {
   @page { size: A4 landscape; margin: 7mm; }
   .print-controls { display: none; }
+  .print-grid { grid-template-columns: repeat(3,1fr); }
   .print-page { padding: 0; color: black; min-height: auto; }
   .print-group td,.print-group h2 { padding: 2px 5px; font-size: 11px; }
   .print-compact .print-group td,.print-ultra .print-group td { font-size: 9px; padding: 1px 3px; }

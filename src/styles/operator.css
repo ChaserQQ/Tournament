@@ -1,5 +1,5 @@
 /* Event control desk. */
-.race-workbench { width: min(100% - 64px,1280px); margin-inline: auto; padding-bottom: 90px; display: grid; gap: 18px; }
+.race-workbench { width: min(100% - clamp(32px,6vw,120px),1840px); margin-inline: auto; padding-bottom: 90px; display: grid; gap: clamp(12px,1.35vw,24px); }
 .race-masthead { padding-block: 20px; }
 .race-identity,.race-utilities,.race-routes,.race-session,.race-routes button span,.race-state,
 .race-stage-title,.heat-size,.heat-size-options,.race-status-line,.race-actions,.schedule-heading,
@@ -16,6 +16,7 @@
 .race-utilities { gap: 16px; flex: none; }
 .race-utilities button { color: white; border: none; background: none; padding-inline: 11px; }
 .race-utilities button:hover { color: white; background-color: #ffffff19; }
+.session-controls { display: flex; gap: 2px; }
 .race-session { padding-left: 14px; border-left: 1px solid #ffffff30; gap: 2px; }
 .race-session span, .race-session button { color: #c0ccd7; font-size: 13px; }
 .race-session span { margin-inline: 8px; }
@@ -110,19 +111,19 @@
 .lineup-empty { padding-block: 18px; color: var(--muted); }
 .draft-roster { list-style: none; padding: 0 var(--edge) 12px; max-height: min(55vh,590px); overflow-y: auto; }
 .draft-roster li { display: grid; grid-template-columns: 36px 1fr 40%; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--quiet); }
-.draft-roster li::before { content: counter(list-item,decimal-leading-zero); font: italic 700 20px/1 var(--display); color: var(--muted); }
+.draft-roster li::before { content: attr(value); font: italic 700 20px/1 var(--display); color: var(--muted); }
 .draft-roster span { font-size: 14px; color: var(--muted); text-align: end; }
-.heat-desk { grid-template-columns: minmax(0,1.62fr) minmax(276px,1fr); gap: 22px; }
+.heat-desk { grid-template-columns: minmax(0,1.62fr) minmax(276px,1fr); gap: clamp(12px,1.6vw,26px); }
 .heat-desk > :only-child { grid-column: 1 / -1; }
 .current-stage,.operator-current-ready-head-v227,.operator-current-empty-v227,.final-box { padding: 16px; }
-.heat-input { box-shadow: 0 0 0 1px var(--line); border-radius: 8px; }
+.heat-input { container: heat / inline-size; box-shadow: 0 0 0 1px var(--line); border-radius: 8px; }
 .operator-group-v285 > .heat-heading { gap: 20px; padding: 14px 22px; min-height: 94px; background: #202b36; color: white; border-radius: 8px 8px 0 0; }
 .operator-group-v285 .heat-heading strong { font-size: 25px; }
 .heat-heading strong b { font: italic 700 62px/.94 var(--display); margin-right: 6px; }
 .heat-heading .operator-group-status-v285 { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; }
 .heat-instruction { display: grid; gap: 4px; font-size: 19px; font-weight: 720; border-left: 1px solid #fff5; padding-left: 20px; }
 .heat-instruction small { margin: 0; color: #c8d3dc; font-size: 14px; }
-.heat-schedule { max-height: 470px; overflow-y: auto; }
+.heat-schedule { max-height: clamp(345px,52dvh,730px); overflow-y: auto; }
 .schedule-heading { position: sticky; top: 0; z-index: 1; background: white; min-height: 58px; border-bottom: 1px solid var(--line); }
 .schedule-heading h4 { font-size: 18px; }
 .schedule-heading small { color: var(--muted); margin-left: 6px; }
@@ -155,7 +156,7 @@ button.slot:hover { background: #f5f7f9; }
 .race-lane[data-lane="4"] { background: #7146bf; }
 .race-lane[data-lane="5"] { background: #08795d; }
 .empty-lane .race-lane { background: var(--quiet); color: var(--muted); }
-.race-driver strong { font-size: 22px; line-height: 1.2; font-weight: 760; }
+.race-driver strong { font-size: clamp(20px,1.62vw,29px); line-height: 1.2; font-weight: 760; }
 .race-driver small,.race-record,.race-record small { font-size: 13px; color: var(--muted); font-weight: 510; line-height: 1.35; }
 .race-driver small,.race-record-line span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .race-record { text-align: right; gap: 2px; }
@@ -174,6 +175,10 @@ button.slot:hover { background: #f5f7f9; }
 .correction-scores,.point-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-top: 8px; }
 .correction-scores button,.point-buttons button { padding-inline: 4px; }
 .heat-correction > button { width: 100%; }
+@container heat (min-width: 520px) {
+  .point-slot:has(.point-buttons) { display: grid; grid-template-columns: minmax(0,1fr) minmax(180px,37%); align-items: center; gap: 12px; }
+  .point-buttons { margin: 0; }
+}
 .history-panel,.scoreboard-list,.scoreboard-head { padding: 14px; border-top: 1px solid var(--line); }
 .history-panel .stage-card { margin-top: 12px; }
 .round-head,.group-title { margin-bottom: 10px; }
@@ -189,7 +194,30 @@ button.slot:hover { background: #f5f7f9; }
 .score-row { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--quiet); padding: 8px; }
 .score-name { flex: 1; }
 .operator-mobile-dock-v233 { display: none; }
-@media (max-width:1120px) {
+
+/* Keep the active heat and queue together, with the round controls alongside on wide displays. */
+@media (min-width: 1536px) {
+  .race-workbench:has(.heat-input + .heat-schedule) {
+    grid-template-columns: minmax(0,1fr) clamp(326px,22vw,420px);
+    grid-template-areas: "mast mast" "modes modes" "heats status" "tools tools";
+    align-items: start;
+  }
+  .race-workbench:has(.heat-input + .heat-schedule) .race-masthead { grid-area: mast; }
+  .race-workbench:has(.heat-input + .heat-schedule) .view-switch { grid-area: modes; }
+  .race-workspace:has(.heat-input + .heat-schedule) { display: contents; }
+  .race-workspace:has(.heat-input + .heat-schedule) .operator-main-v227 { grid-area: heats; }
+  .race-workspace:has(.heat-input + .heat-schedule) .operator-side-v227 { grid-area: tools; }
+  .race-workbench:has(.heat-input + .heat-schedule) .race-status {
+    grid-area: status; grid-template-columns: 1fr; padding: var(--edge); gap: 24px;
+    border-top: 4px solid var(--signal); position: sticky; top: 14px;
+  }
+  .race-workbench:has(.heat-input + .heat-schedule) :is(.race-status-line,.race-actions,.race-progress) { display: grid; gap: 16px; justify-content: stretch; text-align: left; }
+  .race-workbench:has(.heat-input + .heat-schedule) .race-progress progress { width: 100%; height: 8px; }
+  .race-workbench:has(.heat-input + .heat-schedule) .heat-size { justify-content: space-between; flex-wrap: wrap; }
+  .race-workbench:has(.heat-input + .heat-schedule) [data-race-primary] { min-height: 54px; font-size: 18px; }
+  .operator-slot-v227 { min-height: clamp(88px,9dvh,120px); }
+}
+@media (max-width:1240px) {
   .race-utilities { display: grid; justify-items: end; gap: 2px; }
   .race-session { border: none; }
   .race-status { grid-template-columns: 1fr; }

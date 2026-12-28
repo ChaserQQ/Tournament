@@ -1,5 +1,5 @@
 /* Roster, administration and event analytics */
-.db-grid { display: grid; grid-template-columns: minmax(280px,24%) 1fr; gap: 16px; align-items: start; }
+.db-grid { display: grid; grid-template-columns: clamp(290px,22vw,386px) minmax(0,1fr); gap: 16px; align-items: start; }
 .db-player-side-v99,.db-player-main-v99,.db-register-form-v121,.db-roster-list-card-v99,.admin-workspace-v212,.rank-list,.venue-visit-list { display: grid; gap: 12px; }
 .db-grid .card { padding: 18px; }
 .db-panel-title,.db-bulk-toolbar,.admin-list-head-v186,.db-checkline,.rank-row,.venue-visit-row,.db-stat {
@@ -79,7 +79,7 @@
 .venue-visit-row span { flex: 1; }
 .venue-visit-row small { display: block; color: var(--muted); }
 .dashboard-card h3 { margin-bottom: 16px; }
-.dashboard-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,clamp(325px,30vw,436px)),1fr)); gap: 14px; }
 .rank-list,.venue-visit-list { gap: 0; }
 .rank-row,.venue-visit-row { border-top: 1px solid var(--line); padding-block: 11px; }
 .rank-row b { font: italic 700 21px/1 var(--display); width: 28px; color: var(--muted); }
@@ -87,6 +87,16 @@
 .rank-name { flex: 1; font-size: 16px; font-weight: 620; }
 .class-chip { display: flex; gap: 8px; align-items: baseline; padding: 10px; background: var(--workspace-background); border-radius: 6px; }
 .class-chip small { color: var(--muted); }
+@media (min-width: 600px) and (max-width: 939px) {
+  .dashboard-filter { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .dashboard-filter > :last-child { grid-column: 1 / -1; }
+  .dashboard-filter input[type=date] { font-size: 14px; padding-inline: 6px; }
+}
+@media (min-width: 761px) and (max-width: 945px) {
+  .permission-flags-v204 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-overview-item-v186 { padding: 12px; }
+  .admin-toolbar-buttons-v204 { flex-wrap: wrap; }
+}
 @media (min-width:761px) and (max-width:1160px) {
   .db-grid { grid-template-columns: 1fr; }
   .db-player-side-v99 { grid-template-columns: repeat(2,1fr); }
@@ -118,8 +128,7 @@
   .db-stat strong { font-size: 17px; }
   .db-bulk-buttons { width: 100%; }
   .db-bulk-toolbar .db-bulk-buttons { display: grid; grid-template-columns: repeat(6,1fr); }
-  .db-bulk-buttons button { padding-inline: 2px; font-size: 12px; }
-  .db-bulk-buttons button { grid-column: span 2; }
+  .db-bulk-buttons button { padding-inline: 2px; font-size: 12px; grid-column: span 2; }
   .db-bulk-buttons button:nth-child(n+7) { grid-column: span 3; }
   .db-roster-scroll-v99 { overflow-x: hidden; max-height: 68dvh; }
   .roster-table { display: block; }
@@ -153,4 +162,22 @@
   .admin-record-row-v186 td { border: none; }
   .admin-record-row-v186 .admin-primary-cell-v177 { grid-column: 1 / -1; font-size: 16px; }
   .admin-action-cell-v177 button { width: 100%; }
+}
+
+@media (min-width: 560px) and (max-width: 760px) {
+  .roster-table tbody { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roster-table tr:has([colspan]) { grid-column: 1 / -1; }
+  .db-bulk-toolbar .db-bulk-buttons { grid-template-columns: repeat(8,minmax(0,1fr)); }
+  .db-bulk-buttons button:nth-child(n) { grid-column: auto; }
+  .db-filter-actions { grid-template-columns: 1.8fr 1fr 1fr; }
+  .db-filter-actions input { grid-column: auto; }
+  .admin-overview-v186 { grid-template-columns: repeat(4,1fr); }
+}
+@media (min-width: 761px) and (max-height: 540px) {
+  .db-grid { align-items: start; }
+  .db-grid .card { padding: 12px; }
+  .db-register-form-v121 { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 8px 0; }
+  .db-form-row-v121 { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .db-register-form-v121 :is(input,select) { min-height: 40px; }
+  .db-form-row-v121:has(.db-fixed-value-v121) { grid-column: 1 / -1; grid-template-columns: auto 1fr; gap: 10px; }
 }

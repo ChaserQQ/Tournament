@@ -1,7 +1,7 @@
 /* Spectator directory */
 .live-lobby-shell-v212 { display: grid; gap: 18px; }
 .unified-header-actions-v173 button:not(.primary) { color: white; border-color: #ffffff32; background: #ffffff0d; }
-.live-grid-v89 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)); }
+.live-grid-v89 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(clamp(265px,24vw,360px),100%),1fr)); }
 .live-card-v89 { display: flex; flex-direction: column; gap: 15px; padding: 19px; border-radius: var(--radius); border: 1px solid var(--line); background: white; }
 .live-card-status-v89,.live-empty-slots-v283 summary,.history-row-v89,.live-stage-heading,.live-brand,.live-heat summary,.mobile-leader-v144,.history-group-line {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -26,7 +26,7 @@
 .history-row-v89 div { display: grid; gap: 4px; }
 
 /* Read-only race detail */
-.mobile-view { width: min(100% - 24px,720px); display: grid; gap: 14px; margin-inline: auto; padding-bottom: 55px; }
+.mobile-view { width: min(100% - clamp(24px,4vw,72px),1320px); display: grid; gap: 14px; margin-inline: auto; padding-bottom: 55px; }
 .race-live-mast { padding: 24px 8px; color: white; background: var(--ink); box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); }
 .race-live-mast h1 { margin: 22px 0 4px; }
 .race-live-mast p { color: #cdd5dd; font-size: 14px; }
@@ -63,7 +63,6 @@
 .history-group-line span { color: var(--muted); font-size: 13px; }
 @media (max-width:760px) {
   .live-lobby-shell-v212 { gap: 10px; }
-  .live-grid-v89 { grid-template-columns: 1fr; }
   .live-card-v89 { padding: 15px; gap: 10px; }
   .live-result-v89 { font-size: 14px; }
   .history-row-v89 { align-items: flex-start; flex-direction: column; }
@@ -72,6 +71,28 @@
   .race-live-mast h1 { margin-top: 14px; }
   .live-stage { padding: 12px; }
   .live-heat .slot { padding-inline: 10px; }
+}
+
+@media (min-width: 800px), (min-width: 640px) and (max-height: 540px) {
+  .mobile-view {
+    grid-template-columns: minmax(210px,31%) minmax(0,1fr); align-items: start;
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "event event" "lookup stage" "records stage" ". stage";
+    gap: clamp(12px,1.5vw,24px);
+  }
+  .race-live-mast { grid-area: event; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 20px; }
+  .live-brand { grid-row: span 2; flex-direction: column; align-items: start; gap: 3px; }
+  .race-live-mast h1 { margin: 0; }
+  .live-racer-search { grid-area: lookup; grid-template-columns: 1fr; }
+  .mobile-history { grid-area: records; }
+  [data-live-stage] { grid-area: stage; }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  .race-live-mast { padding-block: 10px; }
+  .race-live-mast h1 { font-size: 18px; }
+  .live-heat .slot { padding-block: 7px; }
+  .live-stage { padding: 10px; }
+  .live-stage progress { margin-block: 7px; }
 }
 
 /* Broadcast: four adjacent heats or one full-screen final. */
@@ -85,14 +106,15 @@
   display: flex; gap: 12px; align-items: center; justify-content: space-between;
 }
 .tv90-header { padding: .6vh 8px; }
-.tv90-brand { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0 26px; }
+.tv90-brand { display: grid; grid-template-columns: minmax(0,auto) minmax(0,1fr); gap: 0 26px; }
+.tv90-title,.tv90-subtitle,.tv90-group-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tv90-title { grid-column: 1; font-size: clamp(22px,3.9vh,52px); }
 .tv90-subtitle { font-size: clamp(17px,2.6vh,34px); color: #eadeda; }
 .tv90-kicker { grid-column: 1 / -1; justify-content: start; color: #ff8e72; font-weight: 730; }
 .tv90-kicker small { letter-spacing: .12em; }
 .tv90-mode-pill { color: #ecf2f5; font-size: 14px; }
 .tv90-logo { color: #bbc5d1; text-align: right; }
-.tv90-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.tv90-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(0,1fr); gap: clamp(4px,.7vw,12px); min-height: 0; }
 .tv90-group {
   display: grid; grid-template-rows: auto repeat(3,minmax(0,1fr));
   background: #f6f8f9; color: var(--ink); border-radius: 8px; overflow: hidden;
@@ -104,16 +126,16 @@
 .tv90-group-title { font-weight: 820; font-size: clamp(20px,2.2vw,45px); line-height: 1.15; }
 .tv90-badge { font-size: clamp(12px,1.05vw,26px); font-weight: 700; }
 .tv90-placeholder-body { grid-row: 2 / -1; display: grid; place-items: center; color: var(--muted); }
-.tv90-lane { display: grid; align-content: center; grid-template-columns: minmax(0,1fr) auto; gap: .45vh 4px; padding: .6vh 1vw; border-bottom: 1px solid #cbd2d8; overflow: hidden; }
+.tv90-lane { container: lane / size; display: grid; align-content: center; grid-template-columns: minmax(0,1fr) auto; gap: min(.35dvh,.35vw) 4px; padding: min(.55dvh,.5vw) clamp(5px,1vw,24px); border-bottom: 1px solid #cbd2d8; overflow: hidden; }
 .tv90-lane.is-selected,.tv-final-lane.has-result { background: #c9f5de; }
-.tv90-lane-meta { display: flex; gap: 8px; align-items: center; grid-row: 1; }
+.tv90-lane-meta { display: flex; white-space: nowrap; gap: 8px; align-items: center; grid-row: 1; }
 .tv90-lane-main { gap: 5px; }
-.tv90-lane-no { font: italic 700 clamp(24px,2vw,50px)/1 var(--display); color: var(--action); }
+.tv90-lane-no { font: italic 700 clamp(18px,min(9cqw,23cqh),58px)/1 var(--display); color: var(--action); }
 .tv90-lane-word,.tv90-rate,.tv90-team,.tv90-h2h,.tv-final-history { color: var(--muted); font-size: clamp(12px,1vw,26px); }
 .tv90-lane-word { font-size: 12px; font-weight: 720; }
 .tv90-player { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 7px; align-items: baseline; }
-.tv90-name { font-size: clamp(17px,min(3.1vw,5.2vh),72px); line-height: 1.2; font-weight: 820; letter-spacing: -.04em; }
-.tv90-name:is(.is-long,.is-truncated,.is-medium) { font-size: clamp(14px,calc(23vw / var(--tv-name-characters)),3.8vh); }
+.tv90-name { font-size: clamp(15px,min(13cqw,35cqh),84px); line-height: 1.2; font-weight: 820; letter-spacing: -.04em; }
+.tv90-name:is(.is-long,.is-truncated,.is-medium) { font-size: clamp(12px,min(80cqw / var(--tv-name-characters),30cqh),60px); }
 .tv90-team { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .tv90-h2h { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 0 9px; font-size: clamp(11px,.87vw,22px); }
 .tv90-h2h-title { font-weight: 760; }
@@ -133,32 +155,40 @@
 .tv-final-player strong { font-size: clamp(21px,3.4vw,6vh); line-height: 1.1; }
 .tv-final-result { color: var(--positive); font-weight: 800; font-size: clamp(18px,2.5vw,4vh); }
 .tv-empty,.tv90-empty-screen { display: grid; place-content: center; padding: 24px; }
-@media (max-width:1100px) {
-  .tv90-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
-  .tv90-screen { padding: 6px; height: auto; min-height: 100dvh; }
-  .tv90-screen:has(.tv-final-board) { height: 100dvh; }
-  .tv90-group { gap: 0; }
-  .tv90-lane { padding: 8px; }
+@media (max-width: 1100px) and (max-aspect-ratio: 6/5), (max-width: 559px) {
+  .tv90-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 1100px), (max-height: 640px) {
+  .tv90-screen { gap: 5px; padding: 6px; }
+  .tv90-header { padding: 1px 4px; }
+  .tv90-brand { flex: 1; gap: 0 12px; align-items: baseline; }
+  .tv90-kicker small,.tv90-logo,.tv90-foot span + span { display: none; }
+  .tv90-mode-pill,.tv90-foot { font-size: 11px; }
+  .tv90-title { font-size: clamp(17px,2.7vw,29px); }
+  .tv90-subtitle { font-size: clamp(13px,1.9vw,20px); }
+  .tv90-group-head { gap: 4px; padding: clamp(3px,.75dvh,9px) 7px; }
+  .tv90-group-title { font-size: clamp(15px,2.2vw,24px); }
+  .tv90-badge { flex: none; font-size: clamp(10px,1.4vw,14px); }
+  .tv90-lane-word,.tv90-h2h-title { display: none; }
   .tv90-lane-meta { gap: 4px; }
-  .tv90-lane-word,.tv90-logo,.tv90-h2h-title,.tv90-foot span + span { display: none; }
-  .tv90-result small { font-size: 10px; }
-  .tv90-player { flex-wrap: wrap; }
-  .tv90-team { flex: 1 1 auto; }
-  .tv90-name { font-size: 22px; }
-  .tv90-name:is(.is-long,.is-truncated,.is-medium) { font-size: 15px; }
-  .tv90-header { padding: 4px; }
-  .tv90-brand { grid-template-columns: 1fr; gap: 3px; }
-  .tv90-kicker { font-size: 12px; flex-wrap: wrap; gap: 3px; }
-  .tv90-kicker small { display: none; }
+  .tv90-result small { margin-left: 3px; font-size: 10px; }
+  .tv-final-lane { padding: 4px 10px; gap: 6px; }
+}
+@container lane (max-height: 105px) or (max-width: 250px) {
+  .tv90-lane-main { gap: 3px; }
+  .tv90-h2h { font-size: clamp(10px,14cqh,13px); gap: 0 6px; line-height: 1.15; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tv90-h2h > div { flex: none; }
+  .tv90-player { gap: 4px; }
+  .tv90-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .tv90-team,.tv90-rate { font-size: clamp(10px,14cqh,13px); line-height: 1.08; }
+  .tv90-result { font-size: clamp(11px,16cqh,15px); line-height: 1.1; }
 }
 @media (max-width:600px) {
-  .tv90-group-head { padding: 9px 6px; gap: 5px; }
-  .tv90-group-title { font-size: 18px; }
-  .tv90-lane { padding: 6px; }
-  .tv90-lane-meta { flex-wrap: wrap; }
-  .tv90-h2h { display: grid; }
-  .tv90-result { font-size: 12px; }
-  .tv90-result small { margin: 0; display: block; }
+  .tv90-brand { gap: 0 6px; grid-template-columns: minmax(0,1fr) minmax(0,auto); }
+  .tv90-subtitle { font-size: 12px; }
+  .tv90-group-head { padding-inline: 5px; }
+  .tv90-lane { padding: 1px 5px; row-gap: 0; }
+  .tv90-result small { display: block; margin-left: 0; }
   .tv-final-lane { grid-template-columns: 28px 1fr auto; gap: 2px 8px; padding: 6px 9px; }
   .tv-final-number { font-size: 32px; }
   .tv-final-number small { font-size: 11px; }
@@ -166,4 +196,17 @@
   .tv-final-result { grid-area: 1 / 3; font-size: 14px; }
   .tv-final-player strong { font-size: 18px; }
   .tv-final-player span { font-size: 11px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .tv90-screen { gap: 3px; padding: 4px; }
+  .tv90-brand { display: flex; gap: 12px; align-items: center; }
+  .tv90-kicker { order: 1; margin-left: auto; }
+  .tv90-title { font-size: 17px; }
+  .tv90-subtitle { font-size: 13px; }
+  .tv90-foot { font-size: 10px; }
+  .tv90-lane { row-gap: 0; padding: 1px 5px; }
+  .tv-final-heading { font-size: 13px; }
+  .tv-final-history { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tv-final-player span,.tv-final-history,.tv-final-number small { font-size: 11px; }
+  .tv-point-leaders { padding: 0; font-size: 12px; }
 }
