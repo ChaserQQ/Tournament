@@ -12,6 +12,8 @@
     let tvState = null;
     let tvPage = 0;
     const tvGroupsPerPage = 4;
+    const tvInsetKey = "mtmTvSafeArea";
+    let tvInset = localStorage.getItem(tvInsetKey) === "true";
     let dbSelectedIds = new Set();
     let dbSearchText = "";
     let dbTeamFilter = "전체";
@@ -31,6 +33,19 @@
     function handleAppDelegatedClick(event) {
       const control = event.target?.closest?.("[data-app-action]");
       if (!control || !app.contains(control)) return;
+      if (control.dataset.appAction === "tv-inset") {
+        tvInset = !tvInset;
+        safeSetItem(tvInsetKey,String(tvInset));
+        control.closest(".tv90-screen").dataset.inset = String(tvInset);
+        control.setAttribute("aria-pressed",String(tvInset));
+        control.textContent = tvInset ? "여백 5%" : "여백 켜기";
+        return;
+      }
+      if (control.dataset.appAction === "retry-save") {
+        if (state.tournament.status !== "running" || isPublicViewerRoute() || !canModifyTournamentAction("다시 저장")) return;
+        saveLocalRaceState(true);
+        return forceLiveBroadcastSync("manual");
+      }
       if (control.dataset.appAction === "race-view") return operatorViews.act(control);
       if (control.dataset.appAction === "correct-heat") {
         openHeatCorrection(control);
@@ -45,6 +60,7 @@
       }
     }
 
+    app.addEventListener("click", operatorViews.guardNextHeat, true);
     app.addEventListener("click", handleAppDelegatedClick);
     app.addEventListener("input", event => operatorViews.filter(event.target));
     app.addEventListener("change", event => operatorViews.browse(event.target));
@@ -1578,6 +1594,36 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       return `<button type="button" class="ghost heat-order-button" id="heat-order-${roundIndex}-${stageIndex}" data-stage-id="${escapeAttr(stage.id)}" onclick="openHeatOrder(this,${roundIndex},${stageIndex})"><span>${raceIcon("order")}조 순서 변경</span></button>`;
     }
 
+    function reorderPendingHeats(groups, positions, from, to) {
+      const queue = positions.map(i => groups[i]);
+      queue.splice(to, 0, ...queue.splice(from, 1));
+      const next = groups.slice();
+      positions.forEach((index, i) => { next[index] = queue[i]; });
+      return next;
+    }
+
+    function minimumHeatRest(previous, groups, movable) {
+      const last = new Map();
+      let order = 0, minimum = Infinity;
+      const names = new Set();
+      function visit(group, evaluate) {
+        const players = getActiveGroupPlayersV280(group);
+        if (!players.length) return;
+        for (const p of players) {
+          const key = String(p.sourcePlayerId ?? p.id);
+          if (!evaluate || !last.has(key)) continue;
+          const gap = order - last.get(key) - 1;
+          if (gap < minimum) { minimum = gap; names.clear(); }
+          if (gap === minimum) names.add(p.name);
+        }
+        for (const p of players) last.set(String(p.sourcePlayerId ?? p.id), order);
+        order++;
+      }
+      previous.forEach(g => visit(g,false));
+      groups.forEach((g,i)=>visit(g,movable.has(i)));
+      return { minimum, names:[...names] };
+    }
+
     function openHeatOrder(button, roundIndex, stageIndex) {
       const stage = heatOrderStage(roundIndex, stageIndex);
       const positions = movableHeatPositions(stage);
@@ -1592,13 +1638,34 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         <h2 id="heat-order-title">조 순서 변경</h2>
         <label>이동할 조<select name="heat">${groups.map((g, i) => `<option value="${escapeAttr(g.id)}">${escapeHtml(g.name)} · 현재 ${positions[i] + 1}번째</option>`).join("")}</select></label>
         <label>진행할 순서<select name="position">${positions.map(i => `<option value="${i}">${i + 1}번째</option>`).join("")}</select></label>
+        <p class="heat-preview" role="status"></p>
         <p role="alert" hidden></p>
         <div class="heat-order-actions"><button type="button" class="ghost">취소</button><button type="submit" class="primary" disabled>이동</button></div>
       </form>`;
       document.body.append(dialog);
       const form = dialog.querySelector("form");
       const submit = form.querySelector('[type="submit"]');
-      form.onchange = () => { submit.disabled = positions[form.elements.heat.selectedIndex] === Number(form.elements.position.value); };
+      const previous = (roundIndex === -1
+        ? completedRoundStages()
+        : [...completedRoundStages(roundIndex),...state.qualifierRounds[roundIndex].stages.slice(0,stageIndex)])
+        .flatMap(item => item.groups || []);
+      if (roundIndex === -1 && stage.semiGroups) previous.push(...stage.semiGroups);
+      const movable = new Set(positions);
+      const before = minimumHeatRest(previous,stage.groups,movable);
+      const preview = form.querySelector(".heat-preview");
+      form.onchange = () => {
+        const from = form.elements.heat.selectedIndex, to = form.elements.position.selectedIndex;
+        submit.disabled = from === to;
+        const proposed = reorderPendingHeats(stage.groups,positions,from,to);
+        const after = minimumHeatRest(previous,proposed,movable);
+        preview.dataset.shorter = String(after.minimum < before.minimum || after.minimum === 0);
+        const label = value => Number.isFinite(value) ? value + "개 조" : "비교 불가";
+        const names = after.names.slice(0,3).join(", ") + (after.names.length > 3 ? " 외 " + (after.names.length-3) + "명" : "");
+        preview.textContent = after.names.length
+          ? `최소 대기 ${label(before.minimum)} → ${label(after.minimum)}\n${after.minimum === 0 ? "연속 출전" : "최소 대기 선수"} · ${names}`
+          : "비교할 이전 출전이 없습니다. 조원과 레인은 그대로 유지됩니다.";
+      };
+      form.onchange();
       form.querySelector('[type="button"]').onclick = () => dialog.close();
       dialog.addEventListener("close", () => {
         dialog.remove();
@@ -1622,10 +1689,9 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         const to = positions.indexOf(Number(form.elements.position.value));
         if (from < 0 || to < 0 || from === to) return;
         captureOperatorUndoSnapshotV266("조 순서 변경");
-        const pending = available.map(index => current.groups[index]);
-        const [moved] = pending.splice(from, 1);
-        pending.splice(to, 0, moved);
-        available.forEach((index, i) => { current.groups[index] = pending[i]; });
+        const moved = current.groups[available[from]];
+        const ordered = reorderPendingHeats(current.groups,available,from,to);
+        available.forEach(index => { current.groups[index] = ordered[index]; });
         if (roundIndex > 0 && stageIndex === 0) current.manualHeatOrder = true;
         logTournamentAction("조 순서 변경", `${current.name} / ${moved.name} · ${positions[from] + 1}번째 → ${positions[to] + 1}번째`);
         dialog.close();
@@ -1971,7 +2037,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     }
 
     let lastLocalSave = null;
-    function saveLocalRaceState(withBackup = false) {
+    function saveLocalRaceState(withBackup = false, receipt = {}, reason = "manual") {
       refreshLocalLiveWriteFenceV278(state);
       state.activeRoundIndex = activeRoundIndex;
       const running = state.tournament.status === "running";
@@ -1991,8 +2057,18 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
         serialized = JSON.stringify(payload);
       }
       lastLocalSave = running ? { source: state, time: payload.updatedAt, serialized } : null;
-      safeSetItem(STORAGE_KEY, serialized);
-      if (withBackup) safeSetItem("mini4wdTournamentLastSafeStateV95", serialized);
+      receipt.local = safeSetItem(STORAGE_KEY, serialized);
+      if (withBackup) {
+        receipt.backup = safeSetItem("mini4wdTournamentLastSafeStateV95", serialized);
+        if (receipt.backup) {
+          safeSetItem("mini4wdTournamentLastSafeStateV95Reason", `v104-${reason}`);
+          safeSetItem("mini4wdTournamentLastSafeStateV95At", new Date().toISOString());
+        }
+      }
+      raceSave.update(payload, {
+        local: receipt.local ? "완료" : "실패",
+        ...(withBackup ? { backup: receipt.backup ? "완료" : "실패" } : {})
+      });
       return payload;
     }
 
@@ -3442,7 +3518,7 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
       const completed = schedule.filter(entry => entry.stateName === "complete");
       return `${renderRecentHeat(stage, roundIndex, stageIndex)}<div class="heat-desk">
         ${current ? `<section class="heat-input" aria-label="현재 조 결과 입력">${renderHeat(current)}</section>` : ""}
-        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><div class="schedule-heading"><h4>${pending.length ? "다음 경기" : "입력 완료"} <small>${pending.length || completed.length}</small></h4>${renderHeatOrderButton(roundIndex, stageIndex)}</div>${pending.map(renderHeat).join("")}
+        ${schedule.length ? `<section class="heat-schedule" data-stage-key="${escapeAttr(JSON.stringify(stageKey))}" aria-label="경기 순서"><div class="schedule-heading"><h4>${pending.length ? "다음 경기" : "입력 완료"} <small>${pending.length || completed.length}</small></h4>${operatorViews.rollCall(stage,pending[0]?.group || current?.group)}${renderHeatOrderButton(roundIndex, stageIndex)}</div>${pending.map(renderHeat).join("")}
           ${pending.length && completed.length ? `<div class="schedule-heading"><h4>입력 완료 <small>${completed.length}</small></h4></div>` : ""}${completed.map(renderHeat).join("")}</section>` : ""}
       </div>`;
     }
@@ -3579,8 +3655,8 @@ function normalizeMatchMode(mode = state?.settings?.matchMode) {
     function renderPlayerMatchMetrics(player, group, operator = false) {
       const played = getRecentHeadToHeadStats(player, group).filter(item => item.matches > 0);
       const h2hRows = played.map(item => {
-        const label = `${item.name} ${item.wins}승${item.losses}패`;
-        if (operator) return `<span class="race-record-line" title="${escapeAttr(label)}"><span>${escapeHtml(item.name)}</span> ${escapeHtml(item.wins)}승${escapeHtml(item.losses)}패</span>`;
+        const label = `${item.name} ${item.wins}승${item.losses}패 · ${item.matches}전`;
+        if (operator) return `<span class="race-record-line" title="${escapeAttr(label)}"><span>${escapeHtml(item.name)}</span> ${escapeHtml(item.wins)}승${escapeHtml(item.losses)}패 · ${item.matches}전</span>`;
         return `<span class="slot-metric h2h" title="${escapeAttr(label)}">${escapeHtml(label)}</span>`;
       }).join("");
       const binding = usePublishedMetrics ? "" : ` data-metric-group="${escapeAttr(group.id)}" data-metric-player="${escapeAttr(player.id)}"`;
@@ -4776,8 +4852,8 @@ function avoidanceLabel(level) {
       const cumulative = stageType === "points" && total != null && (heatScore == null ? total !== 0 : Number(total) !== Number(heatScore))
         ? `<small>누적 ${escapeHtml(total)}P</small>` : "";
       const rows = tvOpponentHistory(player, group).map(item => {
-        const label = `${item.name} ${item.wins}승 ${item.losses}패`;
-        return `<div class="tv90-h2h-row" title="${escapeAttr(label)}">${escapeHtml(label)}</div>`;
+        const record = `${item.wins}승 ${item.losses}패 · ${item.matches}전`;
+        return `<div class="tv90-h2h-row" title="${escapeAttr(item.name)} ${record}"><span>${escapeHtml(item.name)}</span> ${record}</div>`;
       }).join("") || `<div class="tv90-h2h-row">상대전적 없음</div>`;
       const displayName = String(player.name || "").trim();
       const nameUnits = Math.max(1, Array.from(displayName).length);
@@ -4785,18 +4861,19 @@ function avoidanceLabel(level) {
         <div class="tv90-lane ${selected ? "is-selected" : ""}">
           <div class="tv90-lane-meta"><div class="tv90-lane-main"><span class="tv90-lane-no">${escapeHtml(lane)}</span><span class="tv90-lane-word">LANE</span></div><div class="tv90-rate">오늘 ${escapeHtml(getDisplayLaneWinRate(lane, player))}</div></div>
           <div class="tv90-player"><div class="tv90-name ${getTv90NameClass(displayName)}" style="--tv-name-characters:${nameUnits}" title="${escapeAttr(player.name || "")}">${escapeHtml(displayName || "-")}</div>${player.team ? `<div class="tv90-team" title="${escapeAttr(player.team)}">${escapeHtml(player.team)}</div>` : `<div class="tv90-team">팀명 없음</div>`}</div>
-          <div class="tv90-h2h"><div class="tv90-h2h-title">최근전적</div>${rows}</div>
+          <div class="tv90-h2h"><div class="tv90-h2h-title">3개월</div>${rows}</div>
           <div class="tv90-result ${pointClass}">${escapeHtml(resultText)}${cumulative}</div>
         </div>`;
     }
 
-function renderTvStage() {
+    function renderTvStage() {
       setUiSurfaceV149("tv-live");
+      const insetButton = `<button type="button" data-app-action="tv-inset" class="tv-inset" aria-label="TV 안전 여백 5%" aria-pressed="${tvInset}">${tvInset ? "여백 5%" : "여백 켜기"}</button>`;
       resetMetricCacheV122(tvState, true);
       const target = getBroadcastTarget(tvState);
       if (!target) {
         app.innerHTML = `
-          <div class="tv-wrap tv90-screen">
+          <div class="tv-wrap tv90-screen" data-inset="${tvInset}">
             <header class="tv90-header">
               <div class="tv90-brand">
                 <div class="tv90-kicker"><small>MINI4WD TOURNAMENT MAKER</small><span class="tv90-mode-pill">LIVE 대기</span></div>
@@ -4806,7 +4883,7 @@ function renderTvStage() {
               ${logoMarkup("tv90-logo")}
             </header>
             <section class="tv90-empty-screen"><div><h2>LIVE 대기중</h2><p>운영 화면에서 경기를 시작하면 자동으로 표시됩니다.</p></div></section>
-            <footer class="tv90-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></footer>
+            <footer class="tv90-foot"><span>MINI4WD TOURNAMENT MAKER</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span>${insetButton}</footer>
           </div>`;
         return;
       }
@@ -4826,7 +4903,7 @@ function renderTvStage() {
       const title = tvTournamentName || target.title || "LIVE";
       const subtitle = tvTournamentName ? target.title : "LIVE 자동 송출";
       app.innerHTML = `
-        <div class="tv-wrap tv90-screen" data-tv-lanes="${laneCount}">
+        <div class="tv-wrap tv90-screen" data-inset="${tvInset}" data-tv-lanes="${laneCount}">
           <header class="tv90-header">
             <div class="tv90-brand">
               <div class="tv90-kicker"><small>MINI4WD TOURNAMENT MAKER</small><span class="tv90-mode-pill">${escapeHtml(modeLabel)}</span></div>
@@ -4843,7 +4920,7 @@ function renderTvStage() {
             }).join("")}
           </main>`}
           ${renderTvPointLeaders(target)}
-          <footer class="tv90-foot"><span>${escapeHtml(laneCount)} LANE · ${escapeHtml((target.groups || []).length)} GROUPS · LIVE 자동 송출</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span></footer>
+          <footer class="tv90-foot"><span>${escapeHtml(laneCount)} LANE · ${escapeHtml((target.groups || []).length)} GROUPS · 전적 3개월</span><span>LIVE 자동 송출</span><span>${escapeHtml(MINI4WD_BUILD.label)}</span>${insetButton}</footer>
         </div>`;
     }
 
@@ -4869,7 +4946,7 @@ function renderTvStage() {
           return `<li class="tv-final-lane${label ? " has-result" : ""}${player.isEmptyLane ? " is-empty" : ""}">
             <span class="tv-final-number"><small>레인</small>${escapeHtml(player.lane)}</span>
             <div class="tv-final-player"><strong>${escapeHtml(player.isEmptyLane ? "빈 레인" : player.name)}</strong><span>${escapeHtml([player.team, !player.isEmptyLane && rate && rate !== "-" ? "레인 승률 " + rate : ""].filter(Boolean).join(" · "))}</span></div>
-            <div class="tv-final-history" aria-label="최근 상대 전적">${stats.map(item => `<span>${escapeHtml(item.name)} · ${escapeHtml(item.wins)}승 ${escapeHtml(item.losses)}패</span>`).join("") || (player.isEmptyLane ? "" : "상대전적 없음")}</div>
+            <div class="tv-final-history" aria-label="최근 3개월 상대 전적">${stats.map(item => `<span>${escapeHtml(item.name)} · ${escapeHtml(item.wins)}승 ${escapeHtml(item.losses)}패 · ${item.matches}전</span>`).join("") || (player.isEmptyLane ? "" : "상대전적 없음")}</div>
             ${label ? `<strong class="tv-final-result">${escapeHtml(label)}</strong>` : ""}
           </li>`;
         }).join("")}</ol></main>`;
@@ -8401,13 +8478,15 @@ function normalizePlayerForFinal(player, extra = {}) {
       }
       const groups = getFinalGroups();
       const winners = getFinalWinners();
-      const current = groups[getOperatorStageProgressV225({ ...state.finalRace, groups }, true).nextIndex];
+      const progress = getOperatorStageProgressV225({ ...state.finalRace, groups }, true);
+      const current = groups[progress.nextIndex];
+      const next = groups.find((_,i)=>i>progress.nextIndex && !progress.completed[i]);
       const isBroadcast = state.broadcast.mode === "final";
       const isCrowSemi = ["crowSemi", "ggpSemiFinal"].includes(state.finalRace.type);
       const finishAction = !isCrowSemi && state.tournament.status === "running" && isTournamentFinalResultReady()
         ? `<div class="final-complete-actions-v142"><div class="final-complete-copy-v142"><strong>최종 결승 종료</strong><span>결과를 저장하고 새 대회 준비 상태로 전환합니다.</span></div><button class="primary" onclick="finishTournament()">대회 종료</button></div>`
         : "";
-      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 송출중</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${renderHeatOrderButton(-1, 0)}${renderRecentHeat(state.finalRace, -1, 0)}<div class="groups">${groups.map((group, index) => renderFinalGroup(group, state.finalRace.type, group === current, index)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
+      return `<section class="final-box"><div class="round-head" style="margin-bottom:12px;"><h2>${escapeHtml(state.finalRace.name || "최종 결승")} ${isBroadcast ? `<span class="round-badge live-badge">● TV 대상</span>` : ""}</h2><div>${isCrowSemi ? `<button class="primary" onclick="${isGgpMode() ? "createGgpFinalFromSemi()" : "createCrowFinalFromSemi()"}">결승 생성</button>` : ""}</div></div>${groups.length > 1 ? operatorViews.rollCall(state.finalRace,next || current) : ""}${renderHeatOrderButton(-1, 0)}${renderRecentHeat(state.finalRace, -1, 0)}<div class="groups">${groups.map((group, index) => renderFinalGroup(group, state.finalRace.type, group === current, index)).join("")}</div>${isGgpMode() && state.finalRace.type === "ggpFinal" && isTournamentFinalResultReady() && !winners.length ? `<p class="hint">최종 결승 진출자 또는 완주자가 없어 우승자 없이 종료합니다.</p>` : ""}${winners.length ? `<div class="champion"><small>${isCrowSemi ? "SEMI RESULT" : "FINAL RESULT"}</small><strong>${winners.map(p => escapeHtml(p.name)).join(", ")}</strong><span>${isCrowSemi ? "결승 진출자" : winners.length > 1 ? "공동 최종 선정" : "최종 우승자"}</span></div>` : ""}${finishAction}</section>`;
     }
 
     function getBroadcastTarget(payload) {
@@ -10893,11 +10972,14 @@ function stopLiveLobbyRealtimeV50() {
       );
       const attemptedPrivateState = { ...privateState, liveSyncAttemptIdV278 };
       try {
+        raceSave.update(attemptedPrivateState, { server: "저장 중", live: "대기" });
         await writeFreshTournamentStateV278(db, id, attemptedPrivateState, reason, options);
+        raceSave.update(attemptedPrivateState, { server: "완료", live: "전송 중" });
         if (typeof window.__mini4wdRecordPrivateLiveAckV278 === "function") {
           window.__mini4wdRecordPrivateLiveAckV278(id, attemptedPrivateState);
         }
       } catch (error) {
+        raceSave.update(attemptedPrivateState, { server: "실패", live: "대기" });
         if (error?.code === "FRESH_LIVE_REJECTED_V278" && error.currentValue && localTournamentMatchesV278(id)) {
           applyAuthoritativeTournamentStateV278(id, error.currentValue);
         }
@@ -10905,11 +10987,13 @@ function stopLiveLobbyRealtimeV50() {
       }
       try {
         await writeFreshLiveValueV272(db, `${PUBLIC_LIVE_PATH}/${id}`, publicPayload, reason);
+        raceSave.update(attemptedPrivateState, { live: "완료" });
         if (typeof window.__mini4wdRecordPublicLiveAckV278 === "function") {
           window.__mini4wdRecordPublicLiveAckV278(id, attemptedPrivateState);
         }
         return true;
       } catch (error) {
+        raceSave.update(attemptedPrivateState, { live: "실패" });
         if (error?.code === "FRESH_LIVE_REJECTED_V278" && error.currentValue) {
           try {
             await reconcilePrivateAfterPublicFreshnessRejectV278(db, id, attemptedPrivateState, error.currentValue);
@@ -11189,16 +11273,14 @@ function stopLiveLobbyRealtimeV50() {
         conflictPrefix: V278_CONFLICT_BACKUP_PREFIX
       };
 
-      function v104WriteLocal(reason="auto"){
+      function v104WriteLocal(reason="auto", receipt = {}){
         if (document.documentElement.dataset.uiSurface === "error") return false;
         try {
           if (isPublicViewerRoute()) return exportState();
           ensureStateDefaults();
-          const payload = saveLocalRaceState(true);
-          safeSetItem("mini4wdTournamentLastSafeStateV95Reason", `v104-${reason}`);
-          safeSetItem("mini4wdTournamentLastSafeStateV95At", new Date().toISOString());
-          return payload;
+          return saveLocalRaceState(true, receipt, reason);
         } catch (error) {
+          raceSave.update(state, { local: "실패", backup: "실패" });
           console.warn("v104 local backup failed", error);
           return exportState();
         }
@@ -11253,7 +11335,10 @@ function stopLiveLobbyRealtimeV50() {
         try {
           const privateState = v104WriteLocal(reason);
           const db = initFirebase();
-          if (!db) return false;
+          if (!db) {
+            raceSave.update(privateState, { server: "실패", live: "대기" });
+            return false;
+          }
           const id = getWritableTournamentIdV278(privateState);
           const publicLive = makePublicLivePayload(privateState);
           const publicMeta = {
@@ -11343,9 +11428,10 @@ function stopLiveLobbyRealtimeV50() {
           v278RefreshPendingLiveMutation(reason);
           clearTimeout(v104LocalTimer);
           clearTimeout(v104FirebaseTimer);
-          v104WriteLocal(reason);
+          const receipt = {};
+          v104WriteLocal(reason, receipt);
           if (state.tournament.status === "running") createAutoSnapshot("새로고침 전 자동 백업");
-          return true;
+          return Boolean(receipt.local && receipt.backup);
         } catch (error) {
           console.warn("경기 종료 전 기기 백업 실패", error);
           return false;

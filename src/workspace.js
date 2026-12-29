@@ -106,6 +106,49 @@ function renderRaceMasthead() {
   </header>`;
 }
 
+// Ephemeral receipts only. A late response must never mark a newer heat as saved.
+const raceSave = (() => {
+  let current = "", marks = {};
+  function key(snapshot) {
+    const t = snapshot.tournament;
+    return JSON.stringify([t.liveId, t.id, t.activeRegistryGeneration, liveWriteFenceV278(snapshot),
+      liveWriteFenceSequenceV278(snapshot), t.localMutationReplayIdV278, snapshot.updatedAt]);
+  }
+  function read() {
+    const id = key(state);
+    if (current !== id) {
+      current = id;
+      marks = {};
+    }
+    return marks;
+  }
+  function contents() {
+    const values = read();
+    const labels = { local: "기기", backup: "백업", server: "서버", live: "LIVE" };
+    const failed = Object.keys(labels).filter(k => values[k] === "실패");
+    const hint = failed.some(k => k === "local" || k === "backup")
+      ? "창을 닫지 말고 기기 여유 공간을 확인하세요."
+      : "연결과 운영권을 확인하세요.";
+    const parts = Object.entries(labels).map(([k,label]) =>
+      `<span data-save="${k}" data-result="${values[k] || ""}">${label} ${values[k] || "대기"}</span>`);
+    return `${parts.join("")}${failed.length ? `<div>${hint}<button type="button" data-app-action="retry-save">다시 저장</button></div>` : ""}`;
+  }
+  function render() {
+    if (state.tournament.status !== "running") return "";
+    return `<div class="save-receipts" role="status" aria-label="현재 경기 저장 상태" title="LIVE 완료는 공개 서버 반영 기준입니다.">${contents()}</div>`;
+  }
+  function update(snapshot, receipt) {
+    if (state.tournament.status !== "running" || isPublicViewerRoute() || key(snapshot) !== key(state)) return;
+    const values = read();
+    Object.assign(values, receipt);
+    const html = contents();
+    for (const panel of app.querySelectorAll(".save-receipts")) {
+      if (panel.innerHTML !== html) panel.innerHTML = html;
+    }
+  }
+  return { render, update };
+})();
+
 function renderRaceStatus(round, participantCount) {
   const final = state.tournament.status === "running" && state.finalRace;
   const stage = final ? { ...final, groups: getFinalGroups(final) } : round?.stages?.at(-1);
@@ -118,12 +161,13 @@ function renderRaceStatus(round, participantCount) {
   const sameTeam = Number(stage?.meta?.sameTeam || 0);
   return `<section class="race-status" data-preparing="${preparing}" aria-label="운영 현황">
     <div class="race-status-line">
-      <div><div class="race-stage-title"><h2 ${preparing ? `data-draft-step="${participantCount}"` : ""}>${escapeHtml(preparing ? draftStatus(participantCount) : stageName)}</h2>${onAir ? '<span class="race-on-air">TV 송출중</span>' : ''}</div>
+      <div><div class="race-stage-title"><h2 ${preparing ? `data-draft-step="${participantCount}"` : ""}>${escapeHtml(preparing ? draftStatus(participantCount) : stageName)}</h2>${onAir ? '<span class="race-on-air">TV 대상</span>' : ''}</div>
       <p>${preparing ? `${escapeHtml(matchModeLabel())} · ${state.settings.laneCount}레인 · 참가 ${participantCount}명` : `참가 ${participantCount}명 · 라운드 확정 ${roundCompleteCountV275()}/${state.qualifierRounds.length}${sameTeam > 0 ? ` · 같은 팀 ${sameTeam}조` : ""}`}</p></div>
       <div class="race-progress">${preparing ? `<button class="setup-jump" type="button" onclick="scrollOperatorSectionV147('operatorCurrentRoundV147')">참가 명단 ↓</button>` : `<strong>${escapeHtml(status)}</strong>`}${stage && progress.total ? `<progress aria-label="조 결과 입력" value="${progress.done}" max="${progress.total}"></progress>` : ""}</div>
     </div>
     ${renderOperatorControlConsoleV226(round, activeRoundIndex)}
     <div class="error operator-feedback-v228" id="error" role="alert"></div>
+    ${raceSave.render()}
   </section>`;
 }
 

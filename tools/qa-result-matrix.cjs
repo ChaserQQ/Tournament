@@ -668,8 +668,8 @@ async function main() {
   const matrix = await runMatrix(page, meta.version);
   const published = await page.evaluate(() => window.__qaPublishedBracket);
   for (const [view, viewport, selector, label] of [
-    ["tv-live", { width: 1365, height: 900 }, ".tv90-h2h-row", "기록B 1승 1패"],
-    ["mobile-live", { width: 390, height: 844 }, ".mobile-current .slot-metrics", "기록B 1승1패"]
+    ["tv-live", { width: 1365, height: 900 }, ".tv90-h2h-row", "기록B 1승 1패 · 2전"],
+    ["mobile-live", { width: 390, height: 844 }, ".mobile-current .slot-metrics", "기록B 1승1패 · 2전"]
   ]) {
     const viewer = await browser.newPage({ viewport });
     await installFirebaseStub(viewer, firebaseStub);

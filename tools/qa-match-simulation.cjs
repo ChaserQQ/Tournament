@@ -355,6 +355,16 @@ async function runViewport(browser, viewport) {
     try {
       const modes = ["basic", "points3", "points5Tree", "revival", "crow"];
 
+      for (const level of ["none","low","medium","high"]) {
+        const marginal = teamPlacementCosts(5,level);
+        for (let n=0;n<5;n++) {
+          const group = Array.from({length:n},()=>({team:"A"}));
+          const other = [{team:"B"},{team:"B"}];
+          const delta = scoreGroups([other,[...group,{team:"A"}]],level) - scoreGroups([other,group],level);
+          assert(delta === marginal[n], "same-team placement cost changed at " + level + "/" + n);
+        }
+      }
+
       // Late heat 6 shares a draw with heat 1. Reverse confirmations and equal priorities must not move it ahead.
       const heat = (id, ...players) => ({ id, slots: players.map((player, i) => ({ id: player, lane: i + 1 })) });
       const previousHeats = Array.from({ length: 6 }, (_, i) => ({

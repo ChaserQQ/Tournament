@@ -93,6 +93,12 @@ function getDrawAttemptCount(level) {
   return 1500;
 }
 
+function teamPenalty(count, avoidance) {
+  if (count < 2 || avoidance === "none") return 0;
+  const weight = avoidance === "high" ? 300 : avoidance === "medium" ? 180 : 100;
+  return count * (count - 1) / 2 * weight + (count >= 3 ? count * 200 : 0);
+}
+
 function scoreGroups(groups, avoidance) {
   if (avoidance === "none") return 0;
 
@@ -104,13 +110,7 @@ function scoreGroups(groups, avoidance) {
       teamCount.set(p.team, (teamCount.get(p.team) || 0) + 1);
     });
 
-    teamCount.forEach(count => {
-      if (count >= 2) {
-        const pairCount = count * (count - 1) / 2;
-        score += pairCount * (avoidance === "high" ? 300 : avoidance === "medium" ? 180 : 100);
-      }
-      if (count >= 3) score += count * 200;
-    });
+    teamCount.forEach(count => { score += teamPenalty(count, avoidance); });
   });
 
   return score;
@@ -127,8 +127,15 @@ function sameTeamGroupCount(groups) {
   }, 0);
 }
 
-function buildCandidateGroups(players, options) {
-  const { laneCount, targetGroupSize, forced, fixedGroupCount, avoidance } = options;
+// In one placement only the incoming player's team count changes. Compute its
+// incremental costs once per draw, using the same scoring rule as final ranking.
+function teamPlacementCosts(lanes, avoidance) {
+  return Array.from({ length: lanes }, (_, n) =>
+    teamPenalty(n + 1, avoidance) - teamPenalty(n, avoidance));
+}
+
+function buildCandidateGroups(players, options, costs) {
+  const { laneCount, targetGroupSize, forced, fixedGroupCount } = options;
 
   // A format's fixed group count is independent of the first-stage manual setting.
   const groupCount = fixedGroupCount ?? calculateGroupCountV280(players.length, laneCount, targetGroupSize, forced);
@@ -148,12 +155,16 @@ function buildCandidateGroups(players, options) {
     }
 
     const ranked = shuffle(options).map(index => {
-      const temp = groups.map((group, groupIndex) => groupIndex === index ? [...group, player] : [...group]);
-      const targetPenalty = Math.max(0, temp[index].length - targetGroupSize) * 10;
+      const group = groups[index];
+      let teammates = 0;
+      if (player.team) {
+        for (const member of group) if (member.team === player.team) teammates++;
+      }
+      const targetPenalty = Math.max(0, group.length + 1 - targetGroupSize) * 10;
       return {
         index,
-        score: scoreGroups(temp, avoidance) + targetPenalty,
-        size: groups[index].length
+        score: costs[teammates] + targetPenalty,
+        size: group.length
       };
     }).sort((a, b) => a.score - b.score || a.size - b.size || Math.random() - .5);
 
@@ -178,12 +189,13 @@ function buildCandidateGroups(players, options) {
 
 function drawRaceStage(players, qualifierIndex, stageIndex, stageName, options) {
   const { laneCount, avoidance, laneHistory, targetGroupSize } = options;
+  const costs = teamPlacementCosts(Number(laneCount), avoidance);
   const tries = players.length <= laneCount ? 1 : getDrawAttemptCount(avoidance);
   let best = null;
   let bestScore = Infinity;
 
   for (let i = 0; i < tries; i += 1) {
-    const candidate = buildCandidateGroups(players, options);
+    const candidate = buildCandidateGroups(players, options, costs);
     const score = scoreGroups(candidate, avoidance);
     if (score < bestScore) {
       best = candidate;

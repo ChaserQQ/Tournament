@@ -92,6 +92,114 @@ async function checkRotation(page) {
   await switchTo("race");
 }
 
+async function checkRaceTools(page) {
+  const queue = () => page.locator(".race-workbench .roll-call").first();
+  const sheet = page.locator(".call-sheet");
+  const mark = sheet.locator('[data-group="0"][data-entry="0"]');
+  const stageState = () => page.evaluate(()=>JSON.stringify(state.qualifierRounds[0].stages[0].groups));
+  const before = await stageState();
+  await queue().click();
+  const name = await mark.locator("span").innerText();
+  await mark.click();
+  assert.equal(await mark.getAttribute("aria-pressed"),"true");
+  await sheet.locator(".primary").click();
+  assert.ok((await queue().innerText()).includes("1/3"));
+  assert.equal(await stageState(),before,"roll call wrote a result");
+  await page.locator(".view-switch:visible [data-view=focus]").click();
+  await page.locator(".race-alternate .roll-call").click();
+  assert.equal(await mark.getAttribute("aria-pressed"),"true");
+  await sheet.locator(".primary").click();
+  await page.locator(".view-switch:visible [data-view=race]").click();
+  await page.locator(".heat-order-button").first().click();
+  const order = page.locator(".heat-order-dialog");
+  await order.locator("select[name=heat]").selectOption({index:1});
+  assert.ok((await order.locator(".heat-preview").innerText()).includes("이전 출전"));
+  assert.equal(await stageState(),before,"preview changed the draw");
+  await order.locator("[type=submit]").click();
+  const initial = JSON.parse(before), moved = JSON.parse(await stageState());
+  assert.deepEqual(moved,[initial[0],initial[2],initial[1],...initial.slice(3)]);
+  await queue().click();
+  const current = sheet.locator('[data-group="1"][data-entry="0"]');
+  assert.equal(await current.locator("span").innerText(),name);
+  assert.equal(await current.getAttribute("aria-pressed"),"true");
+  await sheet.locator(".primary").click();
+  const intervals = await page.evaluate(()=>{
+    const a = {id:"seed1",sourcePlayerId:"driver",name:"가람"}, b = {...a,id:"seed2"};
+    const group = p => ({slots:[p]});
+    const first = group(a),second = group(b),other = group({id:"p",name:"여울"});
+    const sorted = [other,second],movable = new Set([0,1]);
+    const changed = reorderPendingHeats(sorted,[0,1],1,0);
+    return [minimumHeatRest([first],sorted,movable).minimum,minimumHeatRest([first],changed,movable).minimum];
+  });
+  assert.deepEqual(intervals,[1,0],"multiple entries for the same driver");
+
+  // Deterministic coordinates also cover slow CI, without relying on the viewport shift.
+  for (const accept of [false,true]) {
+    const index = await page.evaluate(()=>{
+      const stage = state.qualifierRounds[0].stages[0];
+      const i = getOperatorStageProgressV225(stage).nextIndex;
+      for (const lane of [1,0]) {
+        const target = currentHeatElement().querySelectorAll("[data-race-choice]")[lane];
+        target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1,clientX:88,clientY:120}));
+      }
+      return i+1;
+    });
+    const held = page.locator("dialog[aria-labelledby=held-input-title]");
+    assert.equal(await held.isVisible(),true);
+    const selected = () => page.evaluate(i=>state.qualifierRounds[0].stages[0].groups[i].advanceIds.length,index);
+    assert.equal(await selected(),0);
+    await held.locator(accept?".primary":"[autofocus]").click();
+    assert.equal(await selected(),Number(accept));
+  }
+}
+
+async function checkReceipts(page) {
+  const matrix = await page.evaluate(async ()=>{
+    const original = Storage.prototype.setItem, backup="mini4wdTournamentLastSafeStateV95";
+    const read = name => document.querySelector(`[data-save="${name}"]`)?.dataset.result;
+    const cases = [];
+    try {
+      for (const fail of ["local","backup","all","none"]) {
+        localStorage.setItem(backup+"At","previous");
+        Storage.prototype.setItem = function(key,value) {
+          if (this === localStorage && (fail==="all" || (fail==="local" && key===STORAGE_KEY) || (fail==="backup" && key===backup))) {
+            throw new DOMException("test","QuotaExceededError");
+          }
+          return original.call(this,key,value);
+        };
+        const success = flushStateBeforeUnloadV95("qa");
+        Storage.prototype.setItem = original;
+        cases.push([success,read("local"),read("backup"),localStorage.getItem(backup+"At")!=="previous"]);
+      }
+      const snapshot = exportState(), id = getWritableTournamentIdV278(snapshot);
+      const old = structuredClone(snapshot);
+      old.tournament.localMutationReplayIdV278 = "earlier";
+      for (const fail of ["private","public","none"]) {
+        const paths = [];
+        const db = { ref: path => ({transaction: async () => {
+          const part = path.startsWith("tournaments/") ? "private" : "public";
+          paths.push(part);
+          if (part === fail) throw Error("simulated rejection");
+          return {committed:true};
+        }}) };
+        try {
+          await writePrivateThenPublicLiveV278(db,id,snapshot,makePublicLivePayload(snapshot),"qa");
+        } catch (error) {
+          if (error.message !== "simulated rejection") throw error;
+        }
+        raceSave.update(old,{server:"완료",live:"완료"});
+        cases.push([read("server"),read("live"),paths.join("/")]);
+      }
+    } finally { Storage.prototype.setItem=original; }
+    return cases;
+  });
+  assert.deepEqual(matrix,[
+    [false,"실패","완료",true],[false,"완료","실패",false],
+    [false,"실패","실패",false],[true,"완료","완료",true],
+    ["실패","대기","private"],["완료","실패","private/public"],["완료","완료","private/public"]
+  ]);
+}
+
 async function checkScreens(page) {
   for (const route of ["db","dashboard","admin","records","lobby","viewer","print","login","restricted","error"]) {
     await page.evaluate(name => {
@@ -120,7 +228,7 @@ async function checkTv(page) {
       const stage = data.qualifierRounds[0].stages[0];
       const slots = stage.groups.flatMap(group => group.slots);
       stage.groups = Array.from({length:4}, (_,i) => ({
-        id:"heat" + i, name:(i+1) + "조", advanceIds:[],
+        id:"heat" + i, name:(i+1) + "조", advanceIds:[i+"-"+(count-1)],
         slots: Array.from({length:count}, (_,j) => ({...slots[j], lane:j+1, id:i+"-"+j, name:j ? "선수"+j : "바람의레이서7"}))
       }));
       renderTvSnapshot(data);
@@ -144,6 +252,25 @@ async function checkTv(page) {
         });
       },lanes);
       assert.ok(fits, "TV clipping at " + w + "x" + h + " with " + lanes + " lanes");
+      if (w === 1280 || w === 1920) {
+        const toggle = page.locator(".tv-inset");
+        await toggle.click();
+        const safe = await page.evaluate(() => {
+          renderTvStage();
+          const labels = document.querySelectorAll(".tv90-grid :is(.tv90-name,.tv90-group-title,.tv90-lane-no,.tv90-result)");
+          return document.querySelectorAll(".tv90-group").length === 4 && [...labels].every(el=>{
+            if (!el.textContent.trim()) return true;
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            const box = r.getBoundingClientRect();
+            return box.left >= innerWidth*.05-1 && box.right <= innerWidth*.95+1 &&
+              box.top >= innerHeight*.05-1 && box.bottom <= innerHeight*.95+1;
+          });
+        });
+        assert.ok(safe, "TV safe area at "+w);
+        await toggle.click();
+        assert.equal(await toggle.getAttribute("aria-pressed"),"false");
+      }
     }
   }
 }
@@ -161,6 +288,8 @@ async function main() {
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page.waitForSelector("#tournament-name");
     await checkRotation(page);
+    await checkRaceTools(page);
+    await checkReceipts(page);
     await checkScreens(page);
     await checkTv(page);
     assert.deepEqual(errors, []);

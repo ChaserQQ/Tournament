@@ -21,6 +21,15 @@
 .race-session span, .race-session button { color: #c0ccd7; font-size: 13px; }
 .race-session span { margin-inline: 8px; }
 .race-status { display: grid; align-items: center; grid-template-columns: 1fr auto; gap: 16px; padding: 18px var(--edge); }
+.save-receipts {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  font-size: 12px; font-weight: 650; color: var(--view-muted,var(--muted));
+}
+.save-receipts span { white-space: nowrap; }
+.save-receipts [data-result="완료"] { color: var(--positive); }
+.save-receipts [data-result="실패"],.save-receipts > div { color: var(--danger); }
+.save-receipts > div { display: flex; align-items: center; gap: 8px; }
+.save-receipts button { color: var(--ink); background: white; font-size: 13px; padding: 6px 10px; flex: none; }
 .race-status[data-preparing=true] { box-shadow: inset 4px 0 var(--signal); }
 .race-status-line,.schedule-heading,.ggp-group-result { justify-content: space-between; }
 .race-stage-title { flex-wrap: wrap; gap: 14px; }
@@ -124,7 +133,7 @@
 .heat-instruction { display: grid; gap: 4px; font-size: 19px; font-weight: 720; border-left: 1px solid #fff5; padding-left: 20px; }
 .heat-instruction small { margin: 0; color: #c8d3dc; font-size: 14px; }
 .heat-schedule { max-height: clamp(345px,52dvh,730px); overflow-y: auto; }
-.schedule-heading { position: sticky; top: 0; z-index: 1; background: white; min-height: 58px; border-bottom: 1px solid var(--line); }
+.schedule-heading { flex-wrap: wrap; gap: 4px; position: sticky; top: 0; z-index: 1; background: white; min-height: 58px; border-bottom: 1px solid var(--line); }
 .schedule-heading h4 { font-size: 18px; }
 .schedule-heading small { color: var(--muted); margin-left: 6px; }
 .heat-order-button { border: none; padding: 5px; color: var(--muted); }

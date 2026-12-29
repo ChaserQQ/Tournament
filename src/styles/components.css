@@ -68,6 +68,14 @@ dialog { width: min(460px,100% - 22px); border: none; border-radius: 12px; paddi
 dialog::backdrop { background: #0a101bb0; }
 dialog h2 { font-size: 23px; }
 dialog label { display: grid; gap: 6px; margin-block: 14px; }
+.heat-preview { margin-block: 12px; background: var(--quiet); padding: 12px; border-radius: 8px; white-space: pre-line; font-weight: 650; line-height: 1.6; overflow-wrap: anywhere; }
+.heat-preview[data-shorter=true] { color: #8d300d; background: var(--tint); }
+.call-sheet > p { font-size: 14px; color: var(--muted); margin-block: 8px; }
+.call-sheet h3 { margin: 16px 0 6px; font-size: 16px; }
+.call-sheet button { width: 100%; margin-top: 6px; }
+.call-entries button { display: flex; justify-content: space-between; gap: 6px; text-align: left; align-items: center; }
+.call-entries b { flex: none; font-size: 14px; }
+.call-entries button[aria-pressed=true] { color: var(--positive); border-color: currentColor; background: var(--success); }
 .heat-order-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
 .manual-modal { width: min(840px,100% - 22px); padding: 0; }
 .manual-head { position: sticky; top: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 15px 22px; background: var(--ink); color: white; }

@@ -101,6 +101,7 @@
   display: grid; gap: 10px; padding: 10px; height: 100dvh;
   grid-template-rows: auto minmax(0,1fr) auto;
 }
+.tv90-screen[data-inset=true] { padding: 5dvh 5vw; }
 .tv90-screen:has(.tv-point-leaders) { grid-template-rows: auto minmax(0,1fr) auto auto; }
 .tv90-header,.tv90-brand,.tv90-foot,.tv90-kicker,.tv90-group-head,.tv90-lane-main,.tv-final-heading,.tv-point-leaders,.tv-point-leaders-list {
   display: flex; gap: 12px; align-items: center; justify-content: space-between;
@@ -139,9 +140,13 @@
 .tv90-team { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .tv90-h2h { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 0 9px; font-size: clamp(11px,.87vw,22px); }
 .tv90-h2h-title { font-weight: 760; }
+.tv90-h2h-row { white-space: nowrap; }
+.tv90-h2h-row span { display: inline-block; max-width: max(5ch, 100cqw - 9em); vertical-align: bottom; text-overflow: ellipsis; overflow: hidden; }
 .tv90-result { grid-area: 1 / 2; align-self: center; color: var(--positive); font-weight: 810; font-size: clamp(14px,1.38vw,36px); }
 .tv90-result small { margin-left: 5px; }
-.tv90-foot { color: #b2bfc9; font-size: 12px; }
+.tv90-foot { color: #b2bfc9; font-size: 12px; gap: 6px; }
+.tv90-foot .tv-inset { flex: none; color: white; background: #263847; border: none; border-radius: 5px; padding: 2px 9px; font-size: 12px; min-height: 25px; }
+.tv-inset[aria-pressed=true] { background: var(--positive); }
 .tv-point-leaders { gap: 8px; padding: 6px; }
 .tv-point-leaders-list { flex: 1; overflow: hidden; }
 .tv-point-leader { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -176,12 +181,15 @@
 }
 @container lane (max-height: 105px) or (max-width: 250px) {
   .tv90-lane-main { gap: 3px; }
-  .tv90-h2h { font-size: clamp(10px,14cqh,13px); gap: 0 6px; line-height: 1.15; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tv90-h2h { font-size: clamp(10px,14cqh,13px); gap: 0 6px; line-height: 1.15; }
   .tv90-h2h > div { flex: none; }
   .tv90-player { gap: 4px; }
   .tv90-name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
   .tv90-team,.tv90-rate { font-size: clamp(10px,14cqh,13px); line-height: 1.08; }
   .tv90-result { font-size: clamp(11px,16cqh,15px); line-height: 1.1; }
+}
+@container lane (max-height: 74px) or (max-width: 210px) {
+  .tv90-h2h { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 }
 @media (max-width:600px) {
   .tv90-brand { gap: 0 6px; grid-template-columns: minmax(0,1fr) minmax(0,auto); }

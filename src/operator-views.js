@@ -91,10 +91,133 @@ function createOperatorViews() {
     return `<div class="${cls}${empty ? " vacant" : ""}" ${attrs}>${laneKey}${title}${options || (chosen ? badge : "")}</div>`;
   }
 
+  // An entry is a starting right, not just a name. Multiple seeds can share one driver.
+  const checkins = new Set();
+  const checkinKey = "mtmHeatCheckins";
+  let checkinStage = "", restored = true;
+  function checkinId(stage, group, player) {
+    const id = JSON.stringify([identity(), state.tournament.venueId, stage.id]);
+    if (checkinStage !== id) {
+      checkinStage = id;
+      checkins.clear();
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(checkinKey) || "null");
+        if (saved?.stage === id && Array.isArray(saved.entries)) saved.entries.forEach(k => checkins.add(k));
+        restored = true;
+      } catch { restored = false; }
+    }
+    return JSON.stringify([group.id,player.id]);
+  }
+
+  function rollCall(stage, group) {
+    if (!group || state.tournament.status !== "running") return "";
+    const entries = getActiveGroupPlayersV280(group);
+    if (!entries.length) return "";
+    const ready = entries.filter(p => checkins.has(checkinId(stage,group,p))).length;
+    return button("roll-call", `${escapeHtml(group.name)} 소집 ${ready}/${entries.length}`,
+      `data-call-id="${escapeAttr(group.id)}" aria-haspopup="dialog"`, "roll-call");
+  }
+
+  function showRollCall(ctx, control) {
+    const group = ctx.groups.find(g => String(g.id) === control.dataset.callId);
+    if (!ctx.editable || !group || ctx.completed[ctx.groups.indexOf(group)] || !canModifyTournamentAction("소집 확인")) return;
+    const stage = ctx.stage, sessionId = identity();
+    const numbers = new Map(parseParticipants().map((p,i)=>[String(p.id),i+1]));
+    const dialog = document.createElement("dialog");
+    dialog.className = "call-sheet";
+    dialog.setAttribute("aria-label","선수 소집 확인");
+    dialog.innerHTML = `<h2>소집 확인</h2><p>이 탭에서만 표시하며 경기 결과에 영향을 주지 않습니다.</p>
+      <div class="call-entries"></div><p role="status"></p><button type="button" class="primary">닫기</button>`;
+    const list = dialog.querySelector(".call-entries");
+    const status = dialog.querySelector("[role=status]");
+    const groups = [...new Set([group,ctx.groups[ctx.nextIndex]])].filter(Boolean);
+    function refresh() {
+      list.innerHTML = groups.map((g,i) => {
+        const entries = getActiveGroupPlayersV280(g);
+        return `<h3>${g === ctx.groups[ctx.nextIndex] ? "현재" : "다음"} ${escapeHtml(g.name)}</h3>${entries.map((p,j)=>{
+          const bib = numbers.get(String(p.sourcePlayerId ?? p.id));
+          const ready = checkins.has(checkinId(stage,g,p));
+          return `<button type="button" data-group="${i}" data-entry="${j}" aria-pressed="${ready}"><span>${Number(p.lane)}레인 · ${escapeHtml(p.name)}${bib ? ` <small>#${bib}</small>` : ""}</span><b>${ready ? "준비 완료" : "미확인"}</b></button>`;
+        }).join("")}`;
+      }).join("");
+      status.textContent = restored ? "" : "탭 저장 불가 · 새로고침하면 소집 표시가 사라질 수 있습니다.";
+    }
+    list.onclick = event => {
+      const target = event.target.closest("button");
+      if (!target) return;
+      const now = context();
+      if (identity() !== sessionId || !control.isConnected || !now?.editable || now.stage !== stage ||
+          now.nextIndex !== ctx.nextIndex || !canModifyTournamentAction("소집 확인")) return dialog.close();
+      const g = groups[target.dataset.group], player = getActiveGroupPlayersV280(g)[target.dataset.entry];
+      if (!player) return dialog.close();
+      const key = checkinId(stage,g,player);
+      if (checkins.has(key)) checkins.delete(key);
+      else checkins.add(key);
+      try {
+        sessionStorage.setItem(checkinKey, JSON.stringify({stage:checkinStage,entries:[...checkins]}));
+        restored = true;
+      } catch { restored = false; }
+      refresh();
+      list.querySelector(`[data-group="${target.dataset.group}"][data-entry="${target.dataset.entry}"]`)?.focus({preventScroll:true});
+      for (const btn of app.querySelectorAll("[data-call-id]")) {
+        if (btn.dataset.callId !== String(group.id)) continue;
+        const players = getActiveGroupPlayersV280(group);
+        const count = players.filter(p=>checkins.has(checkinId(stage,group,p))).length;
+        btn.textContent = `${group.name} 소집 ${count}/${players.length}`;
+      }
+    };
+    dialog.querySelector(".primary").onclick = () => dialog.close();
+    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    refresh();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  let previousInput = null;
+  function guardNextHeat(event) {
+    if (active() || event.detail === 0 || event.button !== 0 || isPublicViewerRoute()) return;
+    const target = event.target.closest("button[data-race-choice], .point-buttons button, .ggp-group-result button");
+    const previous = previousInput;
+    previousInput = null;
+    if (!target || !currentHeatElement()?.contains(target)) return;
+    const ctx = context(false);
+    if (!ctx?.editable || ctx.nextIndex < 0) return;
+    const group = ctx.groups[ctx.nextIndex], time = performance.now();
+    if (!previous || previous.stage !== ctx.stage || previous.group === group ||
+        time - previous.time >= 350 || Math.hypot(event.clientX-previous.x,event.clientY-previous.y) >= 18) {
+      previousInput = { stage:ctx.stage,group,time,x:event.clientX,y:event.clientY };
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const sheet = document.createElement("dialog");
+    sheet.setAttribute("aria-labelledby","held-input-title");
+    const point = target.closest(".point-buttons");
+    const playerId = point?.dataset.playerId ?? (target.dataset.raceChoice ? JSON.parse(target.dataset.raceChoice)[3] : null);
+    const player = group.slots.find(p=>p && String(p.id) === String(playerId));
+    const choice = player ? `${player.lane}레인 ${player.name}${point ? ` · ${target.dataset.score}점` : ""}` : "결과 확정";
+    sheet.innerHTML = `<h2 id="held-input-title">다음 조 입력 보류</h2>
+      <p class="heat-preview">${escapeHtml(group.name)} · ${escapeHtml(choice)}</p>
+      <p>조가 바뀐 직후 같은 위치를 눌렀습니다. 아직 기록되지 않았습니다.</p>
+      <div class="heat-order-actions"><button type="button" autofocus>중복 무시</button><button type="button" class="primary">입력 반영</button></div>`;
+    const snapshot = identity();
+    sheet.querySelector("button").onclick = () => sheet.close();
+    sheet.querySelector(".primary").onclick = () => {
+      const current = context(false);
+      sheet.close();
+      if (!target.isConnected || snapshot !== identity() || !current?.editable || current.stage !== ctx.stage ||
+          current.groups[current.nextIndex] !== group || !currentHeatElement()?.contains(target)) return showError("대진이 변경되었습니다. 현재 조를 확인하세요.");
+      target.click();
+    };
+    sheet.addEventListener("close",()=>sheet.remove(),{once:true});
+    document.body.append(sheet);
+    sheet.showModal();
+  }
+
   function extraControls(ctx) {
     if (!ctx.editable || ctx.nextIndex < 0) return "";
     const g = ctx.groups[ctx.nextIndex];
-    const tools = [recordsButton()];
+    const tools = [recordsButton(), rollCall(ctx.stage,ctx.groups.find((_,j)=>j>ctx.nextIndex && !ctx.completed[j]) || (ctx.groups.length > 1 ? g : null))];
     if ((ctx.ri === -1 && ctx.stage.type !== "ggpSemiFinal") || (ctx.ri !== -1 && isManualLaneStage(ctx.stage))) {
       tools.push(button("open", "레인 지정", `data-index="${ctx.nextIndex}"`));
     }
@@ -193,7 +316,7 @@ function createOperatorViews() {
     const panel = document.createElement("main");
     panel.className = "race-alternate";
     panel.dataset.mode = mode;
-    panel.innerHTML = `${navigation()}<div class="view-error" data-view-error role="alert"></div>${mode === "focus" ? focus(ctx) : board(ctx)}`;
+    panel.innerHTML = `${navigation()}${raceSave.render()}<div class="view-error" data-view-error role="alert"></div>${mode === "focus" ? focus(ctx) : board(ctx)}`;
     base.inert = true;
     if (before) before.replaceWith(panel);
     else base.before(panel);
@@ -264,6 +387,7 @@ function createOperatorViews() {
     }
     const ctx = context();
     if (!ctx) return;
+    if (action === "roll-call") return showRollCall(ctx,control);
     if (action === "records" && !active()) return showRecords(ctx);
     if (!active() || !control.closest(".race-alternate")) return;
     if (session !== identity() || shown.stage !== ctx.stage || shown.nextIndex !== ctx.nextIndex) return sync();
@@ -312,5 +436,5 @@ function createOperatorViews() {
     }
   }
 
-  return { active, act, browse, filter, key, leave, locate, navigation, recordsButton, reset, sync };
+  return { active, act, rollCall, guardNextHeat, browse, filter, key, leave, locate, navigation, recordsButton, reset, sync };
 }

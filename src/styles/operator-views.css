@@ -25,6 +25,8 @@
   touch-action: manipulation;
   transition: background-color .12s, color .12s;
 }
+.race-alternate .save-receipts { margin-bottom: 12px; }
+.schedule-heading .roll-call,.final-box .roll-call { min-height: 38px; padding: 6px 8px; font-size: 13px; background: var(--quiet); border: none; }
 .view-action:disabled { opacity: .5; cursor: default; }
 .view-action:focus-visible, .race-alternate :is(select,input):focus-visible { outline: 3px solid #487cff; outline-offset: 2px; }
 .view-action:active { transform: translateY(1px); }
@@ -78,6 +80,8 @@
   --view-muted: #b7bfc9;
   --view-line: #383e46;
   --view-accent: #ffba57;
+  --positive: #80e5b6;
+  --danger: #ffaba3;
   --view-wash: #262c32;
   color-scheme: dark;
   background: #101215;
